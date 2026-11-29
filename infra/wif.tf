@@ -35,10 +35,18 @@ locals {
   # projects/<number>/locations/global/workloadIdentityPools/github
   pool = google_iam_workload_identity_pool.github.name
 
+  # This repository uses GitHub's immutable OIDC subject: owner and repository carry their numeric
+  # ids, e.g. repo:<owner>@<owner_id>/<repo>@<repo_id>:ref:refs/heads/main
+  # (gh api repos/OWNER/REPO/actions/oidc/customization/sub shows the prefix).
+  repo_owner  = split("/", var.github_repository)[0]
+  repo_name   = split("/", var.github_repository)[1]
+  sub_prefix  = "repo:${local.repo_owner}@${var.github_owner_id}/${local.repo_name}@${var.github_repository_id}"
+  subject_url = "principal://iam.googleapis.com/${local.pool}/subject"
+
   # Jobs on main without an environment (publish build job, audit).
-  subject_main = "principal://iam.googleapis.com/${local.pool}/subject/repo:${var.github_repository}:ref:refs/heads/main"
+  subject_main = "${local.subject_url}/${local.sub_prefix}:ref:refs/heads/main"
   # Only jobs that run in the infra environment (approval required).
-  subject_infra = "principal://iam.googleapis.com/${local.pool}/subject/repo:${var.github_repository}:environment:infra"
+  subject_infra = "${local.subject_url}/${local.sub_prefix}:environment:infra"
   # Any job of this repository (same-repo pull requests).
   any_job = "principalSet://iam.googleapis.com/${local.pool}/attribute.repository/${var.github_repository}"
 }
