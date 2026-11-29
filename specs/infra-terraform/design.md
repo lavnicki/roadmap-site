@@ -84,9 +84,9 @@ attribute_condition = "assertion.repository_id == \"${var.github_repository_id}\
 
 | SA | Member | Who matches |
 |---|---|---|
-| reader | `principal://iam.googleapis.com/projects/${var.project_number}/locations/global/workloadIdentityPools/github/subject/repo:${var.github_repository}:ref:refs/heads/main` | jobs on `main` without an environment (`publish` build job, `audit`) |
+| reader | `principal://iam.googleapis.com/<pool name>/subject/repo:<owner>@<owner_id>/<repo>@<repo_id>:ref:refs/heads/main` | jobs on `main` without an environment (`publish` build job, `audit`) |
 | tf_plan | `principalSet://iam.googleapis.com/projects/${var.project_number}/locations/global/workloadIdentityPools/github/attribute.repository/${var.github_repository}` | any job of this repo (PRs) |
-| tf_apply | `principal://.../subject/repo:${var.github_repository}:environment:infra` | only jobs in the `infra` environment |
+| tf_apply | `principal://.../subject/repo:<owner>@<owner_id>/<repo>@<repo_id>:environment:infra` | only jobs in the `infra` environment |
 
 Fork PRs never get an OIDC token (GitHub does not grant `id-token: write` to fork PRs), and the provider condition pins the numeric ids, so a repository recreated with the same name does not match.
 
@@ -216,7 +216,7 @@ Effort: about 8 h (see `tasks.md`).
 - **Context:** The JSON key in `GOOGLE_SA_JSON` is long-lived. The Sheets API authorizes by sharing the sheet with an email, so a direct WIF principal (no email) cannot be granted access.
 - **Options:** (a) keep the key and rotate it; (b) WIF with direct resource access; (c) WIF with impersonation of the existing reader SA.
 - **Decision:** (c). The provider condition pins `repository_id` and `repository_owner_id`. Each SA trusts only its own subject. Locally: ADC with `--impersonate-service-account`.
-- **Consequences:** no key to leak or rotate. The code switches to `google.auth.default()`. Keys are deleted only after 3 green days. Rollback is a new key plus a revert.
+- **Consequences:** no key to leak or rotate. The code switches to `google.auth.default()`. *Found at cutover (2026-11-29):* this repository uses GitHub's **immutable OIDC subject** (`repo:<owner>@<owner_id>/<repo>@<repo_id>:...`, see `gh api repos/OWNER/REPO/actions/oidc/customization/sub`), so the subject-based bindings are built from the numeric ids (`wif.tf`). The first publish failed with `RefreshError` until the fixed bindings were applied from the owner's machine (CI could not fix itself: `tf-apply` had the same wrong subject) and IAM propagated (~5 min). Keys are deleted only after 3 green days. Rollback is a new key plus a revert.
 
 ### ADR-16: Two CI identities with least privilege, additive IAM only
 - **Context:** One identity would give every PR branch write access to IAM.
