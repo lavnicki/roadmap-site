@@ -15,7 +15,7 @@ flowchart LR
         S[Spark & Databricks<br/>A:D]
     end
     subgraph GHA["GitHub Actions (cron 1x/dia + manual)"]
-        X[extract<br/>SA read-only] --> PA[parse<br/>pt-BR, datas, status]
+        X[extract<br/>SA read-only, OIDC sem chave] --> PA[parse<br/>pt-BR, datas, status]
         PA --> V{validate<br/>RNF-Q 1-7}
         V -- falhou --> F[job falha<br/>e-mail do GitHub<br/>aba/linha/regra]
         V -- ok --> T[transform<br/>allowlist + agregados]
@@ -173,7 +173,7 @@ Reprocessamento e backfill: não há estado próprio. Toda execução recalcula 
 
 ## Security and governance
 
-- **Credencial:** service account do Google Cloud sem papéis no projeto. A planilha é compartilhada com o e-mail da SA como **Leitor**. O JSON da chave fica no GitHub Secret `GOOGLE_SA_JSON` e é lido de variável de ambiente, nunca gravado em disco nem logado. O ID da planilha fica no secret `SHEET_ID`.
+- **Credencial:** service account do Google Cloud sem papéis no projeto. A planilha é compartilhada com o e-mail da SA como **Leitor**. Desde 2026-11-29 não existe chave: o CI obtém um token de curta duração via GitHub OIDC (Workload Identity Federation) e impersona a SA; a parte do Google Cloud é Terraform em `infra/` (ver `specs/infra-terraform`, ADR-13 a ADR-17). *Antes:* o JSON da chave ficava no secret `GOOGLE_SA_JSON`. O ID da planilha fica no secret `SHEET_ID`.
 - **Termos proibidos:** secret `FORBIDDEN_TERMS` (um por linha). A busca é case-insensitive, depois de normalizar acentos, por palavra inteira (espaço, hífen e underscore dentro do termo são equivalentes: `acme-corp` = `acme corp` = `acme_corp`; variantes coladas como `acmecorp` precisam entrar na lista), sobre todo texto publicado (`published.json` + Markdown de `content/` + `config/site.yaml`). Nos testes, a lista é passada por parâmetro com termos fictícios (`acme-corp`).
 - **Repo público:** sem dados brutos, sem fixtures reais, sem `dist/` versionado (`.gitignore`). Os únicos dados versionados são `data/published.json`, que já passou pela allowlist.
 - Privacidade: só dados profissionais do Lucas, sem analytics nem cookies.
@@ -210,7 +210,7 @@ Reprocessamento e backfill: não há estado próprio. Toda execução recalcula 
 
 ### ADR-04: Minimização na extração + segredos no GitHub
 - **Contexto:** R8 e A5. O repo e os logs são públicos.
-- **Decisão:** ler só os ranges permitidos (a coluna `Atividade`, a coluna `Observação` e a aba `Entrevistas` nunca saem do Google); SA com escopo `spreadsheets.readonly`; `GOOGLE_SA_JSON`, `SHEET_ID` e `FORBIDDEN_TERMS` como GitHub Secrets.
+- **Decisão:** ler só os ranges permitidos (a coluna `Atividade`, a coluna `Observação` e a aba `Entrevistas` nunca saem do Google); SA com escopo `spreadsheets.readonly`; `GOOGLE_SA_JSON`, `SHEET_ID` e `FORBIDDEN_TERMS` como GitHub Secrets. *Revisada pela ADR-15 de `specs/infra-terraform` (2026-11-29): a chave `GOOGLE_SA_JSON` foi trocada por OIDC sem chave; os identificadores do Google Cloud viraram secrets e literais bloqueados pelo scanner (ADR-17).*
 - **Consequências:** é impossível vazar o que não foi lido. Os logs nunca citam o termo proibido encontrado. Testes usam termos fictícios.
 
 ### ADR-05: Cases e textos longos em Markdown no repo
