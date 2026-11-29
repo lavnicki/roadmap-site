@@ -1,0 +1,8 @@
+# Copy to terraform.tfvars (git-ignored) and fill in. Placeholders only: this file is public.
+project_id             = "<project-id>"
+state_bucket_name      = "<globally-unique-bucket-name>"
+reader_sa_account_id   = "<reader-account-id>"
+reader_sa_display_name = "<reader display name, as shown by gcloud iam service-accounts describe>"
+github_repository_id   = "<numeric repository id>"
+github_owner_id        = "<numeric owner id>"
+owner_member           = "user:<your-google-account>"
