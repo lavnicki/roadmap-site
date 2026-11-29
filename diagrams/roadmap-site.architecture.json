@@ -10,7 +10,10 @@
   "layout": { "mode": "auto" },
   "components": [
     { "id": "sheet", "type": "external", "label": "Google Sheet", "sublabel": "private study tracker" },
-    { "id": "secrets", "type": "security", "label": "keyless auth", "sublabel": "OIDC, IaC via Terraform" },
+    { "id": "oidc", "type": "security", "label": "GitHub OIDC", "sublabel": "token per run, no key" },
+    { "id": "wif", "type": "security", "label": "Workload Identity", "sublabel": "main branch only", "tag": "keyless" },
+    { "id": "terraform", "type": "backend", "label": "Terraform", "sublabel": "plan on PR, apply on approval" },
+    { "id": "tfstate", "type": "database", "label": "Terraform state", "sublabel": "GCS, versioned, locked" },
     { "id": "extract", "type": "backend", "label": "extract", "sublabel": "allowed ranges only" },
     { "id": "validate", "type": "backend", "label": "validate", "sublabel": "dates, hours, totals", "tag": "blocking" },
     { "id": "transform", "type": "backend", "label": "transform", "sublabel": "Publico allowlist" },
@@ -23,11 +26,15 @@
     { "id": "reader", "type": "external", "label": "Recruiter", "sublabel": "phone or desktop" }
   ],
   "boundaries": [
-    { "kind": "region", "label": "GitHub Actions: daily at 06:00 BRT", "wraps": ["extract", "validate", "transform", "snapshot", "render", "guard"] }
+    { "kind": "region", "label": "GitHub Actions: daily at 06:00 BRT", "wraps": ["extract", "validate", "transform", "snapshot", "render", "guard"] },
+    { "kind": "region", "label": "Google Cloud: infrastructure as code", "wraps": ["wif", "tfstate"] }
   ],
   "connections": [
     { "id": "extract-sheet", "from": "extract", "to": "sheet", "label": "read-only batchGet", "variant": "security" },
-    { "id": "secrets-extract", "from": "secrets", "to": "extract", "label": "credentials", "variant": "security" },
+    { "id": "oidc-wif", "from": "oidc", "to": "wif", "label": "OIDC token", "variant": "security" },
+    { "id": "wif-extract", "from": "wif", "to": "extract", "label": "short-lived token", "variant": "security" },
+    { "id": "terraform-wif", "from": "terraform", "to": "wif", "label": "provisions", "variant": "dashed" },
+    { "id": "terraform-tfstate", "from": "terraform", "to": "tfstate", "label": "state + lock", "variant": "dashed" },
     { "id": "extract-validate", "from": "extract", "to": "validate", "label": "raw rows", "variant": "emphasis" },
     { "id": "validate-transform", "from": "validate", "to": "transform", "label": "only if valid", "variant": "emphasis" },
     { "id": "transform-snapshot", "from": "transform", "to": "snapshot", "label": "write" },
@@ -41,6 +48,7 @@
   "cards": [
     { "dot": "rose", "title": "Fail-safe", "items": ["Any validation or leak issue stops the run", "The previous version stays online", "GitHub emails the failure"] },
     { "dot": "amber", "title": "Leak protection", "items": ["Forbidden terms live only in a secret", "Scanner evaluated with 71 labelled cases", "Daily audit of the live site and git history"] },
+    { "dot": "cyan", "title": "Infrastructure as code", "items": ["Google Cloud side in Terraform, remote state", "No service-account key: GitHub OIDC tokens", "Plan on every PR, apply only after approval"] },
     { "dot": "cyan", "title": "How it was built", "items": ["Spec-driven development: spec, ADRs, tasks", "Routine tasks run by AI coding agents"] }
   ]
 }
