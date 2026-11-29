@@ -1,6 +1,7 @@
 # infra-terraform — Design
 
-> Status: Phase 3, 2026-11-28. Implements `spec.md` (R1–R6). ADR numbering continues from `specs/roadmap-site/design.md` (ADR-01..12).
+> Status: implemented up to T6, 2026-11-29 (bootstrap applied; tf-plan roles verified by an impersonated plan). T7/T8 pending the 3-day cutover window.
+> Original status: Phase 3, 2026-11-28. Implements `spec.md` (R1–R6). ADR numbering continues from `specs/roadmap-site/design.md` (ADR-01..12).
 
 ## Overview
 
@@ -94,7 +95,7 @@ Fork PRs never get an OIDC token (GitHub does not grant `id-token: write` to for
 | Identity | Role | Scope |
 |---|---|---|
 | reader | none | — (sheet shared as Viewer, outside Terraform) |
-| owner (`var.owner_member`, e.g. `user:…`) | `roles/iam.serviceAccountTokenCreator` | reader SA only (local build) |
+| owner (`var.owner_member`, e.g. `user:…`) | `roles/iam.serviceAccountTokenCreator` | reader SA (local build) and tf_plan SA (local detailed plan, ADR-17). Project Owner does not include `getAccessToken`, found in T3. |
 | tf_plan | `roles/viewer`, `roles/iam.securityReviewer` | project |
 | tf_plan | `roles/storage.objectAdmin` | state bucket (state lock is an object write) |
 | tf_apply | `roles/iam.serviceAccountAdmin`, `roles/iam.workloadIdentityPoolAdmin`, `roles/serviceusage.serviceUsageAdmin`, `roles/resourcemanager.projectIamAdmin` | project |
@@ -134,12 +135,12 @@ New GitHub secrets for the site workflows: `GCP_WIF_PROVIDER` (full provider res
 | Job | When | Permissions | Steps |
 |---|---|---|---|
 | `static` | always | `contents: read` | `terraform fmt -check -recursive infra`, `terraform -chdir=infra init -backend=false`, `terraform -chdir=infra validate` |
-| `plan` | `pull_request` and `head.repo.full_name == github.repository` | `contents: read`, `id-token: write`, `pull-requests: write` | auth as tf_plan → `init -backend-config="bucket=$TF_STATE_BUCKET"` → `plan -out=tfplan -input=false -no-color -lock-timeout=60s > /dev/null 2>&1` → `infra/scripts/plan_summary.sh` → create or update one PR comment that starts with the marker `<!-- infra-plan -->` |
+| `plan` | `pull_request` and `head.repo.full_name == github.repository` | `contents: read`, `id-token: write`, `pull-requests: write` | auth as tf_plan → `init -backend-config="bucket=$TF_STATE_BUCKET"` → `plan -out=tfplan -input=false -no-color -lock-timeout=60s > /dev/null 2>&1` → `infra/scripts/plan_summary.py` → create or update one PR comment that starts with the marker `<!-- infra-plan -->` |
 | `apply` | `push` to `main` or `workflow_dispatch` on `main` | `contents: read`, `id-token: write` | `environment: infra` (owner approval) → auth as tf_apply → init → plan to `tfplan` (output suppressed) → summary to `$GITHUB_STEP_SUMMARY` → `apply -input=false tfplan > /dev/null 2>&1` → "apply: succeeded/failed" |
 
 Apply re-plans after approval instead of reusing the PR's plan (ADR-14). The approval screen links to the run, and the owner reads the PR comment before approving.
 
-`infra/scripts/plan_summary.sh`: `terraform show -json tfplan | jq` → lines `+ create|~ update|- delete|-/+ replace <address>`, plus a `Plan: N to add, N to change, N to destroy` line. **Addresses only**, never attribute values. When plan fails, the job prints only `plan failed: run it locally (see docs/infra-bootstrap.md)` and exits 1. The stderr is not shown, because it may contain identifiers.
+`infra/scripts/plan_summary.py` (stdlib only, tested by `tests/test_plan_summary.py`; replaced the planned bash + jq script because jq is not on the owner's machine): `terraform show -json tfplan | python3 infra/scripts/plan_summary.py` → lines `+ create|~ update|- delete|-/+ replace <address>`, plus a `Plan: N to add, N to change, N to destroy` line. **Addresses only**, never attribute values. When plan fails, the job prints only `plan failed: run it locally (see docs/infra-bootstrap.md)` and exits 1. The stderr is not shown, because it may contain identifiers.
 
 ### Site workflows (`publish.yml` build job, `audit.yml`)
 
