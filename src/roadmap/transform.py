@@ -1,4 +1,4 @@
-"""Allowlist filtering and progress calculations (R1-R4, R8; design "Regras de cálculo", ADR-08).
+"""Allowlist filtering and progress calculations (R1-R4, R8; design "Calculation rules", ADR-08).
 
 Input is already validated (T5-T7). Anything not reachable from a public competency is dropped.
 """
