@@ -48,7 +48,8 @@
   - steps: confirm metrics 1–5 in `spec.md`; run `terraform -chdir=infra plan -detailed-exitcode` (0); `roadmap audit-repo --strict-authors`; tick the tasks; record any role change in ADR-16
   - done when: all five metrics are met and recorded in a short note at the top of `design.md` (Status line)
 
-- [ ] **T9 Re-export the architecture SVG with Archify** — covers [R6] — tier: light (manual, owner: Archify is not installed on every machine) — follow: ADR-12
+- [x] **T9 Re-export the architecture SVG with Archify** — covers [R6] — tier: light (manual, owner: Archify is not installed on every machine) — follow: ADR-12
   - files: `static/diagrams/roadmap-site.svg` (export of `diagrams/roadmap-site.architecture.json`, already updated with `oidc`, `wif`, `terraform`, `tfstate`, the Google Cloud region and the IaC card)
   - do not touch: the JSON source, other diagrams
   - done when: the SVG shows the new nodes, keeps the `71 cases` text, and the leak scan passes — test: `pytest tests/test_leak_evals.py -k counts tests/test_leakscan.py` and `roadmap audit-live` after publish
+  - result (2026-11-29): exported with Archify 3.3.2 (`export-svg architecture ... --theme dark|light --preset classic --quality showcase`); the layout is now 870×1268, so the `<img>` size in `how_it_works.html` changed too. The light export is `docs/assets/roadmap-site-light.svg`, used by the README `<picture>`.

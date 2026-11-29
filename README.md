@@ -6,6 +6,17 @@ The content is generated once a day from a private Google Sheet by a Python pipe
 
 If any validation or confidentiality check fails, nothing is published: the last valid version stays online and GitHub sends a failure notification.
 
+## Architecture
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="static/diagrams/roadmap-site.svg">
+  <img src="docs/assets/roadmap-site-light.svg" width="620" alt="Architecture: Terraform provisions Workload Identity and its own versioned state in Google Cloud; a GitHub OIDC token becomes a short-lived credential for the daily GitHub Actions run, which extracts, validates, transforms, renders and leak-scans the site before deploying it to GitHub Pages.">
+</picture>
+
+The Google Cloud side is Terraform (`infra/`): GitHub OIDC tokens are exchanged through Workload Identity for a short-lived credential that works only on `main`, so no service-account key exists. Drawn with [Archify](https://github.com/tt-a1i/archify) from [`diagrams/roadmap-site.architecture.json`](diagrams/roadmap-site.architecture.json).
+
+### Pipeline detail
+
 ```mermaid
 flowchart LR
     subgraph Google["Google Sheets (private)"]

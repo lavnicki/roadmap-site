@@ -14,7 +14,7 @@
 </div>
 {% if home_diagram %}
 <figure class="panel diagram">
-<a href="diagrams/{{ home_diagram }}.svg"><img src="diagrams/{{ home_diagram }}.svg" loading="lazy" decoding="async" width="1025" height="796" alt="Architecture of this site: a daily GitHub Actions run extracts allowed ranges from a private Google Sheet with a read-only service account (keyless, through GitHub OIDC), validates them, applies the Publico allowlist, writes the published.json snapshot, renders static HTML, scans every page for leaks and deploys to GitHub Pages only if clean. Leak evals run in CI and a daily audit crawls the live site and the repository history."></a>
+<a href="diagrams/{{ home_diagram }}.svg"><img src="diagrams/{{ home_diagram }}.svg" loading="lazy" decoding="async" width="870" height="1268" alt="Architecture of this site: the Google Cloud side is Terraform with versioned remote state, and GitHub OIDC tokens are exchanged through Workload Identity for a short-lived, main-branch-only credential. A daily GitHub Actions run extracts allowed ranges from a private Google Sheet with a read-only service account (keyless, through GitHub OIDC), validates them, applies the Publico allowlist, writes the published.json snapshot, renders static HTML, scans every page for leaks and deploys to GitHub Pages only if clean. Leak evals run in CI and a daily audit crawls the live site and the repository history."></a>
 <figcaption class="muted">Architecture, drawn with Archify. Tap to open full size.</figcaption>
 </figure>
 {% endif %}
