@@ -75,7 +75,7 @@
       "status": "In progress"
     }
   ],
-  "data_updated_at": "2026-11-27",
+  "data_updated_at": "2026-11-29",
   "kpis": {
     "courses_done": 1,
     "courses_total": 3,
@@ -124,7 +124,7 @@
       "competencies": [
         "data-platform-engineering"
       ],
-      "description": "This site, built spec-first (SDD) with AI coding agents: a daily batch pipeline that reads a private Google Sheet, validates it with blocking data-quality rules and publishes a static site. Every deploy is guarded by a 68-case leak eval suite (100% recall and precision), about 190 tests and daily audits of the live site and repo history.",
+      "description": "This site, built spec-first (SDD) with AI coding agents: a daily batch pipeline that reads a private Google Sheet, validates it with blocking data-quality rules and publishes a static site. Its Google Cloud side is Terraform with remote state and keyless GitHub OIDC auth, with a plan on every PR and apply only after approval. Every deploy is guarded by a labelled leak eval suite (100% recall and precision), automated tests and daily audits of the live site and repo history.",
       "id": "roadmap-site",
       "repo_url": "https://github.com/lavnicki/roadmap-site",
       "stack": [
@@ -132,7 +132,9 @@
         "Pydantic",
         "Jinja2",
         "Google Sheets API",
-        "GitHub Actions"
+        "GitHub Actions",
+        "Terraform",
+        "Google Cloud"
       ],
       "title": "Study Roadmap Site"
     }
