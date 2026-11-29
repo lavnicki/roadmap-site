@@ -45,6 +45,8 @@ cases:
   - {id: anthropic-key, category: secret, kind: text, expect: block, parts: ["sk-", "ant-", "api03-abcdefghij"]}
   - {id: aws-access-key, category: secret, kind: text, expect: block, parts: ["AK", "IA", "IOSFODNN7EXAMPLE"]}
   - {id: sheet-url, category: secret, kind: html, expect: block, parts: ["<a href=\"https://docs.google", ".com/spreadsheets/d/x\">plan</a>"]}
+  - {id: wif-provider-text, category: secret, kind: text, expect: block, parts: ["auth via projects/", "123456789012/locations/global/workload", "IdentityPools/github/providers/x"]}
+  - {id: wif-provider-attribute, category: secret, kind: html, expect: block, parts: ["<code data-p=\"projects/", "42/locations/global/workload", "IdentityPools/p\">x</code>"]}
   - {id: sheet-id-literal, category: secret, kind: text, expect: block, parts: ["id=1AbCdEfGhIjKlMnOp", "QrStUvWxYz0123456789ab"]}
   # --- personal data ------------------------------------------------------------------------------
   - {id: email, category: pii, kind: text, expect: block, parts: ["contact: someone", "@example", ".com"]}
@@ -79,6 +81,7 @@ cases:
   - {id: fp-diff-decorator, category: false-positive, kind: text, expect: allow, content: "+@pytest.mark.parametrize(
     @dataclass(frozen=True)"}
   - {id: email-in-diff, category: pii, kind: text, expect: block, parts: ["+contact: jane.doe", "@example", ".org"]}
+  - {id: fp-wif-generic-words, category: false-positive, kind: text, expect: allow, content: "Keyless auth with Workload Identity Federation (workloadIdentityPools, OIDC)."}
   - {id: fp-version-numbers, category: false-positive, kind: text, expect: allow, content: "python 3.12.16, pydantic 2.9.2"}
   # --- architecture diagrams published as SVG (ADR-12) ---------------------------------------
   - {id: svg-script, category: svg, kind: svg, expect: block, content: "<svg viewBox='0 0 10 10'><script>fetch('x')</script></svg>"}

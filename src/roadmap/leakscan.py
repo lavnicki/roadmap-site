@@ -35,6 +35,10 @@ SECRET_PATTERNS: dict[str, re.Pattern[str]] = {
     "openai key": re.compile(r"\bsk-(?:proj-)?[A-Za-z0-9]{20,}"),
     "aws access key": re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"),
     "service account email": re.compile(r"[\w.\-]+@[\w\-]+\.iam\.gserviceaccount\.com"),
+    # Full resource name of a Workload Identity provider: carries the project number (ADR-17).
+    "workload identity provider": re.compile(
+        r"projects/\d+/locations/global/workloadIdentityPools/"
+    ),
     "google sheet url": re.compile(r"docs\.google\.com/spreadsheets", re.I),
     "cpf": re.compile(r"(?<!\d)\d{3}\.\d{3}\.\d{3}-\d{2}(?!\d)"),
     "phone number": re.compile(r"(?<!\d)(?:\+?55\s?)?\(?\d{2}\)?\s?9\d{4}[\s\-]?\d{4}(?!\d)"),

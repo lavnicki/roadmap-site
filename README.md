@@ -14,7 +14,7 @@ flowchart LR
         S[Spark & Databricks<br/>A:D]
     end
     subgraph GHA["GitHub Actions (daily cron + manual)"]
-        X[extract<br/>read-only SA] --> PA[parse<br/>pt-BR, dates, status]
+        X[extract<br/>read-only SA, keyless OIDC] --> PA[parse<br/>pt-BR, dates, status]
         PA --> V{validate<br/>RNF-Q 1-7}
         V -- failed --> F[job fails<br/>GitHub email<br/>tab/row/rule]
         V -- ok --> T[transform<br/>allowlist + aggregates]
@@ -24,6 +24,7 @@ flowchart LR
         J --> R[render<br/>Jinja2 + SVG]
     end
     P & C & S --> X
+    TF[infra/ Terraform<br/>plan on PR, apply on approval] -. provisions .-> X
     MD[content/*.md<br/>cases, about] --> K
     J -- commit if changed --> REPO[(public repo<br/>versioned snapshot)]
     R --> PAGES[GitHub Pages<br/>user.github.io/roadmap-site]
@@ -43,20 +44,36 @@ The generated site is written to `dist/`. Open `dist/index.html` in a browser.
 
 ## Publishing setup
 
-The scheduled workflow (`.github/workflows/publish.yml`) reads the real sheet. It needs three GitHub Actions secrets, set under **Settings → Secrets and variables → Actions**:
+The Google Cloud side (APIs, service accounts, Workload Identity Federation and the Terraform state bucket) is code in [`infra/`](infra/), applied by [`.github/workflows/infra.yml`](.github/workflows/infra.yml): `terraform plan` on every pull request (only a summary of addresses and actions is posted, never values) and `apply` on `main` after the owner approves the `infra` environment. The design and decisions are in [`specs/infra-terraform/`](specs/infra-terraform/); the one-time bootstrap, cutover and rollback are in [`docs/infra-bootstrap.md`](docs/infra-bootstrap.md).
 
-| Secret | What it holds |
-|---|---|
-| `GOOGLE_SA_JSON` | The JSON key of a Google Cloud service account with no project roles. The service account only has read access to the sheet. |
-| `SHEET_ID` | The ID of the private Google Sheet (the part of the URL between `/d/` and `/edit`). |
-| `FORBIDDEN_TERMS` | One term per line. The build fails if any published text contains one of them (case-insensitive, accents ignored, whole words only). |
+There is no service-account key. `publish` and `audit` get a short-lived token from GitHub OIDC with `google-github-actions/auth` and impersonate a read-only service account that has no project roles; Google accepts the token only from this repository's `main` branch.
 
-Other setup steps:
+GitHub Actions secrets (**Settings → Secrets and variables → Actions**). Cloud identifiers are secrets, not variables, so that they are masked in the public logs:
 
-- Share the Google Sheet with the service account's email address as **Viewer** (read-only). Do not grant more.
+| Secret | Used by | What it holds |
+|---|---|---|
+| `SHEET_ID` | publish, audit | The ID of the private Google Sheet (the part of the URL between `/d/` and `/edit`). |
+| `FORBIDDEN_TERMS` | publish, audit | One term per line. The build fails if any published text contains one of them (case-insensitive, accents ignored, whole words only). |
+| `GCP_WIF_PROVIDER` | all | Full resource name of the Workload Identity provider (`terraform output -raw wif_provider`). |
+| `READER_SA_EMAIL` | publish, audit | Email of the read-only service account. |
+| `GCP_PROJECT_ID`, `GCP_PROJECT_NUMBER` | all | Project identifiers; the leak scanner blocks any page that contains them. |
+| `TF_PLAN_SA_EMAIL`, `TF_APPLY_SA_EMAIL`, `TF_STATE_BUCKET` | infra | CI identities and the state bucket. |
+| `READER_SA_ACCOUNT_ID`, `READER_SA_DISPLAY_NAME`, `GH_REPOSITORY_ID`, `GH_OWNER_ID`, `OWNER_MEMBER` | infra | Terraform variables (`TF_VAR_*`). |
+
+Other setup steps (outside Terraform):
+
+- Share the Google Sheet with the read-only service account's email address as **Viewer**. Do not grant more.
 - In the repository, go to **Settings → Pages** and set **Source** to **GitHub Actions**.
+- Create the `infra` environment with the owner as required reviewer, limited to `main`.
 
 Secret values never belong in the repository, in logs or in this README.
+
+Build against the real sheet locally, without a key file:
+
+```bash
+gcloud auth application-default login --impersonate-service-account=<reader email>
+SHEET_ID=<id> FORBIDDEN_TERMS="$(cat terms.txt)" roadmap build --source sheets --out dist
+```
 
 ## Maintenance
 

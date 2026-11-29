@@ -17,8 +17,13 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+      id-token: write  # keyless auth to Google Cloud (ADR-15)
     steps:
       - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.READER_SA_EMAIL }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -27,7 +32,10 @@ jobs:
         run: pip install -e .
       - name: Build site
         env:
-          GOOGLE_SA_JSON: ${{ secrets.GOOGLE_SA_JSON }}
+          READER_SA_EMAIL: ${{ secrets.READER_SA_EMAIL }}
+          GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+          GCP_PROJECT_NUMBER: ${{ secrets.GCP_PROJECT_NUMBER }}
+          GCP_WIF_PROVIDER: ${{ secrets.GCP_WIF_PROVIDER }}
           SHEET_ID: ${{ secrets.SHEET_ID }}
           FORBIDDEN_TERMS: ${{ secrets.FORBIDDEN_TERMS }}
         run: roadmap build --source sheets --out dist --snapshot data/published.json

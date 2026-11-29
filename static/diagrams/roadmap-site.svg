@@ -1131,16 +1131,16 @@ opened. The complete license is preserved in
         <text x="913.9" y="244" class="t-muted" font-size="10.5" text-anchor="middle">private study tracker</text>
         </g>
 
-        <g id="node-secrets" data-node-id="secrets" data-node-label="GitHub secrets" tabindex="0" role="button" aria-label="Focus GitHub secrets, SA key, sheet id, terms, Architecture component" aria-pressed="false" data-node-kind="security" data-node-sublabel="SA key, sheet id, terms" data-node-context="Architecture component">
-          <title>GitHub secrets · SA key, sheet id, terms · Architecture component</title>
+        <g id="node-secrets" data-node-id="secrets" data-node-label="keyless auth" tabindex="0" role="button" aria-label="Focus keyless auth, OIDC, IaC via Terraform, Architecture component" aria-pressed="false" data-node-kind="security" data-node-sublabel="OIDC, IaC via Terraform" data-node-context="Architecture component">
+          <title>keyless auth · OIDC, IaC via Terraform · Architecture component</title>
           <rect x="747" y="78" width="153" height="60" rx="8" class="c-mask"/>
           <rect x="747" y="78" width="153" height="60" rx="8" class="c-security" data-animate="node" style="--step: 1; --flow-node-name: archify-relay-node-0;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(753 84) scale(0.6875)">
             <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
             <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
-          <text data-node-label="" x="823.5" y="106" class="t-primary" font-size="12.5" font-weight="600" text-anchor="middle">GitHub secrets</text>
-        <text x="823.5" y="122" class="t-muted" font-size="10.5" text-anchor="middle">SA key, sheet id, terms</text>
+          <text data-node-label="" x="823.5" y="106" class="t-primary" font-size="12.5" font-weight="600" text-anchor="middle">keyless auth</text>
+        <text x="823.5" y="122" class="t-muted" font-size="10.5" text-anchor="middle">OIDC, IaC via Terraform</text>
         </g>
 
         <g id="node-extract" data-node-id="extract" data-node-label="extract" tabindex="0" role="button" aria-label="Focus extract, allowed ranges only, GitHub Actions: daily at 06:00 BRT" aria-pressed="false" data-node-kind="backend" data-node-sublabel="allowed ranges only" data-node-context="GitHub Actions: daily at 06:00 BRT">
@@ -1213,8 +1213,8 @@ opened. The complete license is preserved in
         <text x="603" y="666" class="t-security" font-size="7" text-anchor="middle">blocking</text>
         </g>
 
-        <g id="node-evals" data-node-id="evals" data-node-label="leak evals" tabindex="0" role="button" aria-label="Focus leak evals, 68 cases in CI, Architecture component" aria-pressed="false" data-node-kind="security" data-node-sublabel="68 cases in CI" data-node-context="Architecture component">
-          <title>leak evals · 68 cases in CI · Architecture component</title>
+        <g id="node-evals" data-node-id="evals" data-node-label="leak evals" tabindex="0" role="button" aria-label="Focus leak evals, 71 cases in CI, Architecture component" aria-pressed="false" data-node-kind="security" data-node-sublabel="71 cases in CI" data-node-context="Architecture component">
+          <title>leak evals · 71 cases in CI · Architecture component</title>
           <rect x="68" y="512" width="120" height="60" rx="8" class="c-mask"/>
           <rect x="68" y="512" width="120" height="60" rx="8" class="c-security" data-animate="node" style="--step: 7; --flow-node-name: archify-relay-node-1;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(74 518) scale(0.6875)">
@@ -1222,7 +1222,7 @@ opened. The complete license is preserved in
             <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
           <text data-node-label="" x="128" y="540" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">leak evals</text>
-        <text x="128" y="556" class="t-muted" font-size="10.5" text-anchor="middle">68 cases in CI</text>
+        <text x="128" y="556" class="t-muted" font-size="10.5" text-anchor="middle">71 cases in CI</text>
         </g>
 
         <g id="node-pages" data-node-id="pages" data-node-label="GitHub Pages" tabindex="0" role="button" aria-label="Focus GitHub Pages, static site, Architecture component" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="static site" data-node-context="Architecture component">

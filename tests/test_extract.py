@@ -5,8 +5,6 @@ from __future__ import annotations
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-import pytest
-
 from roadmap import extract
 from roadmap.models import RawSheets
 
@@ -29,13 +27,15 @@ def test_fetch_raw_requests_exact_ranges_and_maps_values() -> None:
         {"values": [["x", "y", "z"]]},
     ]
     service = _mock_service(value_ranges)
+    creds = MagicMock(name="credentials")
     with (
-        patch("roadmap.extract.service_account.Credentials.from_service_account_info") as creds,
+        patch("roadmap.extract.google.auth.default", return_value=(creds, None)) as adc,
         patch("roadmap.extract.discovery.build", return_value=service) as build,
     ):
-        raw = extract.fetch_raw("sheet-id", {"k": "v"})
+        raw = extract.fetch_raw("sheet-id")
 
-    creds.assert_called_once_with({"k": "v"}, scopes=extract.SCOPES)
+    adc.assert_called_once_with(scopes=extract.SCOPES)
+    assert build.call_args.kwargs["credentials"] is creds
     assert build.call_args.args == ("sheets", "v4")
     assert build.call_args.kwargs["cache_discovery"] is False
     batch_get = service.spreadsheets.return_value.values.return_value.batchGet
@@ -73,13 +73,8 @@ def test_load_fixture() -> None:
     assert raw.publico
 
 
-def test_load_sa_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("GOOGLE_SA_JSON", raising=False)
-    with pytest.raises(RuntimeError, match="GOOGLE_SA_JSON not set"):
-        extract.load_sa_from_env()
-    monkeypatch.setenv("GOOGLE_SA_JSON", "{secret-not-json")
-    with pytest.raises(RuntimeError, match="not valid JSON") as exc:
-        extract.load_sa_from_env()
-    assert "secret" not in str(exc.value)
-    monkeypatch.setenv("GOOGLE_SA_JSON", '{"a": 1}')
-    assert extract.load_sa_from_env() == {"a": 1}
+def test_no_key_file_path_left() -> None:
+    # Keyless auth only (ADR-15): no code path loads a service-account key.
+    source = Path(extract.__file__).read_text(encoding="utf-8")
+    assert not hasattr(extract, "load_sa_from_env")
+    assert "service_account" not in source and "GOOGLE_SA_JSON" not in source

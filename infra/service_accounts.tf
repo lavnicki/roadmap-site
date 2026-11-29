@@ -48,3 +48,11 @@ resource "google_service_account_iam_member" "reader_owner_token_creator" {
   role               = "roles/iam.serviceAccountTokenCreator"
   member             = var.owner_member
 }
+
+# Detailed plans are reviewed locally with the CI's read-only identity (ADR-17):
+# GOOGLE_IMPERSONATE_SERVICE_ACCOUNT=<tf-plan email> terraform plan
+resource "google_service_account_iam_member" "tf_plan_owner_token_creator" {
+  service_account_id = google_service_account.tf_plan.name
+  role               = "roles/iam.serviceAccountTokenCreator"
+  member             = var.owner_member
+}
