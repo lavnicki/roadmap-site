@@ -3,11 +3,9 @@
 from __future__ import annotations
 
 import json
-import os
 from pathlib import Path
-from typing import Any
 
-from google.oauth2 import service_account
+import google.auth
 from googleapiclient import discovery
 
 from roadmap.models import RawSheets
@@ -22,23 +20,14 @@ RANGES: dict[str, str] = {
 SCOPES = ["https://www.googleapis.com/auth/spreadsheets.readonly"]
 
 
-def load_sa_from_env(var: str = "GOOGLE_SA_JSON") -> dict[str, Any]:
-    """Load the service account info from an environment variable (never logs its content)."""
-    raw = os.environ.get(var)
-    if not raw:
-        raise RuntimeError(f"{var} not set")
-    try:
-        info = json.loads(raw)
-    except json.JSONDecodeError:
-        raise RuntimeError(f"{var} is not valid JSON") from None
-    if not isinstance(info, dict):
-        raise RuntimeError(f"{var} is not valid JSON")
-    return info
+def fetch_raw(sheet_id: str) -> RawSheets:
+    """Read all allowed ranges with a single ``batchGet`` call.
 
-
-def fetch_raw(sheet_id: str, sa_info: dict[str, Any]) -> RawSheets:
-    """Read all allowed ranges with a single ``batchGet`` call."""
-    credentials = service_account.Credentials.from_service_account_info(sa_info, scopes=SCOPES)
+    Credentials come from Application Default Credentials (ADR-15): in CI, the file written by
+    google-github-actions/auth (keyless, impersonating the reader); locally, ``gcloud auth
+    application-default login --impersonate-service-account=<reader>``. No key file anywhere.
+    """
+    credentials, _ = google.auth.default(scopes=SCOPES)
     service = discovery.build("sheets", "v4", credentials=credentials, cache_discovery=False)
     response = (
         service.spreadsheets()

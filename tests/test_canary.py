@@ -102,6 +102,33 @@ def test_runtime_literal_blocks_the_build(
     assert not out.exists()
 
 
+@pytest.mark.parametrize(
+    ("var", "value"),
+    [
+        ("GCP_PROJECT_NUMBER", "987654321098"),
+        ("GCP_PROJECT_ID", "fictional-project-4242"),
+        ("GCP_WIF_PROVIDER", "pool-provider-name-that-never-leaks"),
+    ],
+)
+def test_cloud_identifiers_block_the_build(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    var: str,
+    value: str,
+) -> None:
+    # Google Cloud identifiers from secrets are runtime literals (ADR-17).
+    monkeypatch.setenv(var, value)
+    data = json.loads((FIX / "valid.json").read_text(encoding="utf-8"))
+    data["publico"][1][5] = f"see {value}"
+    fixture = tmp_path / "bad.json"
+    fixture.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    code, out, _ = _build(tmp_path, fixture)
+    err = capsys.readouterr().err
+    assert code == 1 and "sensitive literal" in err and value not in err
+    assert not out.exists()
+
+
 def test_non_allowed_link_blocks_the_build(tmp_path: Path) -> None:
     data = json.loads((FIX / "valid.json").read_text(encoding="utf-8"))
     for row in data["publico"]:

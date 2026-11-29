@@ -16,7 +16,7 @@ from roadmap.audit import audit_live, audit_repo, commit_author_emails
 from roadmap.confidentiality import find_forbidden, load_terms, parse_terms
 from roadmap.config import SiteConfig, load_config
 from roadmap.evals import run_leak_evals
-from roadmap.extract import fetch_raw, load_fixture, load_sa_from_env
+from roadmap.extract import fetch_raw, load_fixture
 from roadmap.leakscan import load_guardrails, scan_document, scan_site_dir
 from roadmap.models import Issue, ParsedSheets, PublishedData, RawSheets
 from roadmap.parse import parse_sheets
@@ -75,18 +75,19 @@ def _terms(file: Path | None, required: bool) -> list[str] | None:
     return terms
 
 
+# Identifiers that must never be published (ADR-17). In CI they come from secrets.
+RUNTIME_LITERAL_VARS = (
+    "SHEET_ID",
+    "READER_SA_EMAIL",
+    "GCP_PROJECT_ID",
+    "GCP_PROJECT_NUMBER",
+    "GCP_WIF_PROVIDER",
+)
+
+
 def _runtime_literals() -> list[str]:
-    """Values that must never be published: the sheet id and service-account identifiers."""
-    literals = [os.environ.get("SHEET_ID", "")]
-    raw = os.environ.get("GOOGLE_SA_JSON")
-    if raw:
-        try:
-            info = json.loads(raw)
-            literals += [
-                str(info.get(k, "")) for k in ("client_email", "private_key_id", "client_id")
-            ]
-        except json.JSONDecodeError:
-            pass
+    """Values that must never be published: the sheet id and Google Cloud identifiers."""
+    literals = [os.environ.get(var, "") for var in RUNTIME_LITERAL_VARS]
     return [lit for lit in literals if len(lit) >= 8]
 
 
@@ -176,7 +177,7 @@ def _build(args: argparse.Namespace) -> int:
         )
     else:
         try:
-            raw = fetch_raw(os.environ["SHEET_ID"], load_sa_from_env())
+            raw = fetch_raw(os.environ["SHEET_ID"])
         except Exception as exc:
             _err(f"infrastructure error: {type(exc).__name__}")
             return 2

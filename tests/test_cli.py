@@ -108,7 +108,6 @@ def test_sheets_requires_terms(
 ) -> None:
     raw = (FIX / "valid.json").read_text(encoding="utf-8")
     monkeypatch.setenv("SHEET_ID", "secret-id")
-    monkeypatch.setenv("GOOGLE_SA_JSON", "{}")
     monkeypatch.delenv("FORBIDDEN_TERMS", raising=False)
     import roadmap.cli as cli
     from roadmap.extract import load_fixture

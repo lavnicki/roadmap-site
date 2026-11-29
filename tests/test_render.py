@@ -61,6 +61,14 @@ def test_index_content(site: tuple[Path, list[Path]]) -> None:
     assert "Data last updated: 2027-02-01" in html
 
 
+def test_provision_is_the_first_pipeline_step(site: tuple[Path, list[Path]]) -> None:
+    # specs/infra-terraform R6: the DAG shows that the infrastructure is code.
+    html = (site[0] / "index.html").read_text(encoding="utf-8")
+    steps = html.split('aria-label="Pipeline that builds this site"', 1)[1].split("</ol>", 1)[0]
+    assert steps.index(">provision<") < steps.index(">extract<")
+    assert "keyless OIDC" in steps
+
+
 def test_no_forbidden_text_anywhere(site: tuple[Path, list[Path]]) -> None:
     for path in site[1]:
         assert "Interno X" not in path.read_text(encoding="utf-8")

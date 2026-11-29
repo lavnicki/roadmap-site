@@ -1,0 +1,11 @@
+{
+  "format_version": "1.2",
+  "resource_changes": [
+    {"address": "google_storage_bucket.tfstate", "change": {"actions": ["update"], "before": {"name": "SECRET-BUCKET-VALUE"}, "after": {"name": "SECRET-BUCKET-VALUE"}}},
+    {"address": "google_service_account.tf_plan", "change": {"actions": ["create"], "after": {"display_name": "SECRET-DISPLAY-VALUE"}}},
+    {"address": "google_project_iam_member.tf_apply[\"roles/viewer\"]", "change": {"actions": ["delete"], "before": {"member": "SECRET-MEMBER-VALUE"}}},
+    {"address": "google_iam_workload_identity_pool_provider.github", "change": {"actions": ["delete", "create"], "after": {"attribute_condition": "SECRET-CONDITION-VALUE"}}},
+    {"address": "google_service_account.reader", "change": {"actions": ["no-op"], "importing": {"id": "SECRET-IMPORT-ID"}}},
+    {"address": "google_project_service.this[\"sts.googleapis.com\"]", "change": {"actions": ["no-op"]}}
+  ]
+}
