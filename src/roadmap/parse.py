@@ -32,7 +32,10 @@ PUBLICO_HEADER = [
     "pai",
     "status_manual",
     "horas_manual",
+    "nome_pt",
+    "descricao_pt",
 ]
+_PUBLICO_HEADER_LEGACY = PUBLICO_HEADER[:15]
 _TOTALS_LABELS = ["Horas planejadas", "Horas concluídas", "Horas não feitas"]
 _TAB_CRONOGRAMA = "Cronograma"
 _TAB_MODULES = "Spark & Databricks"
@@ -272,7 +275,7 @@ def _parse_modules(raw: list[list[str]], issues: list[Issue]) -> list[ModuleRow]
 
 
 def _parse_publico(raw: list[list[str]], issues: list[Issue]) -> list[PublicoRow]:
-    if not raw or raw[0] != PUBLICO_HEADER:
+    if not raw or raw[0] not in (PUBLICO_HEADER, _PUBLICO_HEADER_LEGACY):
         issues.append(Issue(tab=_TAB_PUBLICO, row=None, rule="Q1", message="unexpected header"))
         return []
     out: list[PublicoRow] = []
@@ -335,6 +338,8 @@ def _parse_publico(raw: list[list[str]], issues: list[Issue]) -> list[PublicoRow
                     status_manual=sm or None,  # type: ignore[arg-type]
                     horas_manual=horas_manual,
                     horas_manual_total=horas_manual_total,
+                    nome_pt=_opt(c["nome_pt"]),
+                    descricao_pt=_opt(c["descricao_pt"]),
                 )
             )
     return out

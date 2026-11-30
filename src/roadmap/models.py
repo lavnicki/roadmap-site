@@ -86,6 +86,8 @@ class PublicoRow(_Model):
     status_manual: Literal["Done", "In progress"] | None
     horas_manual: float | None
     horas_manual_total: float | None = None  # In progress: 'done/total'
+    nome_pt: str | None = None
+    descricao_pt: str | None = None
 
 
 class ParsedSheets(_Model):
