@@ -1,4 +1,4 @@
-# Job Search Agent
+# Agente de Busca de Vagas
 
 *Repositório privado: esta página resume o projeto.*
 
