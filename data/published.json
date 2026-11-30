@@ -9,10 +9,11 @@
       "hours_done": 12.0,
       "hours_planned": 78.0,
       "id": "data-platform-engineering",
+      "kind": "experience",
       "name": "Data Platform Engineering",
       "name_pt": "Engenharia de Plataforma de Dados",
       "order": 1,
-      "pct": 15.4,
+      "pct": null,
       "projects": [
         "roadmap-site"
       ],
@@ -28,6 +29,7 @@
       "hours_done": 175.0,
       "hours_planned": 454.0,
       "id": "ai-data-engineering",
+      "kind": "learning",
       "name": "AI Data Engineering",
       "name_pt": "Engenharia de Dados para IA",
       "order": 2,
@@ -83,6 +85,19 @@
     }
   ],
   "data_updated_at": "2026-11-30",
+  "delivery": {
+    "agent_adrs": 21,
+    "agent_eval_cases": 137,
+    "agent_snapshot_date": "2026-11-30",
+    "agent_specs": 11,
+    "agent_tests": 815,
+    "leak_cases": 81,
+    "leak_precision": 1.0,
+    "leak_recall": 1.0,
+    "projects_published": 2,
+    "site_tests": 311,
+    "tasks_since_launch": 42
+  },
   "kpis": {
     "courses_done": 1,
     "courses_total": 3,
@@ -91,8 +106,13 @@
     "pct_plan": 35.2,
     "study_start": "2026-09-01"
   },
+  "operations": {
+    "deploys_succeeded": 16,
+    "fetched_at": "2026-11-30",
+    "first_deploy": "2026-11-27"
+  },
   "profile": {
-    "headline": "Senior Data Engineer → AI Data Engineer",
+    "headline": "Senior Data Engineer",
     "links": [
       {
         "label": "LinkedIn",
@@ -104,16 +124,38 @@
       }
     ],
     "name": "Lucas Lavnicki",
-    "summary": "Senior Data Engineer building production pipelines on Databricks, Snowflake, Spark and AWS, now moving into AI-applied data engineering: LLM pipelines, evals and guardrails. This page tracks that study path, updated daily from my study plan."
+    "subtitle": "Data platforms & infrastructure",
+    "summary": "Senior Data Engineer focused on data platforms and infrastructure: reliable batch and streaming pipelines on Databricks, Snowflake, Spark and AWS, deploys automated behind quality gates, and cloud infrastructure as code. The data and AI workloads I build, from analytics to LLM pipelines with evals and guardrails, run on top of that platform. This page is one of those pipelines, rebuilt every day from a private sheet."
   },
   "projects": [
+    {
+      "case_path": null,
+      "competencies": [
+        "data-platform-engineering"
+      ],
+      "description": "Scheduled GitHub Actions pipeline that reads a private Google Sheet through a read-only service account, validates and allowlists content, and blocks the deploy on any leak-scan finding — the previous version stays live. A daily audit checks the live site and git history. {site_tests} tests · {leak_cases}-case labeled eval suite for the leak scanner.",
+      "description_pt": "Pipeline agendado no GitHub Actions que lê uma planilha privada do Google por meio de uma service account somente leitura, valida o conteúdo, aplica a allowlist e bloqueia o deploy em qualquer achado do leak scan — a versão anterior continua no ar. Uma auditoria diária verifica o site publicado e o histórico do git. {site_tests} testes · suíte de eval rotulada com {leak_cases} casos para o leak scanner.",
+      "id": "roadmap-site",
+      "repo_url": "https://github.com/lavnicki/roadmap-site",
+      "stack": [
+        "Python",
+        "Pydantic",
+        "Jinja2",
+        "Google Sheets API",
+        "GitHub Actions",
+        "Terraform",
+        "Google Cloud"
+      ],
+      "title": "Portfolio Site — gated, fail-closed data pipeline",
+      "title_pt": "Site de portfólio — pipeline de dados com gates e fail-closed"
+    },
     {
       "case_path": "cases/job-search-agent.html",
       "competencies": [
         "ai-data-engineering"
       ],
-      "description": "Personal AI agent, built spec-first (SDD), that collects job postings, applies a deterministic fail-closed company filter, scores postings with an LLM (Claude or local Ollama) and applies only after explicit human confirmation.",
-      "description_pt": "Agente pessoal de IA, construído com spec-driven development (SDD), que coleta vagas, aplica um filtro de empresas determinístico e fail-closed, dá notas às vagas com um LLM (Claude ou Ollama local) e só se candidata depois da minha confirmação explícita.",
+      "description": "Personal AI agent, built spec-first (SDD), that collects job postings, applies a deterministic fail-closed company filter, scores postings with an LLM (Claude or local Ollama) and applies only after explicit human confirmation. Collection runs as a scheduled cloud job; scoring and every external action run locally, behind a fail-closed filter and mandatory human approval.",
+      "description_pt": "Agente pessoal de IA, construído com spec-driven development (SDD), que coleta vagas, aplica um filtro de empresas determinístico e fail-closed, dá notas às vagas com um LLM (Claude ou Ollama local) e só se candidata depois da minha confirmação explícita. A coleta roda como um job agendado na nuvem; a nota e qualquer ação externa rodam localmente, atrás de um filtro fail-closed e de aprovação humana obrigatória.",
       "id": "job-search-agent",
       "repo_url": null,
       "stack": [
@@ -127,29 +169,8 @@
       ],
       "title": "Job Search Agent",
       "title_pt": "Agente de Busca de Vagas"
-    },
-    {
-      "case_path": null,
-      "competencies": [
-        "data-platform-engineering"
-      ],
-      "description": "This site, built spec-first (SDD) with AI coding agents: a daily batch pipeline that reads a private Google Sheet, validates it with blocking data-quality rules and publishes a static site. Its Google Cloud side is Terraform with remote state and keyless GitHub OIDC auth, with a plan on every PR and apply only after approval. Every deploy is guarded by a labelled leak eval suite (100% recall and precision), automated tests and daily audits of the live site and repo history.",
-      "description_pt": "Este site, construído com spec-driven development (SDD) e agentes de código com IA: um pipeline batch diário que lê uma planilha privada do Google, valida os dados com regras de qualidade bloqueantes e publica um site estático. O lado do Google Cloud é Terraform com remote state e autenticação sem chaves via GitHub OIDC, com plan em todo PR e apply só depois de aprovação. Todo deploy passa por uma suíte rotulada de evals de vazamento (100% de recall e de precisão), testes automatizados e auditorias diárias do site publicado e do histórico do repositório.",
-      "id": "roadmap-site",
-      "repo_url": "https://github.com/lavnicki/roadmap-site",
-      "stack": [
-        "Python",
-        "Pydantic",
-        "Jinja2",
-        "Google Sheets API",
-        "GitHub Actions",
-        "Terraform",
-        "Google Cloud"
-      ],
-      "title": "Study Roadmap Site",
-      "title_pt": "Site do Roadmap de Estudos"
     }
   ],
-  "schema_version": 1,
+  "schema_version": 2,
   "weekly": []
 }
