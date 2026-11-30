@@ -8,11 +8,12 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-CASES = sorted((ROOT / "content/cases").glob("*.md"))
+CASES = sorted((ROOT / "content/cases").glob("*.md"))  # includes the *.pt.md translations
+BASE_CASES = [p for p in CASES if not p.name.endswith(".pt.md")]
 
 
 def test_there_is_at_least_one_case() -> None:
-    assert CASES
+    assert BASE_CASES
 
 
 @pytest.mark.parametrize("case", CASES, ids=lambda p: p.stem)
