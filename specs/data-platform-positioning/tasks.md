@@ -17,7 +17,7 @@ T13 (diagram, owner, optional) — any time after T9
 
 ## Tasks
 
-- [ ] **T14a Sheet: column R `tipo_competencia` (owner, manual)** — covers [R3] — tier: manual (owner)
+- [x] **T14a Sheet: column R `tipo_competencia` (owner, manual)** — covers [R3] — tier: manual (owner)
   - In `Publico`, header R1 = `tipo_competencia`. `data-platform-engineering` → `experience`;
     `ai-data-engineering` → `learning`; every other row empty. Safe before T1: current code reads `A1:Q`.
   - done when: the owner confirms; the next daily publish is still green.
@@ -180,6 +180,9 @@ T13 (diagram, owner, optional) — any time after T9
     leak scanner`; PT columns P/Q likewise. `job-search-agent` row: `ordem` 2; one added sentence on
     operation. Exact texts are delivered in the diff review.
   - done when: a local build against the sheet passes Q5.
+  - status (2026-11-30): `ordem`, both titles and the agent's sentence are in the sheet; the site's
+    `descricao_en`/`descricao_pt` with placeholders go in right after the merge, because the code on
+    `main` would publish `{site_tests}` as raw text.
 
 - [ ] **T12 Acceptance and public text diff** — covers [all, success metric] — tier: strong (main session)
   - run the full suite; build with the fixture and with the real sheet (local, impersonation); show the
