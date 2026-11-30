@@ -89,6 +89,7 @@ def test_portuguese_texts_avoid_private_vocabulary() -> None:
 LINTED_TEXT = sorted((ROOT / "content").rglob("*.md")) + [
     ROOT / "config/strings.yaml",
     ROOT / "config/site.yaml",
+    ROOT / "README.md",
 ]
 
 

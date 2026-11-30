@@ -22,7 +22,7 @@ T13 (diagram, owner, optional) — any time after T9
     `ai-data-engineering` → `learning`; every other row empty. Safe before T1: current code reads `A1:Q`.
   - done when: the owner confirms; the next daily publish is still green.
 
-- [ ] **T1 Competency kind in extract, parse, models, validation** — covers [R3] — tier: standard — follow: ADR-22 — (depends on T14a)
+- [x] **T1 Competency kind in extract, parse, models, validation** — covers [R3] — tier: standard — follow: ADR-22 — (depends on T14a)
   - files: `src/roadmap/extract.py` (`Publico!A1:R`), `src/roadmap/parse.py` (append `tipo_competencia` to
     `PUBLICO_HEADER`; accept the previous 17-col header and the 15-col one as legacy), `src/roadmap/models.py`
     (`PublicoRow.tipo_competencia: Literal["experience", "learning"] | None = None`), `src/roadmap/validate.py`
@@ -37,7 +37,7 @@ T13 (diagram, owner, optional) — any time after T9
   - done when: tests cover both valid kinds, invalid value, missing on published competency, set on a course
     — test: `pytest tests/test_parse.py tests/test_validate.py -q`
 
-- [ ] **T2 Kind in the snapshot and the competency card** — covers [R3] — tier: standard — follow: ADR-22 — (depends on T1)
+- [x] **T2 Kind in the snapshot and the competency card** — covers [R3] — tier: standard — follow: ADR-22 — (depends on T1)
   - files: `src/roadmap/models.py` (`Competency.kind: Literal["experience", "learning"]`),
     `src/roadmap/transform.py` (`kind` from the row; `pct=None` when `experience`),
     `templates/partials/competency_card.html`, `config/strings.yaml`, `static/style.css` (only if needed),
@@ -51,7 +51,7 @@ T13 (diagram, owner, optional) — any time after T9
   - done when: a rendered `experience` card has no `%`, no `<progress>`, no `meter`; a `learning` card keeps
     them; both languages — test: `pytest tests/test_transform.py tests/test_render.py -q`
 
-- [ ] **T3 Placeholders and the hand-written-count rule** — covers [R9, R6, R7] — tier: strong — follow: ADR-25 — [parallel with T1, T4, T6, T7]
+- [x] **T3 Placeholders and the hand-written-count rule** — covers [R9, R6, R7] — tier: strong — follow: ADR-25 — [parallel with T1, T4, T6, T7]
   - files: `src/roadmap/placeholders.py` (new), `src/roadmap/validate.py`, `src/roadmap/render.py`,
     `tests/test_placeholders.py` (new), `tests/test_content.py`, `tests/test_leak_evals.py`.
   - API: `KEYS: frozenset[str]` (the 14 keys in design "Placeholder keys");
@@ -70,7 +70,7 @@ T13 (diagram, owner, optional) — any time after T9
     `Around 490 automated tests`, `9 specs`, `81 casos` and passes `{site_tests} tests`
     — test: `pytest tests/test_placeholders.py tests/test_validate.py -q`
 
-- [ ] **T4 Derived delivery metrics** — covers [R4, R6, R7] — tier: standard — follow: ADR-23, ADR-24 — [parallel with T1, T3, T6, T7]
+- [x] **T4 Derived delivery metrics** — covers [R4, R6, R7] — tier: standard — follow: ADR-23, ADR-24 — [parallel with T1, T3, T6, T7]
   - files: `src/roadmap/metrics.py` (new), `src/roadmap/models.py` (`Delivery`, `AgentMetrics`),
     `tests/test_metrics.py` (new), `data/agent_metrics.json` (placeholder created in T5, tests use a fixture).
   - functions: `count_collected_tests(root: Path, run=subprocess.run) -> int` (runs
@@ -84,7 +84,7 @@ T13 (diagram, owner, optional) — any time after T9
   - do not touch: cli, templates, workflows.
   - done when — test: `pytest tests/test_metrics.py -q`
 
-- [ ] **T5 `roadmap agent-metrics` and the first snapshot** — covers [R4, R8] — tier: standard — follow: ADR-24 — (depends on T4)
+- [x] **T5 `roadmap agent-metrics` and the first snapshot** — covers [R4, R8] — tier: standard — follow: ADR-24 — (depends on T4)
   - files: `src/roadmap/cli.py` (subcommand `agent-metrics --repo PATH [--python PATH] --out
     data/agent_metrics.json`), `src/roadmap/metrics.py` (`collect_agent_metrics(repo, python) ->
     AgentMetrics`), `tests/test_metrics.py`, `data/agent_metrics.json`.
@@ -97,7 +97,7 @@ T13 (diagram, owner, optional) — any time after T9
   - done when: a temp fake repo gives exact counts; the real snapshot is written and passes `roadmap
     audit-repo` — test: `pytest tests/test_metrics.py -k agent -q`
 
-- [ ] **T6 Operations from the Actions API and schema v2** — covers [R4, R7] — tier: strong — follow: ADR-26, ADR-07 — [parallel with T1, T3, T4, T7]
+- [x] **T6 Operations from the Actions API and schema v2** — covers [R4, R7] — tier: strong — follow: ADR-26, ADR-07 — [parallel with T1, T3, T4, T7]
   - files: `src/roadmap/metrics.py` (`fetch_operations(repo, token, opener=urllib.request.urlopen) ->
     Operations`), `src/roadmap/models.py` (`Operations`; `PublishedData.schema_version: Literal[2] = 2`;
     `delivery: Delivery`; `operations: Operations | None`), `src/roadmap/transform.py` (ADR-07 comparison
@@ -112,7 +112,7 @@ T13 (diagram, owner, optional) — any time after T9
     `data_updated_at`; a v1 snapshot is ignored with the existing warning — test: `pytest tests/test_metrics.py
     tests/test_transform.py -q`
 
-- [ ] **T7 Headline, subtitle, chips, title and Open Graph** — covers [R1, R2, R5] — tier: standard — [parallel with T1, T3, T4, T6]
+- [x] **T7 Headline, subtitle, chips, title and Open Graph** — covers [R1, R2, R5] — tier: standard — [parallel with T1, T3, T4, T6]
   - files: `src/roadmap/config.py` (`subtitle: str` on `SiteConfig` and `SiteConfigPt`; validator: headline
     and subtitle must not contain `→`), `config/site.yaml`, `tests/fixtures/site.yaml`,
     `templates/base.html`, `templates/index.html`, `templates/partials/hero.html`, `src/roadmap/render.py`
@@ -128,7 +128,7 @@ T13 (diagram, owner, optional) — any time after T9
   - do not touch: CSP, `lang.js`, leak scanner.
   - done when — test: `pytest tests/test_render.py tests/test_config.py -q`
 
-- [ ] **T8 Delivery KPIs on top, study numbers in the courses section** — covers [R4, R5, R9] — tier: standard — follow: ADR-23, ADR-26 — (depends on T2, T3, T4, T6, T7)
+- [x] **T8 Delivery KPIs on top, study numbers in the courses section** — covers [R4, R5, R9] — tier: standard — follow: ADR-23, ADR-26 — (depends on T2, T3, T4, T6, T7)
   - files: `src/roadmap/cli.py` (build: compute `Delivery` and `Operations`, build the placeholder values map
     per language with `fmt_*`, pass it to render; fixture source may pass `--site-tests N` and
     `--no-operations`, rejected with `--source sheets`), `templates/partials/hero.html`,
@@ -142,7 +142,7 @@ T13 (diagram, owner, optional) — any time after T9
   - done when: golden build passes; no `plan_completion` in `dist/`; KPIs equal the `Delivery` values
     — test: `pytest -q`
 
-- [ ] **T9 "How this site works" by operational guarantees + footer** — covers [R7, R9] — tier: strong — follow: ADR-25, ADR-27 — (depends on T8)
+- [x] **T9 "How this site works" by operational guarantees + footer** — covers [R7, R9] — tier: strong — follow: ADR-25, ADR-27 — (depends on T8)
   - files: `content/about.md`, `content/about.pt.md`, `templates/partials/how_it_works.html`,
     `templates/base.html` (footer), `config/strings.yaml`, `tests/test_render.py`, `tests/test_content.py`
     (drop the `xfail` from T3).
@@ -157,7 +157,7 @@ T13 (diagram, owner, optional) — any time after T9
   - done when: section order asserted in both languages; lint test passes without `xfail`; leak scan clean
     — test: `pytest -q && roadmap build --source fixture ... --out dist`
 
-- [ ] **T10 Agent case: "How it runs", derived numbers, generic sources** — covers [R6, R8, R9] — tier: strong — (depends on T5, T9)
+- [x] **T10 Agent case: "How it runs", derived numbers, generic sources** — covers [R6, R8, R9] — tier: strong — (depends on T5, T9)
   - files: `content/cases/job-search-agent.md`, `content/cases/job-search-agent.pt.md`, `tests/test_content.py`.
   - add `## How it runs` / `## Como roda` before `## Stack`: collection from open sources runs as a scheduled
     cloud job, keyless; triage and every external action run locally; gates before any external action
@@ -169,7 +169,7 @@ T13 (diagram, owner, optional) — any time after T9
     `greenhouse`, `lever`, `ashby`, `indeed`, `glassdoor`, `gupy`).
   - done when — test: `pytest tests/test_content.py -q`
 
-- [ ] **T11 Docs** — covers [R1–R9] — tier: light — (depends on T10)
+- [x] **T11 Docs** — covers [R1–R9] — tier: light — (depends on T10)
   - files: `README.md` (first line: positioning; new column R; `agent-metrics`; placeholders; publish
     installs dev deps; `actions: read`), `docs/publico-template.csv` (18 columns), this file (tick tasks).
   - done when: the README has no hand-written count — test: `pytest tests/test_content.py -q`
@@ -189,6 +189,17 @@ T13 (diagram, owner, optional) — any time after T9
 - [ ] **T13 Diagram emphasis on gates and rollback (owner, optional)** — covers [R7] — tier: manual (owner: Archify) — follow: ADR-12
   - edit `diagrams/roadmap-site.architecture.json` (gate nodes, "previous version stays live" note),
     re-export the dark and light SVGs; `test_published_case_counts_match_the_suite` must stay green.
+
+## Implementation notes (2026-11-30)
+
+- T3: the lint matches plural nouns only (`tests`, not `test`), after "Python 3.12 test suite" was a
+  false positive; ADR-25 updated.
+- T6: `GITHUB_TOKEN` is also a runtime literal of the leak scan, so the token can never be published.
+- T8: fixture builds take fixed metric sources (`tests/fixtures/agent_metrics.json`, `specs/`,
+  `leak_cases.yaml`) and `--site-tests`, so the golden snapshot does not move with the real repo;
+  `--site-tests` is rejected for sheet builds.
+- T10: "How it runs" follows the agent's ADR-0014/0016/0017/0021 (cloud collects and filters only;
+  scoring and actions are local).
 
 ## Count per tier
 
