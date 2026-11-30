@@ -47,10 +47,24 @@ def _build(tmp_path: Path, fixture: Path, *extra: str) -> tuple[int, Path, Path]
     out, snap = tmp_path / "dist", tmp_path / "published.json"
     code = main(
         [
-            "build", "--source", "fixture", "--fixture", str(fixture),
-            "--config", str(FIX / "site.yaml"), "--guardrails", str(FIX / "guardrails.yaml"),
-            "--content", str(FIX / "content"), "--today", "2027-02-01",
-            "--out", str(out), "--snapshot", str(snap), *extra,
+            "build",
+            "--source",
+            "fixture",
+            "--fixture",
+            str(fixture),
+            "--config",
+            str(FIX / "site.yaml"),
+            "--guardrails",
+            str(FIX / "guardrails.yaml"),
+            "--content",
+            str(FIX / "content"),
+            "--today",
+            "2027-02-01",
+            "--out",
+            str(out),
+            "--snapshot",
+            str(snap),
+            *extra,
         ]
     )
     return code, out, snap
@@ -108,6 +122,7 @@ def test_runtime_literal_blocks_the_build(
         ("GCP_PROJECT_NUMBER", "987654321098"),
         ("GCP_PROJECT_ID", "fictional-project-4242"),
         ("GCP_WIF_PROVIDER", "pool-provider-name-that-never-leaks"),
+        ("GITHUB_TOKEN", "workflow-token-value-that-never-leaks"),
     ],
 )
 def test_cloud_identifiers_block_the_build(

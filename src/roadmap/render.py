@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import datetime
 import shutil
+from collections.abc import Mapping
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
@@ -23,6 +24,7 @@ from roadmap.i18n import (
     status_key,
 )
 from roadmap.models import Project, PublishedData
+from roadmap.placeholders import fill
 
 
 def _repo_root() -> Path:
@@ -60,7 +62,10 @@ def _slug(value: str) -> str:
     return value.lower().replace(" ", "-")
 
 
-def _make_env() -> Environment:
+Values = Mapping[str, Mapping[str, str]]  # lang -> placeholder key -> formatted value (ADR-25)
+
+
+def _make_env(values: Values) -> Environment:
     env = Environment(
         loader=FileSystemLoader(str(TEMPLATES_DIR)),
         autoescape=True,
@@ -71,7 +76,10 @@ def _make_env() -> Environment:
     env.filters["pct"] = _pct
     env.filters["month_year"] = _month_year
     env.filters["slug"] = _slug
-    env.globals["L"] = localized
+    # Every sheet text goes through L(), so placeholders are filled in one place.
+    env.globals["L"] = lambda obj, field, lang: fill(
+        localized(obj, field, lang) or "", values.get(lang, {})
+    )
     env.globals["sid"] = id_for
     env.globals["status_key"] = status_key
     return env
@@ -104,14 +112,22 @@ def _profile(data: PublishedData, config: SiteConfig, lang: str) -> dict[str, ob
     if lang == "pt" and config.pt is not None:
         return {
             "headline": config.pt.headline,
+            "subtitle": config.pt.subtitle or data.profile.subtitle,
             "summary": config.pt.summary,
             "languages": config.pt.languages,
         }
     return {
         "headline": data.profile.headline,
+        "subtitle": data.profile.subtitle,
         "summary": data.profile.summary,
         "languages": config.languages,
     }
+
+
+def _page_title(config: SiteConfig, prof: Mapping[str, object]) -> str:
+    """``Name – Headline · Subtitle`` for <title> and og:title (spec R1)."""
+    head = f"{config.name} – {prof['headline']}"
+    return f"{head} · {prof['subtitle']}" if prof["subtitle"] else head
 
 
 def _blocks(strings: dict[str, dict[str, str]], **per_lang: object) -> list[dict[str, object]]:
@@ -130,8 +146,8 @@ def _blocks(strings: dict[str, dict[str, str]], **per_lang: object) -> list[dict
     return blocks
 
 
-def _case_title(project: Project, config: SiteConfig, lang: str) -> str:
-    return f"{localized(project, 'title', lang)} – {config.name}"
+def _case_title(project: Project, config: SiteConfig, lang: str, values: Values) -> str:
+    return f"{fill(localized(project, 'title', lang), values.get(lang, {}))} – {config.name}"
 
 
 def _write(path: Path, text: str) -> None:
@@ -146,16 +162,22 @@ def render_site(
     content_dir: Path,
     out_dir: Path,
     diagrams_dir: Path | None = None,
+    values: Values | None = None,
+    today: datetime.date | None = None,
 ) -> list[Path]:
     """Write the whole site into ``out_dir`` (recreated) and return the sorted written paths.
 
     Architecture diagrams (ADR-12) are static SVGs named ``<HOME_DIAGRAM>.svg`` or
     ``<project id>.svg``; only the ones a page actually shows are copied.
+    ``values`` fills the ``{key}`` placeholders of sheet and content text per language; without
+    it any placeholder fails the render (ADR-25).
     """
+    values = values or {}
+    deployed = today or data.data_updated_at  # footer: this deploy's date (ADR-27)
     diagrams_dir = DIAGRAMS_DIR if diagrams_dir is None else Path(diagrams_dir)
     available = {p.stem for p in diagrams_dir.glob("*.svg")} if diagrams_dir.is_dir() else set()
     used: set[str] = set()
-    env = _make_env()
+    env = _make_env(values)
     md = MarkdownIt("commonmark", {"html": False})
     content_dir = Path(content_dir)
     out_dir = Path(out_dir)
@@ -173,15 +195,21 @@ def render_site(
         data=data,
         config=config,
         strings=strings,
-        title_pt=f"{config.name} – {_profile(data, config, 'pt')['headline']}",
+        title_en=_page_title(config, _profile(data, config, "en")),
+        title_pt=_page_title(config, _profile(data, config, "pt")),
+        og_url=config.base_url,
         courses={c.id: c for c in data.courses},
         projects={p.id: p for p in data.projects},
         home_diagram=HOME_DIAGRAM if HOME_DIAGRAM in available else None,
+        deployed=deployed,
         blocks=_blocks(
             strings,
             prof=lambda lang: _profile(data, config, lang),
+            v=lambda lang: values.get(lang, {}),
             chart_svg=lambda lang: render_weekly_svg(data.weekly, lang=lang),
-            about_html=lambda lang: md.render(_read_localized(about_path, lang)),
+            about_html=lambda lang: md.render(
+                fill(_read_localized(about_path, lang), values.get(lang, {}))
+            ),
         ),
     )
     if HOME_DIAGRAM in available:
@@ -203,12 +231,15 @@ def render_site(
                 config=config,
                 strings=strings,
                 project=project,
-                title_pt=_case_title(project, config, "pt"),
+                title_pt=_case_title(project, config, "pt", values),
+                og_url=f"{config.base_url}cases/{project.id}.html",
+                deployed=deployed,
+                data=data,
                 diagram=project.id if project.id in available else None,
                 blocks=_blocks(
                     strings,
                     case_html=lambda lang, case_path=case_path: md.render(
-                        _read_localized(case_path, lang)
+                        fill(_read_localized(case_path, lang), values.get(lang, {}))
                     ),
                 ),
             ),

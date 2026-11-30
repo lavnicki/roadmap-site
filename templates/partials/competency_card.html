@@ -2,11 +2,14 @@
 <article class="card layer" id="{{ sid('competency-' ~ competency.id, lang) }}">
 <div class="card-head">
 <span class="tag mono">layer:{{ '%02d'|format(competency.order) }}</span>
-<span class="status status--{{ competency.status|slug }}">{{ t[status_key(competency.status)] }}</span>
+<span class="status status--{{ competency.kind }}">{{ t["competency.kind." ~ competency.kind] }}</span>
 </div>
 <h3>{{ c_name }}</h3>
 <p>{{ L(competency, "description", lang) }}</p>
-{% if competency.pct is not none %}
+{% set experience = competency.kind == "experience" %}
+{% if experience %}
+{# ADR-22: no competency-level percentage, hours or progress bar for experience. #}
+{% elif competency.pct is not none %}
 <div class="meter">
 <p class="meter-text mono"><span>{{ competency.hours_done|hours(lang) }} / {{ competency.hours_planned|hours(lang) }} h</span><span>{{ competency.pct|pct(lang) }}</span></p>
 <progress value="{{ competency.pct }}" max="100" aria-label="{{ t['competency.progress_aria'].format(name=c_name) }}">{{ competency.pct|pct(lang) }}</progress>
@@ -18,11 +21,11 @@
 </div>
 {% endif %}
 {% if competency.courses %}
-<h4 class="mono">{{ t["competency.courses_heading"] }}</h4>
+<h4 class="mono">{{ t["competency.deepening_heading"] if experience else t["competency.courses_heading"] }}</h4>
 <ul class="jobs">
 {% for course_id in competency.courses %}{% set course = courses[course_id] %}
 <li>
-<span class="job-name">{{ L(course, "name", lang) }}</span> <span class="status status--{{ course.status|slug }}">{{ t[status_key(course.status)] }}</span>
+<span class="job-name">{{ L(course, "name", lang) }}</span> <span class="status status--{{ course.status|slug }}">{{ t[status_key(course.status)] }}</span>{% if experience and course.hours_planned %} <span class="mono muted">{{ course.hours_done|hours(lang) }}/{{ course.hours_planned|hours(lang) }} h</span>{% endif %}
 {% if course.modules %}
 <details>
 <summary class="mono">{{ course.modules|length }} {{ t["competency.modules"] }} &middot; {{ course.modules|selectattr("status", "equalto", "Done")|list|length }} {{ t["competency.modules_done"] }}</summary>

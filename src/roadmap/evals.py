@@ -36,9 +36,16 @@ class EvalResult:
     by_category: dict[str, list[int]] = field(default_factory=lambda: defaultdict(lambda: [0, 0]))
     failures: list[str] = field(default_factory=list)
 
+    @property
+    def recall(self) -> float:
+        return self.tp / (self.tp + self.fn) if self.tp + self.fn else 1.0
+
+    @property
+    def precision(self) -> float:
+        return self.tp / (self.tp + self.fp) if self.tp + self.fp else 1.0
+
     def summary(self) -> str:
-        recall = self.tp / (self.tp + self.fn) if self.tp + self.fn else 1.0
-        precision = self.tp / (self.tp + self.fp) if self.tp + self.fp else 1.0
+        recall, precision = self.recall, self.precision
         lines = [
             f"leak evals: {self.total} cases, {self.total - len(self.failures)} passed",
             f"recall (leaks caught) {recall:.1%} | precision {precision:.1%} | "

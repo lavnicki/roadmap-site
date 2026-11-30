@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -21,6 +22,15 @@ BASE = [
     str(FIX / "content"),
     "--today",
     "2027-02-01",
+    # Fixed delivery sources, so the golden does not move with the real repo (ADR-23/24).
+    "--agent-metrics",
+    str(FIX / "agent_metrics.json"),
+    "--specs-dir",
+    str(FIX / "specs"),
+    "--leak-cases",
+    str(FIX / "leak_cases.yaml"),
+    "--site-tests",
+    "250",
 ]
 
 
@@ -174,3 +184,37 @@ def test_pt_warnings_plain_without_actions(
     err = capsys.readouterr().err
     assert "warning: missing PT translation" in err
     assert "::warning::" not in err
+
+
+def test_delivery_kpis_on_top_and_study_numbers_in_courses(tmp_path: Path) -> None:
+    # Spec data-platform-positioning R4/R5 (ADR-23).
+    out = tmp_path / "dist"
+    assert main(_args(FIX / "valid.json", out)) == 0
+    html = (out / "index.html").read_text(encoding="utf-8")
+    hero = html.split("</header>", 1)[0]
+    kpis = dict(re.findall(r'<dt class="mono">(\w+)</dt><dd>([^<]+)</dd>', hero))
+    # 250 site + 40 agent tests; 2 leak + 12 agent eval cases; operations unknown in fixtures.
+    assert kpis == {"projects_published": "2", "tests_total": "290", "eval_cases_total": "14"}
+    assert "plan_completion" not in html and "% of plan" not in html
+    courses = html.split('id="courses"', 1)[1].split("</section>", 1)[0]
+    assert "studying since" in courses and 'class="panel chart"' in courses
+
+
+def test_site_tests_override_is_fixture_only(tmp_path: Path) -> None:
+    args = [a if a != "fixture" else "sheets" for a in BASE] + ["--out", str(tmp_path / "d")]
+    assert main(args) == 2
+
+
+def test_missing_agent_snapshot_fails_closed(tmp_path: Path) -> None:
+    args = _args(FIX / "valid.json", tmp_path / "dist", "--agent-metrics", str(tmp_path / "no"))
+    assert main(args) == 1
+    assert not (tmp_path / "dist").exists()
+
+
+def test_stale_agent_snapshot_warns(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    # Fixture snapshot is dated 2027-01-20; build "today" 40+ days later.
+    args = [
+        a if a != "2027-02-01" else "2027-03-15" for a in _args(FIX / "valid.json", tmp_path / "d")
+    ]
+    assert main(args) == 0
+    assert "agent metrics snapshot is 54 days old" in capsys.readouterr().err

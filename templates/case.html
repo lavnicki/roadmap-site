@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block root %}../{% endblock %}
-{% block title %}{{ project.title }} – {{ config.name }}{% endblock %}
-{% block description %}{{ project.description }}{% endblock %}
+{% block title %}{{ L(project, "title", "en") }} – {{ config.name }}{% endblock %}
+{% block description %}{{ L(project, "description", "en") }}{% endblock %}
 {% block content %}
 {% for b in blocks %}{% set lang = b.lang %}{% set t = b.t %}{% set case_html = b.case_html %}{% set q = b.query %}
 <div class="lang-block" data-lang="{{ lang }}" lang="{{ b.html_lang }}"{% if lang != "en" %} hidden{% endif %}>

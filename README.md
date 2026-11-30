@@ -1,6 +1,6 @@
 # roadmap-site
 
-roadmap-site is a public static site that shows a study roadmap from **Senior Data Engineer** to **AI Data Engineer**: competencies, courses, projects, weekly study hours and the cases behind each project.
+roadmap-site is the public portfolio of a **Senior Data Engineer focused on data platforms and infrastructure**: delivery numbers, competencies (production experience and ongoing study), courses, projects and the cases behind them. The site is itself evidence of platform engineering: a gated, fail-closed data pipeline with least-privilege access, a daily audit and a labeled eval suite for its own guardrail.
 
 The content is generated once a day from a private Google Sheet by a Python pipeline. The pipeline reads only the ranges it is allowed to read, validates them, keeps only the rows explicitly marked for publication, writes a JSON snapshot and renders a static HTML site with Jinja2, in English and Brazilian Portuguese on the same page. The only script is a small language toggle (`static/lang.js`). The site is published with GitHub Pages.
 
@@ -86,6 +86,17 @@ gcloud auth application-default login --impersonate-service-account=<reader emai
 SHEET_ID=<id> FORBIDDEN_TERMS="$(cat terms.txt)" roadmap build --source sheets --out dist
 ```
 
+## Derived numbers
+
+No number on the site is typed by hand (spec `specs/data-platform-positioning`, ADR-23..26).
+
+- Text (sheet cells, `content/*.md`) writes counts as placeholders, such as `{site_tests} tests`. The keys are listed in `src/roadmap/placeholders.py`. An unknown key fails the build, and a typed count (a number followed by tests, cases, tasks, specs or ADRs) fails CI for repository text and validation (Q5) for sheet text.
+- This repository's test count comes from `pytest --collect-only` during the publish run, which installs the dev dependencies.
+- The job agent lives in a private repository. Its counts come from `data/agent_metrics.json`, a counts-only snapshot written by `roadmap agent-metrics --repo <path to a local checkout>`. Rerun it after changes there and commit the file; the publish job warns when it is older than 30 days.
+- Successful deploys and days in operation come from the Actions API with the workflow token (`actions: read`). When the API fails, the previous values stay and the job summary shows a warning.
+
+Competencies have a kind in column R of the `Publico` tab (`tipo_competencia`): `experience` shows no percentage at competency level (ADR-22), `learning` keeps it. A public competency without a valid kind blocks the deploy.
+
 ## Languages (EN / PT)
 
 Every page carries both languages inline; English is visible by default and the `EN | PT` toggle switches without a reload (spec `specs/i18n-pt-en`, ADR-18..21).
@@ -97,7 +108,7 @@ Every page carries both languages inline; English is visible by default and the 
 
 ## Maintenance
 
-GitHub disables scheduled workflows in public repositories after 60 days without repository activity. The daily snapshot commits count as activity, but only when the published content changes. If the snapshot has not changed for about 50 days, run the publish workflow manually from the **Actions** tab (`workflow_dispatch`) to keep the daily schedule alive.
+GitHub disables scheduled workflows in public repositories after 60 days without repository activity. The snapshot now records the deploy count, so every successful publish commits it and keeps the schedule alive (ADR-26). If publishing has been failing for weeks, fix the cause and run the publish workflow manually from the **Actions** tab (`workflow_dispatch`).
 
 ## Status
 

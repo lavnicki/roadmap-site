@@ -26,3 +26,26 @@ def test_config_without_pt_loads_with_none() -> None:
     data.pop("pt")
     cfg = SiteConfig.model_validate(data)
     assert cfg.pt is None
+
+
+def test_real_headline_states_the_current_role() -> None:
+    # Spec data-platform-positioning R1/R2.
+    cfg = load_config(SITE)
+    assert cfg.headline == "Senior Data Engineer" and cfg.pt is not None
+    assert cfg.subtitle == "Data platforms & infrastructure"
+    assert cfg.pt.subtitle == "Plataformas de dados e infraestrutura"
+    assert cfg.platform[:4] == ["AWS", "Databricks", "Spark", "Terraform"]
+
+
+def test_headline_pointing_to_another_role_is_rejected() -> None:
+    import pytest
+    from pydantic import ValidationError
+
+    data = yaml.safe_load(SITE.read_text(encoding="utf-8"))
+    data["headline"] = "Senior Data Engineer → Something Else"
+    with pytest.raises(ValidationError):
+        SiteConfig.model_validate(data)
+    data = yaml.safe_load(SITE.read_text(encoding="utf-8"))
+    data["pt"]["subtitle"] = "A -> B"
+    with pytest.raises(ValidationError):
+        SiteConfig.model_validate(data)

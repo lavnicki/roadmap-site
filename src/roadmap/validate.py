@@ -14,6 +14,7 @@ from roadmap.models import (
     PublicoRow,
     PublishedData,
 )
+from roadmap.placeholders import KEYS, find_handwritten_counts, placeholders_in
 
 _SLUG = re.compile(r"^[a-z0-9-]+$")
 _PUBLICO = "Publico"
@@ -70,6 +71,11 @@ def check_publico(rows: list[PublicoRow], case_ids: set[str]) -> list[Issue]:
         if not r.publicar:
             continue
         label = f"{r.tipo} '{r.id}'"
+        # ADR-22: experience or learning is sheet data, required on every public competency.
+        if r.tipo == "competencia" and r.tipo_competencia is None:
+            add(r, "Q5", f"{label} needs tipo_competencia (experience or learning)")
+        if r.tipo != "competencia" and r.tipo_competencia is not None:
+            add(r, "Q5", f"{label} must leave tipo_competencia empty")
         if not r.nome_en.strip():
             add(r, "Q5", f"{label} has empty nome_en")
         if r.tipo in ("competencia", "projeto") and not (r.descricao_en or "").strip():
@@ -92,6 +98,18 @@ def check_publico(rows: list[PublicoRow], case_ids: set[str]) -> list[Issue]:
         in_progress = r.status_manual == "In progress"
         if in_progress and r.horas_manual is not None and r.horas_manual_total is None:
             add(r, "Q5", f"{label} in progress needs horas_manual as 'done/total' or empty")
+        for col, text in (
+            ("nome_en", r.nome_en),
+            ("descricao_en", r.descricao_en),
+            ("nome_pt", r.nome_pt),
+            ("descricao_pt", r.descricao_pt),
+        ):
+            if not text:
+                continue
+            for key in sorted(placeholders_in(text) - KEYS):
+                add(r, "Q5", f"{label} {col} has unknown placeholder {{{key}}}")
+            for hit in find_handwritten_counts(text):
+                add(r, "Q5", f"{label} {col} has a hand-written count '{hit}' (use a placeholder)")
         if r.tipo == "modulo":
             if r.pai is None or r.pai not in curso_ids:
                 add(r, "Q5", f"modulo '{r.id}' has unknown pai '{r.pai or ''}'")

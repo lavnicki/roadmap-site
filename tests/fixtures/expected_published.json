@@ -11,10 +11,11 @@
       "hours_done": 23.0,
       "hours_planned": 28.0,
       "id": "data-platforms",
+      "kind": "experience",
       "name": "Data Platforms",
       "name_pt": null,
       "order": 1,
-      "pct": 82.1,
+      "pct": null,
       "projects": [
         "public-proj"
       ],
@@ -27,6 +28,7 @@
       "hours_done": 0.0,
       "hours_planned": 0.0,
       "id": "llm-engineering",
+      "kind": "learning",
       "name": "LLM Engineering",
       "name_pt": null,
       "order": 2,
@@ -95,6 +97,19 @@
     }
   ],
   "data_updated_at": "2027-02-01",
+  "delivery": {
+    "agent_adrs": 3,
+    "agent_eval_cases": 12,
+    "agent_snapshot_date": "2027-01-20",
+    "agent_specs": 2,
+    "agent_tests": 40,
+    "leak_cases": 2,
+    "leak_precision": 1.0,
+    "leak_recall": 1.0,
+    "projects_published": 2,
+    "site_tests": 250,
+    "tasks_since_launch": 3
+  },
   "kpis": {
     "courses_done": 1,
     "courses_total": 3,
@@ -103,8 +118,9 @@
     "pct_plan": 82.1,
     "study_start": "2026-12-28"
   },
+  "operations": null,
   "profile": {
-    "headline": "Senior Data Engineer → AI Data Engineer",
+    "headline": "Senior Data Engineer",
     "links": [
       {
         "label": "LinkedIn",
@@ -116,6 +132,7 @@
       }
     ],
     "name": "Lucas Lavnicki",
+    "subtitle": "Data platforms & infrastructure",
     "summary": "TODO: 1–2 sentences in English."
   },
   "projects": [
@@ -152,7 +169,7 @@
       "title_pt": null
     }
   ],
-  "schema_version": 1,
+  "schema_version": 2,
   "weekly": [
     {
       "hours_done_cum": 5.0,

@@ -61,7 +61,7 @@ def test_index_content(site: tuple[Path, list[Path]]) -> None:
     assert "6.5/9.5 h" in html
     assert "Dec 2026" in html
     assert 'id="chart-title"' in html
-    assert "Data last updated: 2027-02-01" in html
+    assert "data last updated 2027-02-01" in html  # footer (ADR-27)
 
 
 def test_provision_is_the_first_pipeline_step(site: tuple[Path, list[Path]]) -> None:
@@ -69,7 +69,8 @@ def test_provision_is_the_first_pipeline_step(site: tuple[Path, list[Path]]) -> 
     html = (site[0] / "index.html").read_text(encoding="utf-8")
     steps = html.split('aria-label="Pipeline that builds this site"', 1)[1].split("</ol>", 1)[0]
     assert steps.index(">provision<") < steps.index(">extract<")
-    assert "keyless OIDC" in steps
+    # The steps are one short line now; the guarantees carry the detail (data-platform R7).
+    assert "<small" not in steps
 
 
 def test_no_forbidden_text_anywhere(site: tuple[Path, list[Path]]) -> None:
@@ -219,3 +220,131 @@ def test_case_page_loads_lang_js_from_root(site: tuple[Path, list[Path]]) -> Non
     html = (site[0] / "cases/private-proj.html").read_text(encoding="utf-8")
     assert html.count("<script") == 1
     assert '<script src="../lang.js" defer></script>' in html
+
+
+def _head_and_hero(html: str) -> str:
+    head = html.split("</head>", 1)[0]
+    heroes = re.findall(r'<header class="hero">.*?</header>', html, flags=re.S)
+    return head + "".join(heroes)
+
+
+def test_header_title_and_metas_state_the_current_role(data: PublishedData, tmp_path: Path) -> None:
+    # Spec data-platform-positioning R1 and R5 acceptance, over the real config.
+    real = load_config(ROOT / "config/site.yaml")
+    out = tmp_path / "dist"
+    render_site(data, real, CONTENT, out)
+    html = (out / "index.html").read_text(encoding="utf-8")
+    top = _head_and_hero(html)
+    assert "AI Data Engineer" not in top and "→" not in top
+    for course in data.courses:
+        assert course.name not in top
+    assert (
+        "<title>Lucas Lavnicki – Senior Data Engineer · Data platforms &amp; infrastructure" in html
+    )
+    assert 'data-title-pt="Lucas Lavnicki – Senior Data Engineer · Plataformas de dados' in html
+    assert '<meta property="og:type" content="website">' in html
+    assert f'<meta property="og:url" content="{real.base_url}">' in html
+    assert '<meta property="og:title" content="Lucas Lavnicki – Senior Data Engineer' in html
+    assert '<p class="subtitle mono">Plataformas de dados e infraestrutura</p>' in html
+    case = (out / "cases/private-proj.html").read_text(encoding="utf-8")
+    assert f'<meta property="og:url" content="{real.base_url}cases/private-proj.html">' in case
+    chips = re.search(r'<ul class="platform mono"[^>]*>(.*?)</ul>', html, flags=re.S)
+    assert chips is not None
+    assert re.findall(r"<li>(.*?)</li>", chips.group(1))[:4] == [
+        "AWS",
+        "Databricks",
+        "Spark",
+        "Terraform",
+    ]
+
+
+def _card(html: str, comp_id: str) -> str:
+    m = re.search(
+        rf'<article class="card layer" id="competency-{comp_id}">(.*?)</article>', html, re.S
+    )
+    assert m is not None
+    return m.group(1)
+
+
+def test_experience_card_has_no_percentage_or_bar(site: tuple[Path, list[Path]]) -> None:
+    # ADR-22 acceptance: nothing like a progress figure at competency level for experience.
+    html = (site[0] / "index.html").read_text(encoding="utf-8")
+    card = _card(html, "data-platforms")
+    head = card.split("<h4", 1)[0]
+    assert "%" not in head and "<progress" not in card and 'class="meter"' not in card
+    assert "Production experience · deepening" in card
+    assert '<h4 class="mono">deepening</h4>' in card
+    assert re.search(r"\d+\.\d/\d+\.\d h", card)  # each course keeps its own hours
+
+
+def test_learning_card_shows_ongoing_study(data: PublishedData, tmp_path: Path) -> None:
+    comps = [
+        c.model_copy(update={"kind": "learning", "pct": 82.1}) if c.id == "data-platforms" else c
+        for c in data.competencies
+    ]
+    out = tmp_path / "dist"
+    render_site(data.model_copy(update={"competencies": comps}), CONFIG, CONTENT, out)
+    html = (out / "index.html").read_text(encoding="utf-8")
+    card = _card(html, "data-platforms")
+    assert "Ongoing study" in card and "<progress" in card and "82.1%" in card
+
+
+def test_pt_kind_labels(site: tuple[Path, list[Path]]) -> None:
+    pt = _blocks((site[0] / "index.html").read_text(encoding="utf-8"))["pt"]
+    assert "Experiência em produção · aprofundando" in pt and "Estudo contínuo" in pt
+
+
+GUARANTEES = {
+    "en": [
+        "Least privilege",
+        "Gates before release",
+        "Fail-closed deploy and rollback",
+        "Post-deploy audit",
+        "Testing the guardrail",
+        "Change management",
+        "Observability",
+    ],
+    "pt": [
+        "Menor privilégio",
+        "Gates antes da publicação",
+        "Deploy fail-closed e rollback",
+        "Auditoria depois do deploy",
+        "Testando o guardrail",
+        "Gestão de mudanças",
+        "Observabilidade",
+    ],
+}
+
+
+def test_how_it_works_follows_the_operational_guarantees(
+    data: PublishedData, tmp_path: Path
+) -> None:
+    # Spec data-platform-positioning R7, over the real about texts.
+    values = {
+        lang: {
+            "leak_cases": "81",
+            "leak_precision": "100%",
+            "leak_recall": "100%",
+            "site_tests": "310",
+            "tasks_since_launch": "29",
+        }
+        for lang in ("en", "pt")
+    }
+    content = tmp_path / "content"
+    shutil.copytree(CONTENT, content)
+    for name in ("about.md", "about.pt.md"):
+        shutil.copy(ROOT / "content" / name, content / name)
+    out = tmp_path / "dist"
+    render_site(data, CONFIG, content, out, values=values, today=datetime.date(2027, 2, 2))
+    blocks = _blocks((out / "index.html").read_text(encoding="utf-8"))
+    for lang, titles in GUARANTEES.items():
+        how = blocks[lang].split('id="how-this-site-works', 1)[1]
+        found = re.findall(r"<h3>(.*?)</h3>", how)
+        assert found == titles, lang
+        assert how.index("</ol>") < how.index("<h3>")  # pipeline line first
+        if 'class="panel diagram"' in how:
+            assert how.rindex("<h3>") < how.index('class="panel diagram"')  # diagram last
+    footer = (out / "index.html").read_text(encoding="utf-8").split('<footer class="footer">')[1]
+    assert "deployed 2027-02-02" in footer and "deploy em 2027-02-02" in footer
+    case = (out / "cases/private-proj.html").read_text(encoding="utf-8")
+    assert "deployed 2027-02-02" in case

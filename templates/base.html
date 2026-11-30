@@ -8,6 +8,10 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>{% block title %}{{ config.name }}{% endblock %}</title>
 <meta name="description" content="{% block description %}{{ config.summary }}{% endblock %}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ self.title() }}">
+<meta property="og:description" content="{{ self.description() }}">
+<meta property="og:url" content="{{ og_url }}">
 <link rel="stylesheet" href="{% block root %}{% endblock %}style.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%23070b14%22/%3E%3Cpath d=%22M7 22 13 10l6 12 6-12%22 fill=%22none%22 stroke=%22%2322d3ee%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
 <script src="{{ root }}lang.js" defer></script>
@@ -23,7 +27,10 @@
 {% block content %}{% endblock %}
 </main>
 <footer class="footer">
-{% for b in blocks %}<p class="mono" data-lang="{{ b.lang }}" lang="{{ b.html_lang }}"{% if b.lang != "en" %} hidden{% endif %}>{{ b.t["footer"] }}</p>
+{% for b in blocks %}<div data-lang="{{ b.lang }}" lang="{{ b.html_lang }}"{% if b.lang != "en" %} hidden{% endif %}>
+<p class="mono run-status"><span class="status status--done">{{ b.t["footer.deployed"] }} {{ deployed.isoformat() }}</span> <span class="muted">{{ b.t["footer.data_updated"] }} {{ data.data_updated_at.isoformat() }}</span></p>
+<p class="mono">{{ b.t["footer"] }}</p>
+</div>
 {% endfor %}</footer>
 </body>
 </html>

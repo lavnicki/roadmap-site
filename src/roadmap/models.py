@@ -89,6 +89,7 @@ class PublicoRow(_Model):
     horas_manual_total: float | None = None  # In progress: 'done/total'
     nome_pt: str | None = None
     descricao_pt: str | None = None
+    tipo_competencia: Literal["experience", "learning"] | None = None  # ADR-22
 
 
 class ParsedSheets(_Model):
@@ -112,6 +113,7 @@ class Profile(_Model):
 
     name: str
     headline: str
+    subtitle: str = ""
     summary: str
     links: list[Link]
 
@@ -136,8 +138,9 @@ class Competency(_Model):
     name_pt: str | None = None
     description_pt: str | None = None
     order: int
+    kind: Literal["experience", "learning"] = "learning"  # ADR-22
     status: Literal["Not started", "In progress", "Done", "Planned"]
-    pct: float | None
+    pct: float | None  # always None for experience (ADR-22)
     hours_done: float
     hours_planned: float
     courses: list[str]
@@ -182,6 +185,49 @@ class Project(_Model):
     case_path: str | None
 
 
+class AgentMetrics(_Model):
+    """Counts-only snapshot of the private agent repo (``data/agent_metrics.json``, ADR-24)."""
+
+    source_commit: str
+    generated_at: datetime.date
+    tests: int
+    eval_cases: int
+    specs: int
+    adrs: int
+
+
+class Delivery(_Model):
+    """Delivery evidence shown on top; every number is derived at build time (ADR-23)."""
+
+    projects_published: int
+    site_tests: int
+    agent_tests: int
+    leak_cases: int
+    leak_precision: float
+    leak_recall: float
+    agent_eval_cases: int
+    agent_specs: int
+    agent_adrs: int
+    agent_snapshot_date: datetime.date
+    tasks_since_launch: int
+
+    @property
+    def tests_total(self) -> int:
+        return self.site_tests + self.agent_tests
+
+    @property
+    def eval_cases_total(self) -> int:
+        return self.leak_cases + self.agent_eval_cases
+
+
+class Operations(_Model):
+    """Publish history from the GitHub Actions API (ADR-26); display data, soft-fail."""
+
+    deploys_succeeded: int
+    first_deploy: datetime.date
+    fetched_at: datetime.date
+
+
 class WeeklyPoint(_Model):
     """Cumulative done hours at the start of an ISO week."""
 
@@ -192,7 +238,7 @@ class WeeklyPoint(_Model):
 class PublishedData(_Model):
     """The snapshot stored in ``data/published.json``."""
 
-    schema_version: Literal[1] = 1
+    schema_version: Literal[2] = 2  # 2: competency kind, delivery, operations (ADR-22..26)
     data_updated_at: datetime.date
     profile: Profile
     kpis: Kpis
@@ -200,3 +246,5 @@ class PublishedData(_Model):
     courses: list[Course]
     projects: list[Project]
     weekly: list[WeeklyPoint]
+    delivery: Delivery | None = None  # always set by ``roadmap build`` (ADR-23)
+    operations: Operations | None = None  # None until the Actions API answered once (ADR-26)

@@ -123,6 +123,8 @@ section { margin-top: 64px; }
 .status--done { color: var(--green); }
 .status--in-progress { color: var(--cyan); }
 .status--in-progress::before { animation: pulse 1.6s ease-in-out infinite; }
+.status--experience { color: var(--green); }
+.status--learning { color: var(--cyan); }
 .status--planned, .status--not-started { color: var(--muted); }
 .status--planned::before, .status--not-started::before { background: transparent; border: 1px solid currentColor; }
 
@@ -216,3 +218,8 @@ summary { cursor: pointer; color: var(--muted); font-size: 0.8rem; }
 @media (max-width: 480px) {
   .lang-toggle { top: 8px; right: 8px; }
 }
+.subtitle { color: var(--cyan); margin: -6px 0 14px; font-size: 0.95rem; letter-spacing: 0.02em; }
+.dag-line { list-style: none; padding: 0; margin: 12px 0 20px; display: flex; flex-wrap: wrap; gap: 6px; color: var(--muted); font-size: 0.82rem; }
+.dag-line li + li::before { content: "\2192"; margin-right: 6px; color: var(--cyan); }
+.study-line { margin: -4px 0 14px; font-size: 0.82rem; }
+.run-status { margin-bottom: 4px; }

@@ -8,7 +8,7 @@ Procurar vagas em vários sites é repetitivo, e a maioria das vagas não combin
 
 ## Arquitetura
 
-- **Coleta:** APIs abertas de vagas (Himalayas, Jobicy) e as páginas de carreira no Greenhouse, Lever e Ashby das empresas que eu aprovo. Novas fontes entram atrás da mesma interface. As vagas são deduplicadas entre as fontes e guardadas em SQLite, com o histórico completo de status.
+- **Coleta:** APIs abertas de vagas e as páginas públicas de carreira das empresas que eu aprovo. Novas fontes entram atrás da mesma interface. As vagas são deduplicadas entre as fontes e guardadas em SQLite, com o histórico completo de status.
 - **Pipeline de triagem:** toda vaga passa pelas mesmas etapas: um **filtro de empresas determinístico e fail-closed** (qualquer empresa pode ser adicionada a uma blocklist na configuração), filtros de idioma e de trabalho remoto, um **detector de prompt injection** e uma nota do LLM. A triagem só pode bloquear ou ordenar. Ela nunca aprova.
 - **Camada de LLM:** provedor plugável, local (Ollama, nada sai da máquina) ou a API do Claude. O modelo só pode *adicionar* restrições. Se ele falhar, a vaga espera revisão em vez de passar.
 - **Humano no controle:** só eu aprovo uma vaga. Antes de qualquer envio, o filtro de empresas roda de novo na página aberta, e o formulário só é enviado depois da minha confirmação explícita. O modo de simulação (dry-run) é o padrão.
@@ -16,14 +16,20 @@ Procurar vagas em vários sites é repetitivo, e a maioria das vagas não combin
 
 ## Como foi construído
 
-O projeto segue **spec-driven development (SDD)**: toda funcionalidade começa como uma spec (problema, requisitos com critérios de aceite), depois um design com ADRs, depois uma lista de tarefas, e só então o código. O projeto tem 9 specs e 11 ADRs.
+O projeto segue **spec-driven development (SDD)**: toda funcionalidade começa como uma spec (problema, requisitos com critérios de aceite), depois um design com ADRs, depois uma lista de tarefas, e só então o código. O projeto tem {agent_specs} specs e {agent_adrs} ADRs.
+
+## Como roda
+
+- **Onde:** a coleta das fontes abertas roda como um job agendado na nuvem (Cloud Run, disparado pelo Cloud Scheduler), sem chaves, via workload identity, com o estado num bucket privado. Ele só coleta, deduplica e aplica os filtros determinísticos; nunca dá nota e nunca age. A nota, a revisão e qualquer ação que sai da máquina rodam localmente, no meu computador.
+- **Gates antes de qualquer ação externa:** o filtro de empresas fail-closed na coleta, o mesmo filtro de novo na página aberta logo antes do envio, uma verificação de prompt injection e a minha confirmação explícita. O modo de simulação (dry-run) é o padrão, então nada é enviado a menos que eu o desligue naquela execução.
+- **Em caso de falha:** uma vaga cujo filtro ou nota falha espera revisão em vez de passar; uma execução na nuvem que falha manda só um aviso curto com a etapa que falhou, nunca o conteúdo das vagas, e a próxima execução agendada começa do zero. Nada é enviado num caminho de erro.
 
 ## Stack
 
-Python, Pydantic, Playwright, FastAPI, SQLite, Claude API, Ollama, pytest.
+Python, Pydantic, Playwright, FastAPI, SQLite, Claude API, Ollama, pytest, Google Cloud (Cloud Run, Cloud Scheduler), Terraform.
 
 ## Resultados
 
-- **Evals como testes:** mais de 70 casos rotulados para nota, elegibilidade e prompt injection, além de um eval offline para o filtro de empresas. Eles permitem comparar modelos e provedores antes de trocar.
-- **Cerca de 490 testes automatizados.**
+- **Evals como testes:** {agent_eval_cases} casos rotulados para nota, elegibilidade, prompt injection, o filtro de empresas e as respostas geradas. Eles permitem comparar modelos e provedores antes de trocar.
+- **{agent_tests} testes automatizados.**
 - **Controle de custo:** um limite, por busca, de quantas vagas vão para o modelo pago, e relatórios de uso por fonte.

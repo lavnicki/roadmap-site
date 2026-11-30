@@ -100,7 +100,7 @@ def test_bad_headers_each_one_issue() -> None:
     d = load()
     d["cronograma_left"][0] = ["X", "Dia", "Curso"]
     d["modules"][0] = ["Mod", "Tema", "Horas", "Status"]
-    d["publico"][0] = d["publico"][0][:-1]
+    d["publico"][0] = d["publico"][0][:-2]  # 16 columns: neither current nor legacy
     parsed, issues = parse_sheets(RawSheets(**d), 2026)
     assert [(i.tab, i.rule) for i in issues] == [
         ("Cronograma", "Q1"),
@@ -274,3 +274,31 @@ def test_publico_wrong_header_still_errors() -> None:
     d["publico"][0] = [*d["publico"][0][:15], "nome_pt"]
     _, issues = parse_sheets(RawSheets(**d), 2026)
     assert [(i.tab, i.rule, i.message) for i in issues] == [("Publico", "Q1", "unexpected header")]
+
+
+@pytest.mark.parametrize("width", [15, 17])
+def test_legacy_publico_headers_still_parse(width: int) -> None:
+    d = load()
+    d["publico"] = [row[:width] for row in d["publico"]]
+    parsed, issues = parse_sheets(RawSheets(**d), 2026)
+    assert issues == []
+    assert all(p.tipo_competencia is None for p in parsed.publico)
+
+
+@pytest.mark.parametrize("kind", ["experience", "learning"])
+def test_competency_kind_parsed(kind: str) -> None:
+    d = load()
+    d["publico"][1][17] = kind
+    parsed, issues = parse_sheets(RawSheets(**d), 2026)
+    assert issues == []
+    assert parsed.publico[0].tipo_competencia == kind
+
+
+@pytest.mark.parametrize("bad", ["Experience", "expert", "experiência"])
+def test_invalid_competency_kind_is_q5(bad: str) -> None:
+    d = load()
+    d["publico"][1][17] = bad
+    parsed, issues = parse_sheets(RawSheets(**d), 2026)
+    assert [(i.tab, i.row, i.rule) for i in issues] == [("Publico", 2, "Q5")]
+    assert "tipo_competencia" in issues[0].message
+    assert all(p.row != 2 for p in parsed.publico)

@@ -167,3 +167,22 @@ def test_modules_mapped(parsed: ParsedSheets) -> None:
 def test_modules_mapped_skips_nonmatching_ids(parsed: ParsedSheets) -> None:
     rows = mutate(parsed.publico, "alpha-m2", id="weird")
     assert check_modules_mapped(rows, parsed.modules) == []
+
+
+def test_public_competency_needs_a_kind(parsed: ParsedSheets) -> None:
+    rows = mutate(parsed.publico, "data-platforms", tipo_competencia=None)
+    issues = check_publico(rows, {"private-proj"})
+    assert [(i.rule, i.message) for i in issues] == [
+        ("Q5", "competencia 'data-platforms' needs tipo_competencia (experience or learning)")
+    ]
+
+
+def test_unpublished_competency_may_have_no_kind(parsed: ParsedSheets) -> None:
+    rows = mutate(parsed.publico, "secret-comp", tipo_competencia=None)
+    assert check_publico(rows, {"private-proj"}) == []
+
+
+def test_kind_only_on_competencies(parsed: ParsedSheets) -> None:
+    rows = mutate(parsed.publico, "alpha", tipo_competencia="learning")
+    issues = check_publico(rows, {"private-proj"})
+    assert [i.message for i in issues] == ["curso 'alpha' must leave tipo_competencia empty"]

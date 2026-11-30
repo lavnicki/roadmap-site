@@ -2,31 +2,33 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "title": "Study Roadmap Site: daily build and publish",
+    "title": "Portfolio Site: gated, fail-closed daily publish",
     "locale": "en",
-    "output": ".archify/architecture-roadmap-site-20261127-180000/roadmap-site.html",
+    "output": ".archify/architecture-roadmap-site-20261130-193840/roadmap-site.html",
     "quality_profile": "showcase"
   },
   "layout": { "mode": "auto" },
   "components": [
-    { "id": "sheet", "type": "external", "label": "Google Sheet", "sublabel": "private study tracker" },
+    { "id": "sheet", "type": "external", "label": "Google Sheet", "sublabel": "private, Viewer access only" },
     { "id": "oidc", "type": "security", "label": "GitHub OIDC", "sublabel": "token per run, no key" },
     { "id": "wif", "type": "security", "label": "Workload Identity", "sublabel": "main branch only", "tag": "keyless" },
     { "id": "terraform", "type": "backend", "label": "Terraform", "sublabel": "plan on PR, apply on approval" },
     { "id": "tfstate", "type": "database", "label": "Terraform state", "sublabel": "GCS, versioned, locked" },
     { "id": "extract", "type": "backend", "label": "extract", "sublabel": "allowed ranges only" },
-    { "id": "validate", "type": "backend", "label": "validate", "sublabel": "dates, hours, totals", "tag": "blocking" },
-    { "id": "transform", "type": "backend", "label": "transform", "sublabel": "Publico allowlist" },
-    { "id": "snapshot", "type": "database", "label": "published.json", "sublabel": "committed on change" },
-    { "id": "render", "type": "backend", "label": "render", "sublabel": "Jinja2, no JS" },
-    { "id": "guard", "type": "security", "label": "leak scan", "sublabel": "terms, secrets, PII, links", "tag": "blocking" },
+    { "id": "validate", "type": "security", "label": "gate 1: validate", "sublabel": "schema, quality, totals", "tag": "blocking" },
+    { "id": "transform", "type": "security", "label": "gate 2: allowlist", "sublabel": "only rows marked public", "tag": "blocking" },
+    { "id": "metrics", "type": "backend", "label": "derived numbers", "sublabel": "tests, evals, deploys" },
+    { "id": "snapshot", "type": "database", "label": "published.json", "sublabel": "committed after a clean run" },
+    { "id": "render", "type": "backend", "label": "render", "sublabel": "static HTML, EN and PT" },
+    { "id": "guard", "type": "security", "label": "gate 3: leak scan", "sublabel": "terms, secrets, PII, links", "tag": "blocking" },
+    { "id": "rollback", "type": "security", "label": "fail closed", "sublabel": "run stops, no deploy", "tag": "rollback" },
     { "id": "evals", "type": "security", "label": "leak evals", "sublabel": "81 cases in CI" },
-    { "id": "pages", "type": "cloud", "label": "GitHub Pages", "sublabel": "static site" },
+    { "id": "pages", "type": "cloud", "label": "GitHub Pages", "sublabel": "last good version stays live" },
     { "id": "audit", "type": "security", "label": "daily audit", "sublabel": "live site + repo history" },
-    { "id": "reader", "type": "external", "label": "Recruiter", "sublabel": "phone or desktop" }
+    { "id": "reader", "type": "external", "label": "Reader", "sublabel": "phone or desktop" }
   ],
   "boundaries": [
-    { "kind": "region", "label": "GitHub Actions: daily at 06:00 BRT", "wraps": ["extract", "validate", "transform", "snapshot", "render", "guard"] },
+    { "kind": "region", "label": "GitHub Actions: daily at 06:00 BRT", "wraps": ["extract", "validate", "transform", "metrics", "snapshot", "render", "guard", "rollback"] },
     { "kind": "region", "label": "Google Cloud: infrastructure as code", "wraps": ["wif", "tfstate"] }
   ],
   "connections": [
@@ -37,18 +39,22 @@
     { "id": "terraform-tfstate", "from": "terraform", "to": "tfstate", "label": "state + lock", "variant": "dashed" },
     { "id": "extract-validate", "from": "extract", "to": "validate", "label": "raw rows", "variant": "emphasis" },
     { "id": "validate-transform", "from": "validate", "to": "transform", "label": "only if valid", "variant": "emphasis" },
-    { "id": "transform-snapshot", "from": "transform", "to": "snapshot", "label": "write" },
     { "id": "transform-render", "from": "transform", "to": "render", "label": "public data", "variant": "emphasis" },
+    { "id": "metrics-render", "from": "metrics", "to": "render", "label": "fills counts" },
     { "id": "render-guard", "from": "render", "to": "guard", "label": "every page", "variant": "emphasis" },
     { "id": "evals-guard", "from": "evals", "to": "guard", "label": "100% recall", "variant": "dashed" },
     { "id": "guard-pages", "from": "guard", "to": "pages", "label": "deploy if clean", "variant": "emphasis" },
+    { "id": "guard-snapshot", "from": "guard", "to": "snapshot", "label": "commit if clean" },
+    { "id": "validate-rollback", "from": "validate", "to": "rollback", "label": "any issue", "variant": "dashed" },
+    { "id": "guard-rollback", "from": "guard", "to": "rollback", "label": "any finding", "variant": "dashed" },
+    { "id": "rollback-pages", "from": "rollback", "to": "pages", "label": "keeps last deploy", "variant": "dashed" },
     { "id": "reader-pages", "from": "reader", "to": "pages", "label": "HTTPS" },
     { "id": "audit-pages", "from": "audit", "to": "pages", "label": "crawl daily", "variant": "dashed" }
   ],
   "cards": [
-    { "dot": "rose", "title": "Fail-safe", "items": ["Any validation or leak issue stops the run", "The previous version stays online", "GitHub emails the failure"] },
+    { "dot": "rose", "title": "Fail-closed and rollback", "items": ["Three gates before release: validate, allowlist, leak scan", "Any finding stops the run before the deploy", "The previous version stays online"] },
     { "dot": "amber", "title": "Leak protection", "items": ["Forbidden terms live only in a secret", "Scanner evaluated with 81 labelled cases", "Daily audit of the live site and git history"] },
-    { "dot": "cyan", "title": "Infrastructure as code", "items": ["Google Cloud side in Terraform, remote state", "No service-account key: GitHub OIDC tokens", "Plan on every PR, apply only after approval"] },
-    { "dot": "cyan", "title": "How it was built", "items": ["Spec-driven development: spec, ADRs, tasks", "Routine tasks run by AI coding agents"] }
+    { "dot": "cyan", "title": "Least privilege", "items": ["Read-only access to one sheet", "No service-account key: GitHub OIDC tokens", "Plan on every PR, apply only after approval"] },
+    { "dot": "cyan", "title": "Change management", "items": ["Acceptance criterion, ADR, task, code, test", "No number on the site is typed by hand"] }
   ]
 }

@@ -89,6 +89,19 @@ def fmt_pct(v: float, lang: str) -> str:
     return text.replace(".", ",") if lang == "pt" else text
 
 
+def fmt_int(n: int, lang: str) -> str:
+    """Format a count with thousands separators ("1,061" en, "1.061" pt)."""
+    _check_lang(lang)
+    text = f"{n:,}"
+    return text.replace(",", ".") if lang == "pt" else text
+
+
+def fmt_score(ratio: float, lang: str) -> str:
+    """Format a 0..1 score as a percentage, without a trailing ".0" ("100%", "97.5%")."""
+    text = fmt_pct(100 * ratio, lang)
+    return text.replace(".0%", "%").replace(",0%", "%")
+
+
 def fmt_month_year(d: date, lang: str) -> str:
     """Format a date as abbreviated month and year ("Sep 2026" en, "set. 2026" pt)."""
     _check_lang(lang)
