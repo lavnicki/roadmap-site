@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -10,6 +11,19 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 CASES = sorted((ROOT / "content/cases").glob("*.md"))  # includes the *.pt.md translations
 BASE_CASES = [p for p in CASES if not p.name.endswith(".pt.md")]
+JOB_PLATFORMS = (
+    "linkedin",
+    "himalayas",
+    "jobicy",
+    "greenhouse",
+    "lever",
+    "ashby",
+    "indeed",
+    "glassdoor",
+    "gupy",
+    "workable",
+    "remotive",
+)
 
 
 def test_there_is_at_least_one_case() -> None:
@@ -18,9 +32,10 @@ def test_there_is_at_least_one_case() -> None:
 
 @pytest.mark.parametrize("case", CASES, ids=lambda p: p.stem)
 def test_cases_do_not_name_job_platforms(case: Path) -> None:
-    # Case studies describe sources generically; job platforms are not named (slug included).
+    # Case studies describe sources generically; job boards, job APIs and hiring systems are
+    # not named (slug included). Spec data-platform-positioning R8.
     text = f"{case.stem}\n{case.read_text(encoding='utf-8')}".lower()
-    assert "linkedin" not in text
+    assert [p for p in JOB_PLATFORMS if re.search(rf"\b{p}\b", text)] == []
 
 
 PUBLIC_DIAGRAMS = sorted((ROOT / "diagrams").glob("*.json")) + sorted(
@@ -77,7 +92,6 @@ LINTED_TEXT = sorted((ROOT / "content").rglob("*.md")) + [
 ]
 
 
-@pytest.mark.xfail(strict=True, reason="about/case texts are rewritten with placeholders in T9/T10")
 def test_no_handwritten_counts_in_public_text() -> None:
     # ADR-25: every count shown on the site is a placeholder filled at build time.
     from roadmap.placeholders import find_handwritten_counts
