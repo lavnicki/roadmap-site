@@ -230,6 +230,7 @@ def build_published(
         profile=Profile(
             name=config.name,
             headline=config.headline,
+            subtitle=config.subtitle,
             summary=config.summary,
             links=config.links,
         ),

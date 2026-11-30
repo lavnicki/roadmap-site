@@ -219,3 +219,39 @@ def test_case_page_loads_lang_js_from_root(site: tuple[Path, list[Path]]) -> Non
     html = (site[0] / "cases/private-proj.html").read_text(encoding="utf-8")
     assert html.count("<script") == 1
     assert '<script src="../lang.js" defer></script>' in html
+
+
+def _head_and_hero(html: str) -> str:
+    head = html.split("</head>", 1)[0]
+    heroes = re.findall(r'<header class="hero">.*?</header>', html, flags=re.S)
+    return head + "".join(heroes)
+
+
+def test_header_title_and_metas_state_the_current_role(data: PublishedData, tmp_path: Path) -> None:
+    # Spec data-platform-positioning R1 and R5 acceptance, over the real config.
+    real = load_config(ROOT / "config/site.yaml")
+    out = tmp_path / "dist"
+    render_site(data, real, CONTENT, out)
+    html = (out / "index.html").read_text(encoding="utf-8")
+    top = _head_and_hero(html)
+    assert "AI Data Engineer" not in top and "→" not in top
+    for course in data.courses:
+        assert course.name not in top
+    assert (
+        "<title>Lucas Lavnicki – Senior Data Engineer · Data platforms &amp; infrastructure" in html
+    )
+    assert 'data-title-pt="Lucas Lavnicki – Senior Data Engineer · Plataformas de dados' in html
+    assert '<meta property="og:type" content="website">' in html
+    assert f'<meta property="og:url" content="{real.base_url}">' in html
+    assert '<meta property="og:title" content="Lucas Lavnicki – Senior Data Engineer' in html
+    assert '<p class="subtitle mono">Plataformas de dados e infraestrutura</p>' in html
+    case = (out / "cases/private-proj.html").read_text(encoding="utf-8")
+    assert f'<meta property="og:url" content="{real.base_url}cases/private-proj.html">' in case
+    chips = re.search(r'<ul class="platform mono"[^>]*>(.*?)</ul>', html, flags=re.S)
+    assert chips is not None
+    assert re.findall(r"<li>(.*?)</li>", chips.group(1))[:4] == [
+        "AWS",
+        "Databricks",
+        "Spark",
+        "Terraform",
+    ]

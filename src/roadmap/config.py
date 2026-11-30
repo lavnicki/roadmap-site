@@ -6,9 +6,16 @@ import datetime
 from pathlib import Path
 
 import yaml
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, field_validator
 
 from roadmap.models import Link
+
+
+def _no_target_role(value: str) -> str:
+    """The headline states the current role, never a move to another one (spec R1)."""
+    if "→" in value or "->" in value:
+        raise ValueError("headline and subtitle must not point to another role ('→')")
+    return value
 
 
 class SiteConfigPt(BaseModel):
@@ -17,8 +24,14 @@ class SiteConfigPt(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     headline: str
+    subtitle: str = ""
     summary: str
     languages: list[str]
+
+    @field_validator("headline", "subtitle")
+    @classmethod
+    def _no_arrow(cls, value: str) -> str:
+        return _no_target_role(value)
 
 
 class SiteConfig(BaseModel):
@@ -28,6 +41,8 @@ class SiteConfig(BaseModel):
 
     name: str
     headline: str
+    # Focus line under the headline, e.g. "Data platforms & infrastructure" (spec R1).
+    subtitle: str = ""
     summary: str
     links: list[Link]
     start_year: int
@@ -42,6 +57,11 @@ class SiteConfig(BaseModel):
     studying_since: datetime.date | None = None
     # Brazilian Portuguese hero copy. Optional: without it the site has no PT variant.
     pt: SiteConfigPt | None = None
+
+    @field_validator("headline", "subtitle")
+    @classmethod
+    def _no_arrow(cls, value: str) -> str:
+        return _no_target_role(value)
 
 
 def load_config(path: Path) -> SiteConfig:

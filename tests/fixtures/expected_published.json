@@ -106,7 +106,7 @@
   },
   "operations": null,
   "profile": {
-    "headline": "Senior Data Engineer → AI Data Engineer",
+    "headline": "Senior Data Engineer",
     "links": [
       {
         "label": "LinkedIn",
@@ -118,6 +118,7 @@
       }
     ],
     "name": "Lucas Lavnicki",
+    "subtitle": "Data platforms & infrastructure",
     "summary": "TODO: 1–2 sentences in English."
   },
   "projects": [

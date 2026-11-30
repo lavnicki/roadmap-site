@@ -112,6 +112,7 @@ class Profile(_Model):
 
     name: str
     headline: str
+    subtitle: str = ""
     summary: str
     links: list[Link]
 

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ config.name }} – {{ config.headline }}{% endblock %}
+{% block title %}{{ title_en }}{% endblock %}
 {% block content %}
 {% for b in blocks %}{% set lang = b.lang %}{% set t = b.t %}{% set prof = b.prof %}{% set chart_svg = b.chart_svg %}{% set about_html = b.about_html %}{% set q = b.query %}
 <div class="lang-block" data-lang="{{ lang }}" lang="{{ b.html_lang }}"{% if lang != "en" %} hidden{% endif %}>

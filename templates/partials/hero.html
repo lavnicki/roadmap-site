@@ -13,6 +13,7 @@
 <p class="prompt mono"><span class="prompt-user">lucas@data-platform</span>:<span class="prompt-path">~/roadmap</span>$ roadmap build --source sheets <span class="ok">{{ t["hero.prompt_ok"] }}</span></p>
 <h1>{{ data.profile.name }}</h1>
 <p class="headline">{{ prof.headline }}</p>
+{% if prof.subtitle %}<p class="subtitle mono">{{ prof.subtitle }}</p>{% endif %}
 <p class="summary">{{ prof.summary }}</p>
 <ul class="links">
 {% for link in data.profile.links %}<li><a class="button" href="{{ link.url }}" rel="noopener">{{ link.label }} <span aria-hidden="true">&#8599;</span></a></li>

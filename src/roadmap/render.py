@@ -112,14 +112,22 @@ def _profile(data: PublishedData, config: SiteConfig, lang: str) -> dict[str, ob
     if lang == "pt" and config.pt is not None:
         return {
             "headline": config.pt.headline,
+            "subtitle": config.pt.subtitle or data.profile.subtitle,
             "summary": config.pt.summary,
             "languages": config.pt.languages,
         }
     return {
         "headline": data.profile.headline,
+        "subtitle": data.profile.subtitle,
         "summary": data.profile.summary,
         "languages": config.languages,
     }
+
+
+def _page_title(config: SiteConfig, prof: Mapping[str, object]) -> str:
+    """``Name – Headline · Subtitle`` for <title> and og:title (spec R1)."""
+    head = f"{config.name} – {prof['headline']}"
+    return f"{head} · {prof['subtitle']}" if prof["subtitle"] else head
 
 
 def _blocks(strings: dict[str, dict[str, str]], **per_lang: object) -> list[dict[str, object]]:
@@ -185,7 +193,9 @@ def render_site(
         data=data,
         config=config,
         strings=strings,
-        title_pt=f"{config.name} – {_profile(data, config, 'pt')['headline']}",
+        title_en=_page_title(config, _profile(data, config, "en")),
+        title_pt=_page_title(config, _profile(data, config, "pt")),
+        og_url=config.base_url,
         courses={c.id: c for c in data.courses},
         projects={p.id: p for p in data.projects},
         home_diagram=HOME_DIAGRAM if HOME_DIAGRAM in available else None,
@@ -218,6 +228,7 @@ def render_site(
                 strings=strings,
                 project=project,
                 title_pt=_case_title(project, config, "pt", values),
+                og_url=f"{config.base_url}cases/{project.id}.html",
                 diagram=project.id if project.id in available else None,
                 blocks=_blocks(
                     strings,

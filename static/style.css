@@ -216,3 +216,4 @@ summary { cursor: pointer; color: var(--muted); font-size: 0.8rem; }
 @media (max-width: 480px) {
   .lang-toggle { top: 8px; right: 8px; }
 }
+.subtitle { color: var(--cyan); margin: -6px 0 14px; font-size: 0.95rem; letter-spacing: 0.02em; }
