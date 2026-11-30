@@ -94,3 +94,25 @@ def fmt_month_year(d: date, lang: str) -> str:
     _check_lang(lang)
     months = _MONTHS_PT if lang == "pt" else _MONTHS_EN
     return f"{months[d.month - 1]} {d.year}"
+
+
+HTML_LANG = {"en": "en", "pt": "pt-BR"}
+
+
+def fmt_day_month(d: date, lang: str) -> str:
+    """Format a date as day and abbreviated month ("Dec 28" en, "28 dez." pt)."""
+    _check_lang(lang)
+    if lang == "pt":
+        return f"{d.day} {_MONTHS_PT[d.month - 1]}"
+    return f"{_MONTHS_EN[d.month - 1]} {d.day}"
+
+
+def status_key(status: str) -> str:
+    """Catalog key of a status value ("In progress" -> "status.in_progress")."""
+    return "status." + status.lower().replace(" ", "_")
+
+
+def id_for(name: str, lang: str) -> str:
+    """Element id for a language block: EN keeps today's ids, PT gets a ``-pt`` suffix (ADR-18)."""
+    _check_lang(lang)
+    return name if lang == "en" else f"{name}-pt"

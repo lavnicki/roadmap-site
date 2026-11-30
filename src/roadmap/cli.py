@@ -20,7 +20,7 @@ from roadmap.extract import fetch_raw, load_fixture
 from roadmap.leakscan import load_guardrails, scan_document, scan_site_dir
 from roadmap.models import Issue, ParsedSheets, PublishedData, RawSheets
 from roadmap.parse import parse_sheets
-from roadmap.render import render_site
+from roadmap.render import missing_pt_content, render_site
 from roadmap.transform import build_published, missing_pt_warnings
 from roadmap.validate import (
     check_future_dates,
@@ -242,6 +242,8 @@ def _build(args: argparse.Namespace) -> int:
     # passed, so no id reaches the public log of a run that was blocked.
     for warning in missing_pt_warnings(data):  # ADR-21: never fails the build
         _err(f"warning: {warning.format()}")
+    for rel in missing_pt_content(data, content_dir):
+        _err(f"warning: missing PT translation: content/{rel}")
     _write_summary(raw, parsed, data, [])
     return 0
 
