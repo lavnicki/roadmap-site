@@ -21,6 +21,7 @@ from roadmap.leakscan import load_guardrails, scan_document, scan_site_dir
 from roadmap.metrics import MetricsError, collect_agent_metrics, dump_agent_metrics
 from roadmap.models import Issue, ParsedSheets, PublishedData, RawSheets
 from roadmap.parse import parse_sheets
+from roadmap.placeholders import PlaceholderError
 from roadmap.render import missing_pt_content, render_site
 from roadmap.transform import build_published, missing_pt_warnings
 from roadmap.validate import (
@@ -249,7 +250,12 @@ def _build(args: argparse.Namespace) -> int:
     )
     # Defense in depth: scan what will actually be published (rendered HTML/CSS and the
     # snapshot), not just the data, before anything is written to the snapshot or deployed.
-    render_site(data, config, content_dir, args.out)
+    try:
+        render_site(data, config, content_dir, args.out)
+    except PlaceholderError as exc:  # ADR-25: an unfilled number never reaches the site
+        shutil.rmtree(args.out, ignore_errors=True)
+        _err(f"error: {exc}")
+        return 1
     leaks = scan_site_dir(args.out, terms, guardrails, literals)
     leaks += scan_document(
         "data/published.json", snapshot_text, ".json", terms, guardrails, literals

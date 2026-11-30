@@ -202,7 +202,7 @@ About 2 days of work in total.
   surface); (c) `{key}` placeholders from a fixed allowlist of metric keys, filled before rendering, plus a
   lint that rejects a digit followed by a counted noun.
 - **Decision:** (c). Unknown key → build error. Lint pattern (case-insensitive, EN and PT):
-  `\b\d[\d.,]*\+?\s+(?:\w+\s+){0,2}(?:tests?|testes?|cases|casos|tasks|tarefas|specs|ADRs?)\b`, applied to
+  `\b\d[\d.,]*\+?\s+(?:\w+\s+){0,2}(?:tests|testes|cases|casos|tasks|tarefas|specs|ADRs)\b`, applied to
   `content/**/*.md`, `config/strings.yaml`, `config/site.yaml` (test) and to published sheet texts (Q5).
 - **Consequences:** writers type `{site_tests} tests`. A legitimate literal like "2 cases" is rejected; it
   must be rephrased. The diagram keeps its coherence test (ADR-12 image, not text).

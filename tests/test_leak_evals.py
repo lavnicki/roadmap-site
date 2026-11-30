@@ -5,6 +5,8 @@ from __future__ import annotations
 from collections import Counter
 from pathlib import Path
 
+import pytest
+
 from roadmap.evals import load_cases, run_leak_evals
 from roadmap.leakscan import SECRET_PATTERNS
 
@@ -45,14 +47,8 @@ def test_published_case_counts_match_the_suite() -> None:
         assert counts == {len(cases)}, (rel, counts)
 
 
-def test_about_texts_quote_the_suite_size() -> None:
-    # "How this site works" quotes the suite size in both languages (spec i18n-pt-en, T9).
-    import re
-
-    _, _, cases = load_cases(CASES)
-    for rel, pattern in (
-        ("content/about.md", r"(\d+) labelled leak cases"),
-        ("content/about.pt.md", r"(\d+) casos rotulados"),
-    ):
-        counts = {int(n) for n in re.findall(pattern, (ROOT / rel).read_text(encoding="utf-8"))}
-        assert counts == {len(cases)}, (rel, counts)
+@pytest.mark.xfail(strict=True, reason="about texts move to {leak_cases} in T9")
+def test_about_texts_quote_the_suite_size_by_placeholder() -> None:
+    # The about texts quote the suite size through {leak_cases}, never by hand (ADR-25).
+    for rel in ("content/about.md", "content/about.pt.md"):
+        assert "{leak_cases}" in (ROOT / rel).read_text(encoding="utf-8"), rel

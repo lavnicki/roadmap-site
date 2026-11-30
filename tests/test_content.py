@@ -69,3 +69,21 @@ def test_portuguese_texts_avoid_private_vocabulary() -> None:
     for name, text in texts.items():
         hits = [w for w in guardrails.private_vocabulary if _vocab_regex(w).search(normalize(text))]
         assert hits == [], (name, hits)
+
+
+LINTED_TEXT = sorted((ROOT / "content").rglob("*.md")) + [
+    ROOT / "config/strings.yaml",
+    ROOT / "config/site.yaml",
+]
+
+
+@pytest.mark.xfail(strict=True, reason="about/case texts are rewritten with placeholders in T9/T10")
+def test_no_handwritten_counts_in_public_text() -> None:
+    # ADR-25: every count shown on the site is a placeholder filled at build time.
+    from roadmap.placeholders import find_handwritten_counts
+
+    hits = {
+        p.relative_to(ROOT).as_posix(): find_handwritten_counts(p.read_text(encoding="utf-8"))
+        for p in LINTED_TEXT
+    }
+    assert {k: v for k, v in hits.items() if v} == {}
