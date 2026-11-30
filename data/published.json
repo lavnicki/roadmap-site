@@ -5,10 +5,12 @@
         "spark-databricks"
       ],
       "description": "Batch and streaming pipelines with Spark, Delta Lake and Databricks, with blocking data-quality checks and reproducible builds.",
+      "description_pt": "Pipelines batch e streaming com Spark, Delta Lake e Databricks, com checagens de qualidade de dados bloqueantes e builds reproduzíveis.",
       "hours_done": 12.0,
       "hours_planned": 78.0,
       "id": "data-platform-engineering",
       "name": "Data Platform Engineering",
+      "name_pt": "Engenharia de Plataforma de Dados",
       "order": 1,
       "pct": 15.4,
       "projects": [
@@ -22,10 +24,12 @@
         "forward-deployed-engineer"
       ],
       "description": "Data pipelines and guardrails around LLMs: scoring, evals, prompt-injection defenses and human-in-the-loop decisions.",
+      "description_pt": "Pipelines de dados e guardrails em torno de LLMs: notas, evals, defesas contra prompt injection e decisões com uma pessoa no controle.",
       "hours_done": 175.0,
       "hours_planned": 454.0,
       "id": "ai-data-engineering",
       "name": "AI Data Engineering",
+      "name_pt": "Engenharia de Dados para IA",
       "order": 2,
       "pct": 38.5,
       "projects": [
@@ -45,6 +49,7 @@
       "id": "spark-databricks",
       "modules": [],
       "name": "Spark & Databricks Engineering",
+      "name_pt": "Spark & Databricks Engineering",
       "provider": "Engenharia de Dados Academy",
       "status": "In progress"
     },
@@ -58,6 +63,7 @@
       "id": "aide",
       "modules": [],
       "name": "AI Data Engineer Program (AIDE)",
+      "name_pt": "AI Data Engineer Program (AIDE)",
       "provider": "Engenharia de Dados Academy",
       "status": "Done"
     },
@@ -71,11 +77,12 @@
       "id": "forward-deployed-engineer",
       "modules": [],
       "name": "Forward Deployed Engineer",
+      "name_pt": "Forward Deployed Engineer",
       "provider": "Data Science Academy",
       "status": "In progress"
     }
   ],
-  "data_updated_at": "2026-11-29",
+  "data_updated_at": "2026-11-30",
   "kpis": {
     "courses_done": 1,
     "courses_total": 3,
@@ -106,6 +113,7 @@
         "ai-data-engineering"
       ],
       "description": "Personal AI agent, built spec-first (SDD), that collects job postings, applies a deterministic fail-closed company filter, scores postings with an LLM (Claude or local Ollama) and applies only after explicit human confirmation.",
+      "description_pt": "Agente pessoal de IA, construído com spec-driven development (SDD), que coleta vagas, aplica um filtro de empresas determinístico e fail-closed, dá notas às vagas com um LLM (Claude ou Ollama local) e só se candidata depois da minha confirmação explícita.",
       "id": "job-search-agent",
       "repo_url": null,
       "stack": [
@@ -117,7 +125,8 @@
         "SQLite",
         "pytest"
       ],
-      "title": "Job Search Agent"
+      "title": "Job Search Agent",
+      "title_pt": "Agente de Busca de Vagas"
     },
     {
       "case_path": null,
@@ -125,6 +134,7 @@
         "data-platform-engineering"
       ],
       "description": "This site, built spec-first (SDD) with AI coding agents: a daily batch pipeline that reads a private Google Sheet, validates it with blocking data-quality rules and publishes a static site. Its Google Cloud side is Terraform with remote state and keyless GitHub OIDC auth, with a plan on every PR and apply only after approval. Every deploy is guarded by a labelled leak eval suite (100% recall and precision), automated tests and daily audits of the live site and repo history.",
+      "description_pt": "Este site, construído com spec-driven development (SDD) e agentes de código com IA: um pipeline batch diário que lê uma planilha privada do Google, valida os dados com regras de qualidade bloqueantes e publica um site estático. O lado do Google Cloud é Terraform com remote state e autenticação sem chaves via GitHub OIDC, com plan em todo PR e apply só depois de aprovação. Todo deploy passa por uma suíte rotulada de evals de vazamento (100% de recall e de precisão), testes automatizados e auditorias diárias do site publicado e do histórico do repositório.",
       "id": "roadmap-site",
       "repo_url": "https://github.com/lavnicki/roadmap-site",
       "stack": [
@@ -136,7 +146,8 @@
         "Terraform",
         "Google Cloud"
       ],
-      "title": "Study Roadmap Site"
+      "title": "Study Roadmap Site",
+      "title_pt": "Site do Roadmap de Estudos"
     }
   ],
   "schema_version": 1,
