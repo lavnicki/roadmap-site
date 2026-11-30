@@ -242,3 +242,5 @@ All Phase 2 questions were resolved in the design (2026-11-27):
 New open items are in `design.md`, section "Risks / Open items".
 
 > **Revision 2026-11-30:** the site is bilingual (EN default, PT-BR via a toggle on the same URL) and ships one script, the language toggle. See `specs/i18n-pt-en` (R1–R6, ADR-18..21).
+
+> **Revision 2026-11-30 (repository audit):** `audit-repo --strict-authors` accepts personal GitHub noreply addresses (`<id>+<user>@users.noreply.github.com`) and, as committer, exactly GitHub's own web-flow address (`noreply` at `github.com`), the identity GitHub uses when a pull request is merged on github.com or through `gh pr merge`. Any other author or committer email still fails the audit. The content and history scans are unchanged.

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
 from pathlib import Path
 
@@ -112,4 +113,35 @@ def test_personal_author_email_is_detected(repo: Path) -> None:
     (repo / "x.md").write_text("x\n", encoding="utf-8")
     _git(repo, "add", "-A")
     _git(repo, "commit", "-q", "-m", "x")
+    assert commit_author_emails(repo) == [personal]
+
+
+def _commit_as(repo: Path, author: str, committer: str) -> None:
+    (repo / "y.md").write_text(author + committer, encoding="utf-8")
+    _git(repo, "add", "-A")
+    env = {
+        **os.environ,
+        "GIT_AUTHOR_NAME": "A",
+        "GIT_AUTHOR_EMAIL": author,
+        "GIT_COMMITTER_NAME": "C",
+        "GIT_COMMITTER_EMAIL": committer,
+    }
+    subprocess.run(["git", "-C", str(repo), "commit", "-q", "-m", "y"], check=True, env=env)
+
+
+def test_github_web_committer_is_accepted(repo: Path) -> None:
+    # A merge done on github.com: noreply author, GitHub as committer.
+    _commit_as(repo, "1+bot@users.noreply.github.com", "noreply" + "@" + "github.com")
+    assert commit_author_emails(repo) == []
+
+
+def test_github_web_identity_is_not_accepted_as_author(repo: Path) -> None:
+    web = "noreply" + "@" + "github.com"
+    _commit_as(repo, web, "1+bot@users.noreply.github.com")
+    assert commit_author_emails(repo) == [web]
+
+
+def test_personal_committer_email_is_still_detected(repo: Path) -> None:
+    personal = "person" + "@" + "example.org"
+    _commit_as(repo, "1+bot@users.noreply.github.com", personal)
     assert commit_author_emails(repo) == [personal]
