@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from roadmap.evals import run_leak_evals
+from roadmap.i18n import LANGS, fmt_int, fmt_score
 from roadmap.models import AgentMetrics, Delivery, Operations
 
 Runner = Callable[..., Any]
@@ -224,3 +225,39 @@ def operations_or_previous(
         return fetch(repo, token, today), None
     except Exception:  # noqa: BLE001 - display data must never block a valid release
         return previous, "operations: GitHub API unavailable, kept previous values"
+
+
+def days_in_operation(operations: Operations, today: datetime.date) -> int:
+    """Whole days since the first successful publish run (0 on the first day)."""
+    return max(0, (today - operations.first_deploy).days)
+
+
+def placeholder_values(
+    delivery: Delivery, operations: Operations | None, today: datetime.date
+) -> dict[str, dict[str, str]]:
+    """Formatted value of every placeholder key, per language (ADR-25).
+
+    Operations keys exist only when operations are known, so text that needs them fails closed.
+    """
+    counts = {
+        "projects_published": delivery.projects_published,
+        "site_tests": delivery.site_tests,
+        "agent_tests": delivery.agent_tests,
+        "tests_total": delivery.tests_total,
+        "leak_cases": delivery.leak_cases,
+        "agent_eval_cases": delivery.agent_eval_cases,
+        "eval_cases_total": delivery.eval_cases_total,
+        "tasks_since_launch": delivery.tasks_since_launch,
+        "agent_specs": delivery.agent_specs,
+        "agent_adrs": delivery.agent_adrs,
+    }
+    if operations is not None:
+        counts["deploys_succeeded"] = operations.deploys_succeeded
+        counts["days_in_operation"] = days_in_operation(operations, today)
+    out: dict[str, dict[str, str]] = {}
+    for lang in LANGS:
+        values = {k: fmt_int(v, lang) for k, v in counts.items()}
+        values["leak_precision"] = fmt_score(delivery.leak_precision, lang)
+        values["leak_recall"] = fmt_score(delivery.leak_recall, lang)
+        out[lang] = values
+    return out

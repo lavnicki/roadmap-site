@@ -20,14 +20,18 @@ from roadmap.extract import fetch_raw, load_fixture
 from roadmap.leakscan import load_guardrails, scan_document, scan_site_dir
 from roadmap.metrics import (
     MetricsError,
+    build_delivery,
     collect_agent_metrics,
+    count_collected_tests,
     dump_agent_metrics,
+    load_agent_metrics,
     operations_or_previous,
+    placeholder_values,
 )
 from roadmap.models import Issue, ParsedSheets, PublishedData, RawSheets
 from roadmap.parse import parse_sheets
 from roadmap.placeholders import PlaceholderError
-from roadmap.render import missing_pt_content, render_site
+from roadmap.render import REPO_ROOT, missing_pt_content, render_site
 from roadmap.transform import build_published, missing_pt_warnings
 from roadmap.validate import (
     check_future_dates,
@@ -51,6 +55,15 @@ def _parser() -> argparse.ArgumentParser:
     b.add_argument("--today", type=datetime.date.fromisoformat)
     b.add_argument("--forbidden-terms-file", type=Path)
     b.add_argument("--guardrails", type=Path, default=Path("config/guardrails.yaml"))
+    # Derived delivery numbers (ADR-23/24). The defaults are the repo's own sources.
+    b.add_argument("--agent-metrics", type=Path, default=REPO_ROOT / "data/agent_metrics.json")
+    b.add_argument("--specs-dir", type=Path, default=REPO_ROOT / "specs")
+    b.add_argument("--leak-cases", type=Path, default=REPO_ROOT / "evals/leak_cases.yaml")
+    b.add_argument(
+        "--site-tests",
+        type=int,
+        help="fixture builds only; sheet builds always collect the real suite (ADR-23)",
+    )
 
     live = sub.add_parser("audit-live", help="crawl the published site and scan it for leaks")
     live.add_argument("--url", help="defaults to base_url from the config")
@@ -91,6 +104,8 @@ def _terms(file: Path | None, required: bool) -> list[str] | None:
 
 
 # Identifiers that must never be published (ADR-17). In CI they come from secrets.
+AGENT_SNAPSHOT_MAX_AGE_DAYS = 30
+
 RUNTIME_LITERAL_VARS = (
     "SHEET_ID",
     "READER_SA_EMAIL",
@@ -198,6 +213,9 @@ def _build(args: argparse.Namespace) -> int:
     today = args.today or datetime.datetime.now(datetime.UTC).date()
     content_dir: Path = args.content
 
+    if args.source == "sheets" and args.site_tests is not None:
+        _err("--site-tests is for fixture builds; sheet builds collect the real suite")
+        return 2
     if args.source == "fixture":
         if args.fixture is None:
             _err("--fixture is required with --source fixture")
@@ -248,14 +266,40 @@ def _build(args: argparse.Namespace) -> int:
         ops_warnings += [ops_warning] if ops_warning else []
 
     data = build_published(
+        parsed, config, case_ids, today, previous, config.chart_min_weeks, operations=operations
+    )
+    try:
+        delivery = build_delivery(
+            projects_published=len(data.projects),
+            site_tests=(
+                args.site_tests
+                if args.site_tests is not None
+                else (0 if args.source == "fixture" else count_collected_tests(REPO_ROOT))
+            ),
+            cases_path=args.leak_cases,
+            guardrails_path=args.guardrails,
+            specs_dir=args.specs_dir,
+            agent=load_agent_metrics(args.agent_metrics),
+        )
+    except (MetricsError, OSError, ValueError) as exc:  # ADR-23: never guess a number
+        _err(f"error: delivery metrics: {type(exc).__name__}: {exc}")
+        return 1
+    data = build_published(
         parsed,
         config,
         case_ids,
         today,
         previous,
         config.chart_min_weeks,
+        delivery=delivery,
         operations=operations,
     )
+    values = placeholder_values(delivery, operations, today)
+    stale = (today - delivery.agent_snapshot_date).days
+    if stale > AGENT_SNAPSHOT_MAX_AGE_DAYS:
+        ops_warnings.append(
+            f"agent metrics snapshot is {stale} days old; run roadmap agent-metrics (ADR-24)"
+        )
 
     q8 = find_forbidden(_collect_texts(data, config, content_dir), terms)
     if q8:
@@ -271,7 +315,7 @@ def _build(args: argparse.Namespace) -> int:
     # Defense in depth: scan what will actually be published (rendered HTML/CSS and the
     # snapshot), not just the data, before anything is written to the snapshot or deployed.
     try:
-        render_site(data, config, content_dir, args.out)
+        render_site(data, config, content_dir, args.out, values=values, today=today)
     except PlaceholderError as exc:  # ADR-25: an unfilled number never reaches the site
         shutil.rmtree(args.out, ignore_errors=True)
         _err(f"error: {exc}")

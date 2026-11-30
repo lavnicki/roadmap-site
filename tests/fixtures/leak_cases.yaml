@@ -1,0 +1,7 @@
+# Minimal leak eval suite for fixture builds (delivery numbers stay fixed in the golden).
+terms:
+  - acme-corp
+literals: []
+cases:
+  - {id: term-plain, category: forbidden-term, kind: text, expect: block, content: "Built it for acme-corp."}
+  - {id: clean-text, category: false-positive, kind: text, expect: allow, content: "A clean sentence."}

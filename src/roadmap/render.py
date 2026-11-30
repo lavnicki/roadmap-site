@@ -163,6 +163,7 @@ def render_site(
     out_dir: Path,
     diagrams_dir: Path | None = None,
     values: Values | None = None,
+    today: datetime.date | None = None,
 ) -> list[Path]:
     """Write the whole site into ``out_dir`` (recreated) and return the sorted written paths.
 
@@ -172,6 +173,7 @@ def render_site(
     it any placeholder fails the render (ADR-25).
     """
     values = values or {}
+    deployed = today or data.data_updated_at  # footer: this deploy's date (ADR-27)
     diagrams_dir = DIAGRAMS_DIR if diagrams_dir is None else Path(diagrams_dir)
     available = {p.stem for p in diagrams_dir.glob("*.svg")} if diagrams_dir.is_dir() else set()
     used: set[str] = set()
@@ -199,9 +201,11 @@ def render_site(
         courses={c.id: c for c in data.courses},
         projects={p.id: p for p in data.projects},
         home_diagram=HOME_DIAGRAM if HOME_DIAGRAM in available else None,
+        deployed=deployed,
         blocks=_blocks(
             strings,
             prof=lambda lang: _profile(data, config, lang),
+            v=lambda lang: values.get(lang, {}),
             chart_svg=lambda lang: render_weekly_svg(data.weekly, lang=lang),
             about_html=lambda lang: md.render(
                 fill(_read_localized(about_path, lang), values.get(lang, {}))
@@ -229,6 +233,8 @@ def render_site(
                 project=project,
                 title_pt=_case_title(project, config, "pt", values),
                 og_url=f"{config.base_url}cases/{project.id}.html",
+                deployed=deployed,
+                data=data,
                 diagram=project.id if project.id in available else None,
                 blocks=_blocks(
                     strings,

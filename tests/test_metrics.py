@@ -221,3 +221,35 @@ def test_operations_skipped_without_token() -> None:
 
     ops, warning = operations_or_previous(None, datetime.date(2026, 11, 30), {})
     assert ops is None and warning is None
+
+
+def test_placeholder_values_formats_per_language() -> None:
+    from roadmap.metrics import placeholder_values
+    from roadmap.models import Delivery, Operations
+
+    d = Delivery(
+        projects_published=2,
+        site_tests=246,
+        agent_tests=815,
+        leak_cases=81,
+        leak_precision=1.0,
+        leak_recall=0.975,
+        agent_eval_cases=137,
+        agent_specs=11,
+        agent_adrs=21,
+        agent_snapshot_date=datetime.date(2026, 11, 30),
+        tasks_since_launch=29,
+    )
+    ops = Operations(
+        deploys_succeeded=4,
+        first_deploy=datetime.date(2026, 11, 27),
+        fetched_at=datetime.date(2026, 11, 30),
+    )
+    v = placeholder_values(d, ops, datetime.date(2026, 11, 30))
+    assert v["en"]["tests_total"] == "1,061" and v["pt"]["tests_total"] == "1.061"
+    assert v["en"]["leak_precision"] == "100%" and v["pt"]["leak_recall"] == "97,5%"
+    assert v["en"]["days_in_operation"] == "3" and v["en"]["deploys_succeeded"] == "4"
+    from roadmap.placeholders import KEYS
+
+    assert set(v["en"]) == KEYS
+    assert "deploys_succeeded" not in placeholder_values(d, None, datetime.date(2026, 11, 30))["en"]

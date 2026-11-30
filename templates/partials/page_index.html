@@ -1,11 +1,4 @@
 {% include "partials/hero.html" %}
-{% if chart_svg %}
-<section id="{{ sid('progress', lang) }}" aria-labelledby="{{ sid('progress-h', lang) }}">
-<p class="eyebrow mono">{{ t["section.progress.eyebrow"] }}</p>
-<h2 id="{{ sid('progress-h', lang) }}">{{ t["section.progress.title"] }}</h2>
-<div class="panel chart">{{ chart_svg|safe }}</div>
-</section>
-{% endif %}
 <section id="{{ sid('competencies', lang) }}" aria-labelledby="{{ sid('competencies-h', lang) }}">
 <p class="eyebrow mono">{{ t["section.competencies.eyebrow"] }}</p>
 <h2 id="{{ sid('competencies-h', lang) }}">{{ t["section.competencies.title"] }}</h2>
@@ -18,7 +11,12 @@
 <section id="{{ sid('courses', lang) }}" aria-labelledby="{{ sid('courses-h', lang) }}">
 <p class="eyebrow mono">{{ t["section.courses.eyebrow"] }}</p>
 <h2 id="{{ sid('courses-h', lang) }}">{{ t["section.courses.title"] }}</h2>
+<p class="study-line mono muted">{{ data.kpis.hours_done|hours(lang) }} h {{ t["courses.hours_completed"] }} &middot; {{ data.kpis.courses_done }}/{{ data.kpis.courses_total }} {{ t["courses.completed"] }} &middot; {{ t["courses.studying_since"] }} {{ data.kpis.study_start|month_year(lang) }}</p>
 {% include "partials/course_list.html" %}
+{% if chart_svg %}
+<h3 id="{{ sid('progress', lang) }}">{{ t["section.progress.title"] }}</h3>
+<div class="panel chart">{{ chart_svg|safe }}</div>
+{% endif %}
 </section>
 <section id="{{ sid('projects', lang) }}" aria-labelledby="{{ sid('projects-h', lang) }}">
 <p class="eyebrow mono">{{ t["section.projects.eyebrow"] }}</p>

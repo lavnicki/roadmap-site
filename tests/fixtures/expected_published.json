@@ -97,7 +97,19 @@
     }
   ],
   "data_updated_at": "2027-02-01",
-  "delivery": null,
+  "delivery": {
+    "agent_adrs": 3,
+    "agent_eval_cases": 12,
+    "agent_snapshot_date": "2027-01-20",
+    "agent_specs": 2,
+    "agent_tests": 40,
+    "leak_cases": 2,
+    "leak_precision": 1.0,
+    "leak_recall": 1.0,
+    "projects_published": 2,
+    "site_tests": 250,
+    "tasks_since_launch": 3
+  },
   "kpis": {
     "courses_done": 1,
     "courses_total": 3,
