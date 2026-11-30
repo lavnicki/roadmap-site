@@ -188,8 +188,20 @@ def test_pt_row_has_no_warning(parsed: ParsedSheets) -> None:
     assert "missing PT translation: curso beta name_pt" in messages
 
 
+def _drop_pt_keys(value: object) -> object:
+    if isinstance(value, dict):
+        return {k: _drop_pt_keys(v) for k, v in value.items() if not k.endswith("_pt")}
+    if isinstance(value, list):
+        return [_drop_pt_keys(v) for v in value]
+    return value
+
+
 def test_published_json_loads_without_pt_fields() -> None:
-    text = (ROOT / "data/published.json").read_text(encoding="utf-8")
-    data = PublishedData.model_validate_json(text)
+    # A snapshot written before the PT fields existed must still load (ADR-21): strip every
+    # *_pt key from the real snapshot, whatever it holds today, and validate it.
+    import json
+
+    raw = json.loads((ROOT / "data/published.json").read_text(encoding="utf-8"))
+    data = PublishedData.model_validate(_drop_pt_keys(raw))
     assert data.competencies
     assert all(c.name_pt is None for c in data.competencies)
