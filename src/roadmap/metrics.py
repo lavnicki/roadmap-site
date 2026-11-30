@@ -7,12 +7,12 @@ import json
 import re
 import subprocess
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
 from roadmap.evals import run_leak_evals
-from roadmap.models import AgentMetrics, Delivery
+from roadmap.models import AgentMetrics, Delivery, Operations
 
 Runner = Callable[..., Any]
 
@@ -162,3 +162,65 @@ def dump_agent_metrics(metrics: AgentMetrics, path: Path) -> None:
         encoding="utf-8",
         newline="\n",
     )
+
+
+_API = "https://api.github.com"
+_WORKFLOW = "publish.yml"
+
+
+def _get_json(url: str, token: str, opener: Callable[..., Any]) -> dict[str, Any]:
+    import urllib.request
+
+    req = urllib.request.Request(
+        url,
+        headers={
+            "Accept": "application/vnd.github+json",
+            "Authorization": f"Bearer {token}",
+            "X-GitHub-Api-Version": "2022-11-28",
+            "User-Agent": "roadmap-build",
+        },
+    )
+    with opener(req, timeout=10) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    if not isinstance(data, dict):
+        raise MetricsError("unexpected API response")
+    return data
+
+
+def fetch_operations(
+    repo: str, token: str, today: datetime.date, opener: Callable[..., Any] | None = None
+) -> Operations:
+    """Successful publish runs and the date of the first one, from the Actions API (ADR-26).
+
+    Only two numbers and a date leave this function; the token is never logged.
+    """
+    if opener is None:
+        import urllib.request
+
+        opener = urllib.request.urlopen
+    base = f"{_API}/repos/{repo}/actions/workflows/{_WORKFLOW}/runs?status=success&per_page=1"
+    total = int(_get_json(base, token, opener)["total_count"])
+    if total < 1:
+        raise MetricsError("no successful publish run yet")
+    oldest = _get_json(f"{base}&page={total}", token, opener)["workflow_runs"][0]["created_at"]
+    return Operations(
+        deploys_succeeded=total,
+        first_deploy=datetime.date.fromisoformat(str(oldest)[:10]),
+        fetched_at=today,
+    )
+
+
+def operations_or_previous(
+    previous: Operations | None,
+    today: datetime.date,
+    env: Mapping[str, str],
+    fetch: Callable[..., Operations] = fetch_operations,
+) -> tuple[Operations | None, str | None]:
+    """Fresh operations, else the previous ones with a warning (soft-fail, ADR-26)."""
+    repo, token = env.get("GITHUB_REPOSITORY"), env.get("GITHUB_TOKEN")
+    if not repo or not token:
+        return previous, None
+    try:
+        return fetch(repo, token, today), None
+    except Exception:  # noqa: BLE001 - display data must never block a valid release
+        return previous, "operations: GitHub API unavailable, kept previous values"

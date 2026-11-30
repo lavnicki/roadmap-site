@@ -217,6 +217,14 @@ class Delivery(_Model):
         return self.leak_cases + self.agent_eval_cases
 
 
+class Operations(_Model):
+    """Publish history from the GitHub Actions API (ADR-26); display data, soft-fail."""
+
+    deploys_succeeded: int
+    first_deploy: datetime.date
+    fetched_at: datetime.date
+
+
 class WeeklyPoint(_Model):
     """Cumulative done hours at the start of an ISO week."""
 
@@ -227,7 +235,7 @@ class WeeklyPoint(_Model):
 class PublishedData(_Model):
     """The snapshot stored in ``data/published.json``."""
 
-    schema_version: Literal[1] = 1
+    schema_version: Literal[2] = 2  # 2: competency kind, delivery, operations (ADR-22..26)
     data_updated_at: datetime.date
     profile: Profile
     kpis: Kpis
@@ -235,3 +243,5 @@ class PublishedData(_Model):
     courses: list[Course]
     projects: list[Project]
     weekly: list[WeeklyPoint]
+    delivery: Delivery | None = None  # always set by ``roadmap build`` (ADR-23)
+    operations: Operations | None = None  # None until the Actions API answered once (ADR-26)

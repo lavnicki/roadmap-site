@@ -18,7 +18,12 @@ from roadmap.config import SiteConfig, load_config
 from roadmap.evals import run_leak_evals
 from roadmap.extract import fetch_raw, load_fixture
 from roadmap.leakscan import load_guardrails, scan_document, scan_site_dir
-from roadmap.metrics import MetricsError, collect_agent_metrics, dump_agent_metrics
+from roadmap.metrics import (
+    MetricsError,
+    collect_agent_metrics,
+    dump_agent_metrics,
+    operations_or_previous,
+)
 from roadmap.models import Issue, ParsedSheets, PublishedData, RawSheets
 from roadmap.parse import parse_sheets
 from roadmap.placeholders import PlaceholderError
@@ -92,6 +97,7 @@ RUNTIME_LITERAL_VARS = (
     "GCP_PROJECT_ID",
     "GCP_PROJECT_NUMBER",
     "GCP_WIF_PROVIDER",
+    "GITHUB_TOKEN",  # the build step holds it for the Actions API (ADR-26)
 )
 
 
@@ -177,12 +183,12 @@ def _warn_lines(lines: list[str]) -> None:
         _err(f"::warning::{line}" if in_actions else f"warning: {line}")
 
 
-def _append_pt_summary(lines: list[str]) -> None:
-    """Append the missing-translation warnings to the job summary (after _write_summary)."""
+def _append_pt_summary(lines: list[str], title: str = "Missing PT translations") -> None:
+    """Append a list of warnings to the job summary (after _write_summary)."""
     path = os.environ.get("GITHUB_STEP_SUMMARY")
     if not path or not lines:
         return
-    body = ["", "### Missing PT translations", ""] + [f"- {line}" for line in lines]
+    body = ["", f"### {title}", ""] + [f"- {line}" for line in lines]
     with open(path, "a", encoding="utf-8", newline="\n") as fh:
         fh.write("\n".join(body) + "\n")
 
@@ -235,7 +241,21 @@ def _build(args: argparse.Namespace) -> int:
         _write_summary(raw, parsed, None, issues)
         return 1
 
-    data = build_published(parsed, config, case_ids, today, previous, config.chart_min_weeks)
+    ops_warnings: list[str] = []
+    operations = previous.operations if previous else None
+    if args.source == "sheets":  # ADR-26: soft-fail, display data only
+        operations, ops_warning = operations_or_previous(operations, today, os.environ)
+        ops_warnings += [ops_warning] if ops_warning else []
+
+    data = build_published(
+        parsed,
+        config,
+        case_ids,
+        today,
+        previous,
+        config.chart_min_weeks,
+        operations=operations,
+    )
 
     q8 = find_forbidden(_collect_texts(data, config, content_dir), terms)
     if q8:
@@ -276,8 +296,9 @@ def _build(args: argparse.Namespace) -> int:
     pt_lines += [
         f"missing PT translation: content/{rel}" for rel in missing_pt_content(data, content_dir)
     ]
-    _warn_lines(pt_lines)
+    _warn_lines(ops_warnings + pt_lines)
     _write_summary(raw, parsed, data, [])
+    _append_pt_summary(ops_warnings, title="Warnings")
     _append_pt_summary(pt_lines)
     return 0
 

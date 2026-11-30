@@ -161,3 +161,63 @@ def test_collect_agent_metrics_rejects_a_non_agent_repo(tmp_path: Path) -> None:
 def test_committed_agent_snapshot_is_valid() -> None:
     m = load_agent_metrics(ROOT / "data/agent_metrics.json")
     assert m.tests > 0 and m.specs > 0 and m.adrs > 0
+
+
+class _Resp:
+    def __init__(self, payload: object) -> None:
+        self._body = json.dumps(payload).encode()
+
+    def __enter__(self) -> _Resp:
+        return self
+
+    def __exit__(self, *_a: object) -> None:
+        return None
+
+    def read(self) -> bytes:
+        return self._body
+
+
+def test_fetch_operations_reads_total_and_oldest_run() -> None:
+    from roadmap.metrics import fetch_operations
+
+    urls: list[str] = []
+
+    def opener(req: object, timeout: float) -> _Resp:
+        url = req.full_url  # type: ignore[attr-defined]
+        urls.append(url)
+        assert req.get_header("Authorization") == "Bearer tok"  # type: ignore[attr-defined]
+        if "page=12" in url:
+            return _Resp({"workflow_runs": [{"created_at": "2026-11-27T09:01:02Z"}]})
+        return _Resp({"total_count": 12, "workflow_runs": [{"created_at": "2026-11-30T09:00Z"}]})
+
+    ops = fetch_operations("o/r", "tok", datetime.date(2026, 11, 30), opener=opener)
+    assert (ops.deploys_succeeded, ops.first_deploy) == (12, datetime.date(2026, 11, 27))
+    assert all("/repos/o/r/actions/workflows/publish.yml/runs?status=success" in u for u in urls)
+
+
+@pytest.mark.parametrize("exc", [TimeoutError(), OSError("http 500"), KeyError("total_count")])
+def test_operations_soft_fail_keeps_previous(exc: Exception) -> None:
+    from roadmap.metrics import operations_or_previous
+    from roadmap.models import Operations
+
+    prev = Operations(
+        deploys_succeeded=3,
+        first_deploy=datetime.date(2026, 11, 27),
+        fetched_at=datetime.date(2026, 11, 29),
+    )
+
+    def fetch(*_a: object) -> Operations:
+        raise exc
+
+    env = {"GITHUB_REPOSITORY": "o/r", "GITHUB_TOKEN": "tok"}
+    ops, warning = operations_or_previous(prev, datetime.date(2026, 11, 30), env, fetch=fetch)
+    assert ops == prev and warning and "tok" not in warning
+    ops, warning = operations_or_previous(None, datetime.date(2026, 11, 30), env, fetch=fetch)
+    assert ops is None and warning
+
+
+def test_operations_skipped_without_token() -> None:
+    from roadmap.metrics import operations_or_previous
+
+    ops, warning = operations_or_previous(None, datetime.date(2026, 11, 30), {})
+    assert ops is None and warning is None

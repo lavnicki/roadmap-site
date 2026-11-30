@@ -95,6 +95,7 @@
     }
   ],
   "data_updated_at": "2027-02-01",
+  "delivery": null,
   "kpis": {
     "courses_done": 1,
     "courses_total": 3,
@@ -103,6 +104,7 @@
     "pct_plan": 82.1,
     "study_start": "2026-12-28"
   },
+  "operations": null,
   "profile": {
     "headline": "Senior Data Engineer → AI Data Engineer",
     "links": [
@@ -152,7 +154,7 @@
       "title_pt": null
     }
   ],
-  "schema_version": 1,
+  "schema_version": 2,
   "weekly": [
     {
       "hours_done_cum": 5.0,

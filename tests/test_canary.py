@@ -122,6 +122,7 @@ def test_runtime_literal_blocks_the_build(
         ("GCP_PROJECT_NUMBER", "987654321098"),
         ("GCP_PROJECT_ID", "fictional-project-4242"),
         ("GCP_WIF_PROVIDER", "pool-provider-name-that-never-leaks"),
+        ("GITHUB_TOKEN", "workflow-token-value-that-never-leaks"),
     ],
 )
 def test_cloud_identifiers_block_the_build(
