@@ -34,8 +34,11 @@ PUBLICO_HEADER = [
     "horas_manual",
     "nome_pt",
     "descricao_pt",
+    "tipo_competencia",
 ]
-_PUBLICO_HEADER_LEGACY = PUBLICO_HEADER[:15]
+# Older sheet layouts: before the PT columns (15) and before tipo_competencia (17).
+_PUBLICO_HEADERS_LEGACY = (PUBLICO_HEADER[:15], PUBLICO_HEADER[:17])
+_KINDS = ("experience", "learning")
 _TOTALS_LABELS = ["Horas planejadas", "Horas concluídas", "Horas não feitas"]
 _TAB_CRONOGRAMA = "Cronograma"
 _TAB_MODULES = "Spark & Databricks"
@@ -275,7 +278,7 @@ def _parse_modules(raw: list[list[str]], issues: list[Issue]) -> list[ModuleRow]
 
 
 def _parse_publico(raw: list[list[str]], issues: list[Issue]) -> list[PublicoRow]:
-    if not raw or raw[0] not in (PUBLICO_HEADER, _PUBLICO_HEADER_LEGACY):
+    if not raw or (raw[0] != PUBLICO_HEADER and raw[0] not in _PUBLICO_HEADERS_LEGACY):
         issues.append(Issue(tab=_TAB_PUBLICO, row=None, rule="Q1", message="unexpected header"))
         return []
     out: list[PublicoRow] = []
@@ -317,6 +320,9 @@ def _parse_publico(raw: list[list[str]], issues: list[Issue]) -> list[PublicoRow
         sm = c["status_manual"].strip()
         if sm not in ("", "Done", "In progress"):
             bad("Q5", f"invalid status_manual {c['status_manual']!r}")
+        kind = c["tipo_competencia"].strip()
+        if kind not in ("", *_KINDS):
+            bad("Q5", f"invalid tipo_competencia {c['tipo_competencia']!r}")
         issues.extend(problems)
         if not problems:
             out.append(
@@ -340,6 +346,7 @@ def _parse_publico(raw: list[list[str]], issues: list[Issue]) -> list[PublicoRow
                     horas_manual_total=horas_manual_total,
                     nome_pt=_opt(c["nome_pt"]),
                     descricao_pt=_opt(c["descricao_pt"]),
+                    tipo_competencia=kind or None,  # type: ignore[arg-type]
                 )
             )
     return out

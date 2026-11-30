@@ -42,7 +42,7 @@ def test_fetch_raw_requests_exact_ranges_and_maps_values() -> None:
     batch_get.assert_called_once_with(
         spreadsheetId="sheet-id",
         ranges=[
-            "Publico!A1:Q",
+            "Publico!A1:R",
             "Cronograma!A1:B3",
             "Cronograma!A4:C",
             "Cronograma!E4:F",

@@ -11,7 +11,7 @@ from googleapiclient import discovery
 from roadmap.models import RawSheets
 
 RANGES: dict[str, str] = {
-    "publico": "Publico!A1:Q",
+    "publico": "Publico!A1:R",  # R: tipo_competencia (ADR-22)
     "cronograma_totals": "Cronograma!A1:B3",
     "cronograma_left": "Cronograma!A4:C",
     "cronograma_right": "Cronograma!E4:F",

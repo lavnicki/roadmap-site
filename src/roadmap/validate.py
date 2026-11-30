@@ -71,6 +71,11 @@ def check_publico(rows: list[PublicoRow], case_ids: set[str]) -> list[Issue]:
         if not r.publicar:
             continue
         label = f"{r.tipo} '{r.id}'"
+        # ADR-22: experience or learning is sheet data, required on every public competency.
+        if r.tipo == "competencia" and r.tipo_competencia is None:
+            add(r, "Q5", f"{label} needs tipo_competencia (experience or learning)")
+        if r.tipo != "competencia" and r.tipo_competencia is not None:
+            add(r, "Q5", f"{label} must leave tipo_competencia empty")
         if not r.nome_en.strip():
             add(r, "Q5", f"{label} has empty nome_en")
         if r.tipo in ("competencia", "projeto") and not (r.descricao_en or "").strip():

@@ -89,6 +89,7 @@ class PublicoRow(_Model):
     horas_manual_total: float | None = None  # In progress: 'done/total'
     nome_pt: str | None = None
     descricao_pt: str | None = None
+    tipo_competencia: Literal["experience", "learning"] | None = None  # ADR-22
 
 
 class ParsedSheets(_Model):
