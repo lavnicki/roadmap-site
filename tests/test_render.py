@@ -61,7 +61,7 @@ def test_index_content(site: tuple[Path, list[Path]]) -> None:
     assert "6.5/9.5 h" in html
     assert "Dec 2026" in html
     assert 'id="chart-title"' in html
-    assert "Data last updated: 2027-02-01" in html
+    assert "data last updated 2027-02-01" in html  # footer (ADR-27)
 
 
 def test_provision_is_the_first_pipeline_step(site: tuple[Path, list[Path]]) -> None:
@@ -69,7 +69,8 @@ def test_provision_is_the_first_pipeline_step(site: tuple[Path, list[Path]]) -> 
     html = (site[0] / "index.html").read_text(encoding="utf-8")
     steps = html.split('aria-label="Pipeline that builds this site"', 1)[1].split("</ol>", 1)[0]
     assert steps.index(">provision<") < steps.index(">extract<")
-    assert "keyless OIDC" in steps
+    # The steps are one short line now; the guarantees carry the detail (data-platform R7).
+    assert "<small" not in steps
 
 
 def test_no_forbidden_text_anywhere(site: tuple[Path, list[Path]]) -> None:
@@ -291,3 +292,59 @@ def test_learning_card_shows_ongoing_study(data: PublishedData, tmp_path: Path) 
 def test_pt_kind_labels(site: tuple[Path, list[Path]]) -> None:
     pt = _blocks((site[0] / "index.html").read_text(encoding="utf-8"))["pt"]
     assert "Experiência em produção · aprofundando" in pt and "Estudo contínuo" in pt
+
+
+GUARANTEES = {
+    "en": [
+        "Least privilege",
+        "Gates before release",
+        "Fail-closed deploy and rollback",
+        "Post-deploy audit",
+        "Testing the guardrail",
+        "Change management",
+        "Observability",
+    ],
+    "pt": [
+        "Menor privilégio",
+        "Gates antes da publicação",
+        "Deploy fail-closed e rollback",
+        "Auditoria depois do deploy",
+        "Testando o guardrail",
+        "Gestão de mudanças",
+        "Observabilidade",
+    ],
+}
+
+
+def test_how_it_works_follows_the_operational_guarantees(
+    data: PublishedData, tmp_path: Path
+) -> None:
+    # Spec data-platform-positioning R7, over the real about texts.
+    values = {
+        lang: {
+            "leak_cases": "81",
+            "leak_precision": "100%",
+            "leak_recall": "100%",
+            "site_tests": "310",
+            "tasks_since_launch": "29",
+        }
+        for lang in ("en", "pt")
+    }
+    content = tmp_path / "content"
+    shutil.copytree(CONTENT, content)
+    for name in ("about.md", "about.pt.md"):
+        shutil.copy(ROOT / "content" / name, content / name)
+    out = tmp_path / "dist"
+    render_site(data, CONFIG, content, out, values=values, today=datetime.date(2027, 2, 2))
+    blocks = _blocks((out / "index.html").read_text(encoding="utf-8"))
+    for lang, titles in GUARANTEES.items():
+        how = blocks[lang].split('id="how-this-site-works', 1)[1]
+        found = re.findall(r"<h3>(.*?)</h3>", how)
+        assert found == titles, lang
+        assert how.index("</ol>") < how.index("<h3>")  # pipeline line first
+        if 'class="panel diagram"' in how:
+            assert how.rindex("<h3>") < how.index('class="panel diagram"')  # diagram last
+    footer = (out / "index.html").read_text(encoding="utf-8").split('<footer class="footer">')[1]
+    assert "deployed 2027-02-02" in footer and "deploy em 2027-02-02" in footer
+    case = (out / "cases/private-proj.html").read_text(encoding="utf-8")
+    assert "deployed 2027-02-02" in case

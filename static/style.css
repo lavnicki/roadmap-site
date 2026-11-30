@@ -219,3 +219,7 @@ summary { cursor: pointer; color: var(--muted); font-size: 0.8rem; }
   .lang-toggle { top: 8px; right: 8px; }
 }
 .subtitle { color: var(--cyan); margin: -6px 0 14px; font-size: 0.95rem; letter-spacing: 0.02em; }
+.dag-line { list-style: none; padding: 0; margin: 12px 0 20px; display: flex; flex-wrap: wrap; gap: 6px; color: var(--muted); font-size: 0.82rem; }
+.dag-line li + li::before { content: "\2192"; margin-right: 6px; color: var(--cyan); }
+.study-line { margin: -4px 0 14px; font-size: 0.82rem; }
+.run-status { margin-bottom: 4px; }

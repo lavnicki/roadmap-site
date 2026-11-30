@@ -27,7 +27,10 @@
 {% block content %}{% endblock %}
 </main>
 <footer class="footer">
-{% for b in blocks %}<p class="mono" data-lang="{{ b.lang }}" lang="{{ b.html_lang }}"{% if b.lang != "en" %} hidden{% endif %}>{{ b.t["footer"] }}</p>
+{% for b in blocks %}<div data-lang="{{ b.lang }}" lang="{{ b.html_lang }}"{% if b.lang != "en" %} hidden{% endif %}>
+<p class="mono run-status"><span class="status status--done">{{ b.t["footer.deployed"] }} {{ deployed.isoformat() }}</span> <span class="muted">{{ b.t["footer.data_updated"] }} {{ data.data_updated_at.isoformat() }}</span></p>
+<p class="mono">{{ b.t["footer"] }}</p>
+</div>
 {% endfor %}</footer>
 </body>
 </html>

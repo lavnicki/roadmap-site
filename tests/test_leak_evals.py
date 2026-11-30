@@ -5,8 +5,6 @@ from __future__ import annotations
 from collections import Counter
 from pathlib import Path
 
-import pytest
-
 from roadmap.evals import load_cases, run_leak_evals
 from roadmap.leakscan import SECRET_PATTERNS
 
@@ -47,7 +45,6 @@ def test_published_case_counts_match_the_suite() -> None:
         assert counts == {len(cases)}, (rel, counts)
 
 
-@pytest.mark.xfail(strict=True, reason="about texts move to {leak_cases} in T9")
 def test_about_texts_quote_the_suite_size_by_placeholder() -> None:
     # The about texts quote the suite size through {leak_cases}, never by hand (ADR-25).
     for rel in ("content/about.md", "content/about.pt.md"):

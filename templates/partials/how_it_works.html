@@ -1,8 +1,8 @@
 <section id="{{ sid('how-this-site-works', lang) }}" aria-labelledby="{{ sid('how-h', lang) }}">
 <p class="eyebrow mono">{{ t["how.eyebrow"] }}</p>
 <h2 id="{{ sid('how-h', lang) }}">{{ t["how.title"] }}</h2>
-<ol class="dag" aria-label="{{ t['how.dag_label'] }}">
-{% for step in ("provision", "extract", "validate", "transform", "guard", "serve") %}<li class="dag-node"><span class="mono dag-step">{{ step }}</span><span>{{ t["how.step." ~ step ~ ".label"] }}</span><small class="muted">{{ t["how.step." ~ step ~ ".note"] }}</small></li>
+<ol class="dag-line mono" aria-label="{{ t['how.dag_label'] }}">
+{% for step in ("provision", "extract", "validate", "transform", "guard", "serve") %}<li>{{ step }}</li>
 {% endfor %}</ol>
 <div class="panel prose">
 {{ about_html|safe }}
@@ -13,5 +13,5 @@
 <figcaption class="muted">{{ t["how.diagram_caption"] }}</figcaption>
 </figure>
 {% endif %}
-<p class="run mono"><span class="status status--done">{{ t["how.last_run"] }}</span> <span class="muted">{{ t["how.data_updated"] }} {{ data.data_updated_at.isoformat() }}</span> <a class="button" href="{{ config.repo_url }}" rel="noopener">{{ t["how.source_code"] }} <span aria-hidden="true">&#8599;</span></a></p>
+<p class="run mono"><a class="button" href="{{ config.repo_url }}" rel="noopener">{{ t["how.source_code"] }} <span aria-hidden="true">&#8599;</span></a></p>
 </section>
