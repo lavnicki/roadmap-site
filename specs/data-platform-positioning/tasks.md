@@ -186,7 +186,7 @@ T13 (diagram, owner, optional) — any time after T9
     owner the EN/PT diff of every public text (`dist/` before vs after, text only) before merging.
   - after deploy: check the success metric on the live site in both languages; `roadmap audit-live`.
 
-- [ ] **T13 Diagram emphasis on gates and rollback (owner, optional)** — covers [R7] — tier: manual (owner: Archify) — follow: ADR-12
+- [x] **T13 Diagram emphasis on gates and rollback (owner, optional)** — covers [R7] — tier: manual (owner: Archify) — follow: ADR-12
   - edit `diagrams/roadmap-site.architecture.json` (gate nodes, "previous version stays live" note),
     re-export the dark and light SVGs; `test_published_case_counts_match_the_suite` must stay green.
 
