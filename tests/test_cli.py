@@ -144,3 +144,33 @@ def test_step_summary(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     assert main(_args(FIX / "valid.json", tmp_path / "dist")) == 0
     text = summary.read_text(encoding="utf-8")
     assert "| Public courses | 3 |" in text
+
+
+def test_pt_warnings_in_step_summary(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    summary = tmp_path / "summary.md"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
+    assert main(_args(FIX / "valid.json", tmp_path / "dist")) == 0
+    text = summary.read_text(encoding="utf-8")
+    assert "### Missing PT translations" in text
+    assert "content/about.md" in text
+
+
+def test_pt_warnings_as_annotations(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    assert main(_args(FIX / "valid.json", tmp_path / "dist")) == 0
+    err = capsys.readouterr().err
+    assert "::warning::missing PT translation" in err
+
+
+def test_pt_warnings_plain_without_actions(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    assert main(_args(FIX / "valid.json", tmp_path / "dist")) == 0
+    err = capsys.readouterr().err
+    assert "warning: missing PT translation" in err
+    assert "::warning::" not in err

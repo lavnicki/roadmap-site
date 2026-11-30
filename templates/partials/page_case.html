@@ -1,0 +1,21 @@
+{% set p_title = L(project, "title", lang) %}
+<p class="back mono"><a href="../index.html{{ q }}">&larr; {{ t["case.back"] }}</a></p>
+<article class="case">
+<p class="eyebrow mono">// {{ t["case.eyebrow"] }} &middot; {% if project.repo_url %}{{ t["project.repo_public"] }}{% else %}{{ t["project.repo_private"] }}{% endif %}</p>
+<h1>{{ p_title }}</h1>
+<p class="summary">{{ L(project, "description", lang) }}</p>
+{% if project.stack %}
+<ul class="tags mono">
+{% for item in project.stack %}<li>{{ item }}</li>
+{% endfor %}</ul>
+{% endif %}
+<div class="panel prose">
+{{ case_html|safe }}
+</div>
+{% if diagram %}
+<figure class="panel diagram">
+<a href="../diagrams/{{ diagram }}.svg"><img src="../diagrams/{{ diagram }}.svg" loading="lazy" decoding="async" alt="{{ t['case.diagram_alt_prefix'] }} {{ p_title }}. {{ t['case.diagram_alt_suffix'] }}"></a>
+<figcaption class="muted">{{ t["case.diagram_caption"] }}</figcaption>
+</figure>
+{% endif %}
+</article>

@@ -1,0 +1,32 @@
+{% include "partials/hero.html" %}
+{% if chart_svg %}
+<section id="{{ sid('progress', lang) }}" aria-labelledby="{{ sid('progress-h', lang) }}">
+<p class="eyebrow mono">{{ t["section.progress.eyebrow"] }}</p>
+<h2 id="{{ sid('progress-h', lang) }}">{{ t["section.progress.title"] }}</h2>
+<div class="panel chart">{{ chart_svg|safe }}</div>
+</section>
+{% endif %}
+<section id="{{ sid('competencies', lang) }}" aria-labelledby="{{ sid('competencies-h', lang) }}">
+<p class="eyebrow mono">{{ t["section.competencies.eyebrow"] }}</p>
+<h2 id="{{ sid('competencies-h', lang) }}">{{ t["section.competencies.title"] }}</h2>
+<div class="grid">
+{% for competency in data.competencies %}
+{% include "partials/competency_card.html" %}
+{% endfor %}
+</div>
+</section>
+<section id="{{ sid('courses', lang) }}" aria-labelledby="{{ sid('courses-h', lang) }}">
+<p class="eyebrow mono">{{ t["section.courses.eyebrow"] }}</p>
+<h2 id="{{ sid('courses-h', lang) }}">{{ t["section.courses.title"] }}</h2>
+{% include "partials/course_list.html" %}
+</section>
+<section id="{{ sid('projects', lang) }}" aria-labelledby="{{ sid('projects-h', lang) }}">
+<p class="eyebrow mono">{{ t["section.projects.eyebrow"] }}</p>
+<h2 id="{{ sid('projects-h', lang) }}">{{ t["section.projects.title"] }}</h2>
+<div class="grid">
+{% for project in data.projects %}
+{% include "partials/project_card.html" %}
+{% endfor %}
+</div>
+</section>
+{% include "partials/how_it_works.html" %}

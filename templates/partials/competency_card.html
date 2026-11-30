@@ -1,31 +1,33 @@
-<article class="card layer" id="competency-{{ competency.id }}">
+{% set c_name = L(competency, "name", lang) %}
+<article class="card layer" id="{{ sid('competency-' ~ competency.id, lang) }}">
 <div class="card-head">
 <span class="tag mono">layer:{{ '%02d'|format(competency.order) }}</span>
-<span class="status status--{{ competency.status|slug }}">{{ competency.status }}</span>
+<span class="status status--{{ competency.status|slug }}">{{ t[status_key(competency.status)] }}</span>
 </div>
-<h3>{{ competency.name }}</h3>
-<p>{{ competency.description }}</p>
+<h3>{{ c_name }}</h3>
+<p>{{ L(competency, "description", lang) }}</p>
 {% if competency.pct is not none %}
 <div class="meter">
-<p class="meter-text mono"><span>{{ competency.hours_done|hours }} / {{ competency.hours_planned|hours }} h</span><span>{{ competency.pct|pct }}</span></p>
-<progress value="{{ competency.pct }}" max="100" aria-label="{{ competency.name }} progress">{{ competency.pct|pct }}</progress>
+<p class="meter-text mono"><span>{{ competency.hours_done|hours(lang) }} / {{ competency.hours_planned|hours(lang) }} h</span><span>{{ competency.pct|pct(lang) }}</span></p>
+<progress value="{{ competency.pct }}" max="100" aria-label="{{ t['competency.progress_aria'].format(name=c_name) }}">{{ competency.pct|pct(lang) }}</progress>
 </div>
 {% elif competency.projects or competency.courses %}
+{% set n_courses = competency.courses|length %}{% set n_projects = competency.projects|length %}
 <div class="meter">
-<p class="meter-text mono"><span>{% if competency.courses %}{{ competency.courses|length }} course{{ 's' if competency.courses|length != 1 }}{% endif %}{% if competency.courses and competency.projects %} &middot; {% endif %}{% if competency.projects %}{{ competency.projects|length }} hands-on project{{ 's' if competency.projects|length != 1 }}{% endif %}</span></p>
+<p class="meter-text mono"><span>{% if n_courses %}{{ n_courses }} {{ t["competency.course_one"] if n_courses == 1 else t["competency.course_other"] }}{% endif %}{% if n_courses and n_projects %} &middot; {% endif %}{% if n_projects %}{{ n_projects }} {{ t["competency.project_one"] if n_projects == 1 else t["competency.project_other"] }}{% endif %}</span></p>
 </div>
 {% endif %}
 {% if competency.courses %}
-<h4 class="mono">courses</h4>
+<h4 class="mono">{{ t["competency.courses_heading"] }}</h4>
 <ul class="jobs">
 {% for course_id in competency.courses %}{% set course = courses[course_id] %}
 <li>
-<span class="job-name">{{ course.name }}</span> <span class="status status--{{ course.status|slug }}">{{ course.status }}</span>
+<span class="job-name">{{ L(course, "name", lang) }}</span> <span class="status status--{{ course.status|slug }}">{{ t[status_key(course.status)] }}</span>
 {% if course.modules %}
 <details>
-<summary class="mono">{{ course.modules|length }} modules &middot; {{ course.modules|selectattr("status", "equalto", "Done")|list|length }} done</summary>
+<summary class="mono">{{ course.modules|length }} {{ t["competency.modules"] }} &middot; {{ course.modules|selectattr("status", "equalto", "Done")|list|length }} {{ t["competency.modules_done"] }}</summary>
 <ol class="tasks">
-{% for module in course.modules %}<li class="task task--{{ module.status|slug }}"><span class="task-icon" aria-hidden="true"></span>{{ module.name }} <span class="status status--{{ module.status|slug }}">{{ module.status }}</span></li>
+{% for module in course.modules %}<li class="task task--{{ module.status|slug }}"><span class="task-icon" aria-hidden="true"></span>{{ L(module, "name", lang) }} <span class="status status--{{ module.status|slug }}">{{ t[status_key(module.status)] }}</span></li>
 {% endfor %}</ol>
 </details>
 {% endif %}
@@ -33,9 +35,9 @@
 {% endfor %}</ul>
 {% endif %}
 {% if competency.projects %}
-<h4 class="mono">projects</h4>
+<h4 class="mono">{{ t["competency.projects_heading"] }}</h4>
 <ul class="jobs">
-{% for project_id in competency.projects %}<li><a href="#project-{{ project_id }}">{{ projects[project_id].title }}</a></li>
+{% for project_id in competency.projects %}<li><a href="#{{ sid('project-' ~ project_id, lang) }}">{{ L(projects[project_id], "title", lang) }}</a></li>
 {% endfor %}</ul>
 {% endif %}
 </article>

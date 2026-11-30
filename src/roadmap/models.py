@@ -31,8 +31,9 @@ class Issue(_Model):
 
     tab: str
     row: int | None
-    rule: Literal["Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7", "Q8"]
+    rule: Literal["Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7", "Q8", "W1"]
     message: str
+    severity: Literal["error", "warning"] = "error"
 
     def format(self) -> str:
         """Render as ``[Q3] Cronograma row 12: message`` (row omitted when None)."""
@@ -86,6 +87,8 @@ class PublicoRow(_Model):
     status_manual: Literal["Done", "In progress"] | None
     horas_manual: float | None
     horas_manual_total: float | None = None  # In progress: 'done/total'
+    nome_pt: str | None = None
+    descricao_pt: str | None = None
 
 
 class ParsedSheets(_Model):
@@ -130,6 +133,8 @@ class Competency(_Model):
     id: str
     name: str
     description: str
+    name_pt: str | None = None
+    description_pt: str | None = None
     order: int
     status: Literal["Not started", "In progress", "Done", "Planned"]
     pct: float | None
@@ -144,6 +149,7 @@ class Module(_Model):
 
     id: str
     name: str
+    name_pt: str | None = None
     status: Literal["Done", "Planned"]
 
 
@@ -152,6 +158,7 @@ class Course(_Model):
 
     id: str
     name: str
+    name_pt: str | None = None
     provider: str
     competencies: list[str]
     status: Literal["Planned", "In progress", "Done"]
@@ -166,7 +173,9 @@ class Project(_Model):
 
     id: str
     title: str
+    title_pt: str | None = None
     description: str
+    description_pt: str | None = None
     stack: list[str]
     competencies: list[str]
     repo_url: str | None

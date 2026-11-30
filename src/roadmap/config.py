@@ -11,6 +11,16 @@ from pydantic import BaseModel, ConfigDict
 from roadmap.models import Link
 
 
+class SiteConfigPt(BaseModel):
+    """Brazilian Portuguese variant of the hero copy (``pt:`` block of ``config/site.yaml``)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    headline: str
+    summary: str
+    languages: list[str]
+
+
 class SiteConfig(BaseModel):
     """Keys of ``config/site.yaml``."""
 
@@ -30,6 +40,8 @@ class SiteConfig(BaseModel):
     languages: list[str] = []
     # Overrides the "studying since" KPI (courses taken before the Cronograma existed).
     studying_since: datetime.date | None = None
+    # Brazilian Portuguese hero copy. Optional: without it the site has no PT variant.
+    pt: SiteConfigPt | None = None
 
 
 def load_config(path: Path) -> SiteConfig:

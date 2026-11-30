@@ -59,6 +59,20 @@ ALLOWED_EMAILS = re.compile(
 _ACTIVE_SVG = re.compile(r"<\s*script|<\s*foreignObject|\son[a-z]+\s*=", re.I)
 _SAFE_DATA_URI = re.compile(r"^data:image/svg\+xml[,;]", re.I)
 
+# The only script a page may load is the language toggle, from the site itself (ADR-19).
+ALLOWED_SCRIPT_FILES = frozenset({"lang.js"})
+_ANY_SCRIPT_TAG = re.compile(r"<\s*script\b", re.I)
+_ALLOWED_SCRIPT_TAG = re.compile(r'<script src="(?:\.\./)*lang\.js" defer></script>')
+_HTML_EVENT_HANDLER = re.compile(r"<[a-z][^>]*\son[a-z]+\s*=", re.I)
+_JS_URL = re.compile(r"""(?:https?:)?//[^\s'"`)]+""", re.I)
+
+
+def _active_html(content: str) -> bool:
+    """True when the page has a script other than one ``lang.js`` tag, or an inline handler."""
+    scripts = len(_ANY_SCRIPT_TAG.findall(content))
+    allowed = len(_ALLOWED_SCRIPT_TAG.findall(content))
+    return scripts != allowed or allowed > 1 or bool(_HTML_EVENT_HANDLER.search(content))
+
 
 @dataclass(frozen=True)
 class Guardrails:
@@ -200,6 +214,9 @@ def scan_document(
         if suffix == ".svg" and _ACTIVE_SVG.search(content):
             kind = "active content (script, foreignObject or event handler)"
             issues.append(_issue(location, kind))
+        if suffix == ".html" and _active_html(content):
+            kind = "active content in HTML (a script other than lang.js, or an event handler)"
+            issues.append(_issue(location, kind))
         return issues
     issues = scan_text(location, content, terms, guardrails, literals)
     if suffix == ".css":
@@ -207,6 +224,10 @@ def scan_document(
             bad = check_link(location, url, guardrails)
             if bad is not None and bad not in issues:
                 issues.append(bad)
+    if suffix == ".js":
+        # The toggle never talks to the network: any URL in a script blocks the deploy.
+        if _JS_URL.search(content):
+            issues.append(_issue(location, "URL in a script"))
     return issues
 
 
@@ -219,6 +240,9 @@ def scan_site_dir(
         rel = path.relative_to(site_dir).as_posix()
         if path.suffix not in guardrails.allowed_file_suffixes:
             issues.append(_issue(rel, f"unexpected file type '{path.suffix}'"))
+            continue
+        if path.suffix == ".js" and rel not in ALLOWED_SCRIPT_FILES:
+            issues.append(_issue(rel, "unexpected script file"))
             continue
         content = path.read_text(encoding="utf-8")
         issues += scan_document(rel, content, path.suffix, terms, guardrails, literals)

@@ -11,7 +11,18 @@ from markdown_it import MarkdownIt
 
 from roadmap.chart import render_weekly_svg
 from roadmap.config import SiteConfig
-from roadmap.models import PublishedData
+from roadmap.i18n import (
+    HTML_LANG,
+    LANGS,
+    fmt_hours,
+    fmt_month_year,
+    fmt_pct,
+    id_for,
+    load_strings,
+    localized,
+    status_key,
+)
+from roadmap.models import Project, PublishedData
 
 
 def _repo_root() -> Path:
@@ -29,20 +40,20 @@ TEMPLATES_DIR = REPO_ROOT / "templates"
 STATIC_DIR = REPO_ROOT / "static"
 DIAGRAMS_DIR = STATIC_DIR / "diagrams"
 HOME_DIAGRAM = "roadmap-site"  # architecture of this site, shown in "How this site works" (ADR-12)
-
-_MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
-
-
-def _hours(value: float) -> str:
-    return f"{value:.1f}"
+STRINGS_PATH = REPO_ROOT / "config" / "strings.yaml"
+PT_SUFFIX = ".pt.md"  # Portuguese version of a content file (ADR-21)
 
 
-def _pct(value: float) -> str:
-    return f"{value:.1f}%"
+def _hours(value: float, lang: str = "en") -> str:
+    return fmt_hours(value, lang)
 
 
-def _month_year(value: datetime.date) -> str:
-    return f"{_MONTHS[value.month - 1]} {value.year}"
+def _pct(value: float, lang: str = "en") -> str:
+    return fmt_pct(value, lang)
+
+
+def _month_year(value: datetime.date, lang: str = "en") -> str:
+    return fmt_month_year(value, lang)
 
 
 def _slug(value: str) -> str:
@@ -60,7 +71,67 @@ def _make_env() -> Environment:
     env.filters["pct"] = _pct
     env.filters["month_year"] = _month_year
     env.filters["slug"] = _slug
+    env.globals["L"] = localized
+    env.globals["sid"] = id_for
+    env.globals["status_key"] = status_key
     return env
+
+
+def _read_localized(path: Path, lang: str) -> str:
+    """Read ``x.md`` for EN or ``x.pt.md`` for PT, falling back to EN when it is missing."""
+    if lang != "en":
+        translated = path.with_name(path.stem + PT_SUFFIX)
+        if translated.is_file():
+            return translated.read_text(encoding="utf-8")
+    return path.read_text(encoding="utf-8")
+
+
+def missing_pt_content(data: PublishedData, content_dir: Path) -> list[str]:
+    """Content files shown on the site that have no Portuguese version (warnings, ADR-21)."""
+    content_dir = Path(content_dir)
+    paths = [content_dir / "about.md"] + [
+        content_dir / "cases" / f"{p.id}.md" for p in data.projects if p.case_path is not None
+    ]
+    return [
+        path.relative_to(content_dir).as_posix()
+        for path in paths
+        if not path.with_name(path.stem + PT_SUFFIX).is_file()
+    ]
+
+
+def _profile(data: PublishedData, config: SiteConfig, lang: str) -> dict[str, object]:
+    """Headline, summary and languages for one language; EN text when PT is not configured."""
+    if lang == "pt" and config.pt is not None:
+        return {
+            "headline": config.pt.headline,
+            "summary": config.pt.summary,
+            "languages": config.pt.languages,
+        }
+    return {
+        "headline": data.profile.headline,
+        "summary": data.profile.summary,
+        "languages": config.languages,
+    }
+
+
+def _blocks(strings: dict[str, dict[str, str]], **per_lang: object) -> list[dict[str, object]]:
+    """One render context per language (ADR-18); ``per_lang`` values are callables of ``lang``."""
+    blocks: list[dict[str, object]] = []
+    for lang in LANGS:
+        block: dict[str, object] = {
+            "lang": lang,
+            "html_lang": HTML_LANG[lang],
+            "t": strings[lang],
+            "query": "" if lang == "en" else f"?lang={lang}",
+        }
+        for key, make in per_lang.items():
+            block[key] = make(lang)  # type: ignore[operator]
+        blocks.append(block)
+    return blocks
+
+
+def _case_title(project: Project, config: SiteConfig, lang: str) -> str:
+    return f"{localized(project, 'title', lang)} – {config.name}"
 
 
 def _write(path: Path, text: str) -> None:
@@ -93,17 +164,25 @@ def render_site(
         shutil.rmtree(out_dir)
     out_dir.mkdir(parents=True)
 
-    about_html = md.render((content_dir / "about.md").read_text(encoding="utf-8"))
+    strings = load_strings(STRINGS_PATH)
+    about_path = content_dir / "about.md"
     written: list[Path] = []
 
     index = env.get_template("index.html").render(
+        root="",
         data=data,
         config=config,
+        strings=strings,
+        title_pt=f"{config.name} – {_profile(data, config, 'pt')['headline']}",
         courses={c.id: c for c in data.courses},
         projects={p.id: p for p in data.projects},
-        chart_svg=render_weekly_svg(data.weekly),
-        about_html=about_html,
         home_diagram=HOME_DIAGRAM if HOME_DIAGRAM in available else None,
+        blocks=_blocks(
+            strings,
+            prof=lambda lang: _profile(data, config, lang),
+            chart_svg=lambda lang: render_weekly_svg(data.weekly, lang=lang),
+            about_html=lambda lang: md.render(_read_localized(about_path, lang)),
+        ),
     )
     if HOME_DIAGRAM in available:
         used.add(HOME_DIAGRAM)
@@ -115,15 +194,23 @@ def render_site(
     for project in data.projects:
         if project.case_path is None:
             continue
-        case_md = (content_dir / "cases" / f"{project.id}.md").read_text(encoding="utf-8")
+        case_path = content_dir / "cases" / f"{project.id}.md"
         path = out_dir / "cases" / f"{project.id}.html"
         _write(
             path,
             case_template.render(
+                root="../",
                 config=config,
+                strings=strings,
                 project=project,
-                case_html=md.render(case_md),
+                title_pt=_case_title(project, config, "pt"),
                 diagram=project.id if project.id in available else None,
+                blocks=_blocks(
+                    strings,
+                    case_html=lambda lang, case_path=case_path: md.render(
+                        _read_localized(case_path, lang)
+                    ),
+                ),
             ),
         )
         written.append(path)
@@ -137,6 +224,10 @@ def render_site(
 
     path = out_dir / "style.css"
     _write(path, (STATIC_DIR / "style.css").read_text(encoding="utf-8"))
+    written.append(path)
+
+    path = out_dir / "lang.js"
+    _write(path, (STATIC_DIR / "lang.js").read_text(encoding="utf-8"))
     written.append(path)
 
     path = out_dir / ".nojekyll"

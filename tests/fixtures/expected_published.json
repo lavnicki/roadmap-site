@@ -7,10 +7,12 @@
         "delta"
       ],
       "description": "Building batch and streaming data platforms.",
+      "description_pt": null,
       "hours_done": 23.0,
       "hours_planned": 28.0,
       "id": "data-platforms",
       "name": "Data Platforms",
+      "name_pt": null,
       "order": 1,
       "pct": 82.1,
       "projects": [
@@ -21,10 +23,12 @@
     {
       "courses": [],
       "description": "Building data pipelines for LLM applications.",
+      "description_pt": null,
       "hours_done": 0.0,
       "hours_planned": 0.0,
       "id": "llm-engineering",
       "name": "LLM Engineering",
+      "name_pt": null,
       "order": 2,
       "pct": null,
       "projects": [
@@ -46,15 +50,18 @@
         {
           "id": "alpha-m1",
           "name": "Module 1 – Foundations",
+          "name_pt": null,
           "status": "Done"
         },
         {
           "id": "alpha-m2",
           "name": "Module 2 – Advanced",
+          "name_pt": null,
           "status": "Planned"
         }
       ],
       "name": "Alpha Course",
+      "name_pt": null,
       "provider": "Provider A",
       "status": "In progress"
     },
@@ -68,6 +75,7 @@
       "id": "beta",
       "modules": [],
       "name": "Beta Course",
+      "name_pt": null,
       "provider": "Provider B",
       "status": "In progress"
     },
@@ -81,6 +89,7 @@
       "id": "delta",
       "modules": [],
       "name": "Delta Certification",
+      "name_pt": null,
       "provider": "Provider D",
       "status": "Done"
     }
@@ -116,13 +125,15 @@
         "data-platforms"
       ],
       "description": "A public demo pipeline.",
+      "description_pt": null,
       "id": "public-proj",
       "repo_url": "https://github.com/example/public-proj",
       "stack": [
         "Python",
         "Airflow"
       ],
-      "title": "Public Project"
+      "title": "Public Project",
+      "title_pt": null
     },
     {
       "case_path": "cases/private-proj.html",
@@ -130,13 +141,15 @@
         "llm-engineering"
       ],
       "description": "A private agent project.",
+      "description_pt": null,
       "id": "private-proj",
       "repo_url": null,
       "stack": [
         "Python",
         "LLM"
       ],
-      "title": "Private Project"
+      "title": "Private Project",
+      "title_pt": null
     }
   ],
   "schema_version": 1,

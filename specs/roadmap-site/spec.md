@@ -240,3 +240,5 @@ All Phase 2 questions were resolved in the design (2026-11-27):
 | Q8 | CV link | Out of the MVP |
 
 New open items are in `design.md`, section "Risks / Open items".
+
+> **Revision 2026-11-30:** the site is bilingual (EN default, PT-BR via a toggle on the same URL) and ships one script, the language toggle. See `specs/i18n-pt-en` (R1–R6, ADR-18..21).

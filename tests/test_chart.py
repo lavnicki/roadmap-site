@@ -42,3 +42,11 @@ def test_single_point_centered() -> None:
 def test_all_zero_hours() -> None:
     pts = [WeeklyPoint(week_start=date(2027, 1, 4), hours_done_cum=0.0)]
     assert "0.0 h" in render_weekly_svg(pts)
+
+
+def test_portuguese_labels_and_title_id() -> None:
+    svg = render_weekly_svg(POINTS, lang="pt")
+    assert 'id="chart-title-pt"' in svg and 'aria-labelledby="chart-title-pt"' in svg
+    assert "Horas de estudo acumuladas por semana" in svg
+    assert "Cumulative" not in svg
+    assert "," in svg.split("</text>")[-2]  # decimal comma in the hours label

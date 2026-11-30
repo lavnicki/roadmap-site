@@ -214,8 +214,13 @@ def test_issue_messages_do_not_leak_other_columns() -> None:
 
 @pytest.mark.parametrize(
     ("raw", "done", "total", "ok"),
-    [("70", 70.0, None, True), ("105/384", 105.0, 384.0, True), ("10,5 / 20", 10.5, 20.0, True),
-     ("105/", None, None, False), ("a/384", None, None, False)],
+    [
+        ("70", 70.0, None, True),
+        ("105/384", 105.0, 384.0, True),
+        ("10,5 / 20", 10.5, 20.0, True),
+        ("105/", None, None, False),
+        ("a/384", None, None, False),
+    ],
 )
 def test_horas_manual_forms(raw: str, done: float | None, total: float | None, ok: bool) -> None:
     d = load()
@@ -229,3 +234,43 @@ def test_horas_manual_forms(raw: str, done: float | None, total: float | None, o
         assert got_hours == ("In progress", done, total)
     else:
         assert [i.rule for i in issues] == ["Q3"]
+
+
+def test_publico_17_column_header_fills_pt_fields() -> None:
+    d = load()
+    d["publico"][0] = [*d["publico"][0][:15], "nome_pt", "descricao_pt"][:17]
+    row = list(d["publico"][1])[:15] + ["Nome Fictício", "  Descrição fictícia  "]
+    d["publico"][1] = row
+    d["publico"][2] = list(d["publico"][2])[:15] + ["Só nome", "   "]
+    parsed, issues = parse_sheets(RawSheets(**d), 2026)
+    assert issues == []
+    assert parsed.publico[0].nome_pt == "Nome Fictício"
+    assert parsed.publico[0].descricao_pt == "Descrição fictícia"
+    assert parsed.publico[1].nome_pt == "Só nome"
+    assert parsed.publico[1].descricao_pt is None  # whitespace-only
+
+
+def test_publico_short_rows_pad_pt_columns() -> None:
+    d = load()
+    d["publico"][0] = [*d["publico"][0][:15], "nome_pt", "descricao_pt"]
+    d["publico"][1] = list(d["publico"][1])[:15]
+    parsed, issues = parse_sheets(RawSheets(**d), 2026)
+    assert issues == []
+    assert parsed.publico[0].nome_pt is None
+    assert parsed.publico[0].descricao_pt is None
+
+
+def test_publico_legacy_15_column_header_accepted() -> None:
+    d = load()
+    d["publico"][0] = list(d["publico"][0])[:15]
+    parsed, issues = parse_sheets(RawSheets(**d), 2026)
+    assert issues == []
+    assert parsed.publico
+    assert all(p.nome_pt is None and p.descricao_pt is None for p in parsed.publico)
+
+
+def test_publico_wrong_header_still_errors() -> None:
+    d = load()
+    d["publico"][0] = [*d["publico"][0][:15], "nome_pt"]
+    _, issues = parse_sheets(RawSheets(**d), 2026)
+    assert [(i.tab, i.rule, i.message) for i in issues] == [("Publico", "Q1", "unexpected header")]

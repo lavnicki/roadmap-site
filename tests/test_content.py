@@ -8,11 +8,12 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-CASES = sorted((ROOT / "content/cases").glob("*.md"))
+CASES = sorted((ROOT / "content/cases").glob("*.md"))  # includes the *.pt.md translations
+BASE_CASES = [p for p in CASES if not p.name.endswith(".pt.md")]
 
 
 def test_there_is_at_least_one_case() -> None:
-    assert CASES
+    assert BASE_CASES
 
 
 @pytest.mark.parametrize("case", CASES, ids=lambda p: p.stem)
@@ -47,3 +48,24 @@ def test_stylesheets_and_templates_have_no_control_characters(path: Path) -> Non
     # A broken CSS escape once shipped a stray control char that rendered as a box (T27).
     text = path.read_text(encoding="utf-8")
     assert not [hex(ord(c)) for c in text if ord(c) in _CONTROL]
+
+
+def test_portuguese_texts_avoid_private_vocabulary() -> None:
+    # PT text is held to the same rules as EN (spec i18n-pt-en, R5): a word that only exists in
+    # the private sheet tabs would block the deploy, so catch it here first.
+    import yaml
+
+    from roadmap.leakscan import _vocab_regex, load_guardrails, normalize
+
+    guardrails = load_guardrails(ROOT / "config/guardrails.yaml")
+    strings = yaml.safe_load((ROOT / "config/strings.yaml").read_text(encoding="utf-8"))
+    site = yaml.safe_load((ROOT / "config/site.yaml").read_text(encoding="utf-8"))
+    texts = {
+        "config/strings.yaml (pt)": "\n".join(strings["pt"].values()),
+        "config/site.yaml (pt)": yaml.safe_dump(site.get("pt") or {}, allow_unicode=True),
+    }
+    for path in sorted((ROOT / "content").rglob("*.pt.md")):
+        texts[path.relative_to(ROOT).as_posix()] = path.read_text(encoding="utf-8")
+    for name, text in texts.items():
+        hits = [w for w in guardrails.private_vocabulary if _vocab_regex(w).search(normalize(text))]
+        assert hits == [], (name, hits)

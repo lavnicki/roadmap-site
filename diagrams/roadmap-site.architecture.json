@@ -20,7 +20,7 @@
     { "id": "snapshot", "type": "database", "label": "published.json", "sublabel": "committed on change" },
     { "id": "render", "type": "backend", "label": "render", "sublabel": "Jinja2, no JS" },
     { "id": "guard", "type": "security", "label": "leak scan", "sublabel": "terms, secrets, PII, links", "tag": "blocking" },
-    { "id": "evals", "type": "security", "label": "leak evals", "sublabel": "71 cases in CI" },
+    { "id": "evals", "type": "security", "label": "leak evals", "sublabel": "81 cases in CI" },
     { "id": "pages", "type": "cloud", "label": "GitHub Pages", "sublabel": "static site" },
     { "id": "audit", "type": "security", "label": "daily audit", "sublabel": "live site + repo history" },
     { "id": "reader", "type": "external", "label": "Recruiter", "sublabel": "phone or desktop" }
@@ -47,7 +47,7 @@
   ],
   "cards": [
     { "dot": "rose", "title": "Fail-safe", "items": ["Any validation or leak issue stops the run", "The previous version stays online", "GitHub emails the failure"] },
-    { "dot": "amber", "title": "Leak protection", "items": ["Forbidden terms live only in a secret", "Scanner evaluated with 71 labelled cases", "Daily audit of the live site and git history"] },
+    { "dot": "amber", "title": "Leak protection", "items": ["Forbidden terms live only in a secret", "Scanner evaluated with 81 labelled cases", "Daily audit of the live site and git history"] },
     { "dot": "cyan", "title": "Infrastructure as code", "items": ["Google Cloud side in Terraform, remote state", "No service-account key: GitHub OIDC tokens", "Plan on every PR, apply only after approval"] },
     { "dot": "cyan", "title": "How it was built", "items": ["Spec-driven development: spec, ADRs, tasks", "Routine tasks run by AI coding agents"] }
   ]

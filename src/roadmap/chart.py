@@ -2,23 +2,24 @@
 
 from __future__ import annotations
 
-import datetime
-
+from roadmap.i18n import fmt_day_month, fmt_hours, id_for
 from roadmap.models import WeeklyPoint
 
 _MARGIN = 32
-_MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+_TITLES = {"en": "Cumulative study hours per week", "pt": "Horas de estudo acumuladas por semana"}
 
 
-def _date_label(day: datetime.date) -> str:
-    """Format a date as ``Dec 28`` without relying on the locale."""
-    return f"{_MONTHS[day.month - 1]} {day.day}"
+def render_weekly_svg(
+    points: list[WeeklyPoint], width: int = 640, height: int = 200, lang: str = "en"
+) -> str:
+    """Render the weekly cumulative hours as an SVG string ("" when there are no points).
 
-
-def render_weekly_svg(points: list[WeeklyPoint], width: int = 640, height: int = 200) -> str:
-    """Render the weekly cumulative hours as an SVG string ("" when there are no points)."""
+    Labels follow ``lang`` without relying on the locale; the title id gets the language
+    suffix so both language blocks of a page keep unique ids (ADR-18).
+    """
     if not points:
         return ""
+    title_id = id_for("chart-title", lang)
 
     plot_w = width - 2 * _MARGIN
     plot_h = height - 2 * _MARGIN
@@ -36,9 +37,9 @@ def render_weekly_svg(points: list[WeeklyPoint], width: int = 640, height: int =
     last_x, last_y = coords[-1]
 
     parts = [
-        f'<svg viewBox="0 0 {width} {height}" role="img" aria-labelledby="chart-title" '
+        f'<svg viewBox="0 0 {width} {height}" role="img" aria-labelledby="{title_id}" '
         'xmlns="http://www.w3.org/2000/svg">',
-        '<title id="chart-title">Cumulative study hours per week</title>',
+        f'<title id="{title_id}">{_TITLES[lang]}</title>',
         f'<polyline class="line" fill="none" stroke="currentColor" stroke-width="2" '
         f'points="{poly}"/>',
     ]
@@ -49,16 +50,16 @@ def render_weekly_svg(points: list[WeeklyPoint], width: int = 640, height: int =
     first_x = coords[0][0]
     parts.append(
         f'<text x="{first_x:.1f}" y="{label_y:.1f}" text-anchor="middle" fill="currentColor">'
-        f"{_date_label(points[0].week_start)}</text>"
+        f"{fmt_day_month(points[0].week_start, lang)}</text>"
     )
     if last_index > 0:
         parts.append(
             f'<text x="{last_x:.1f}" y="{label_y:.1f}" text-anchor="middle" fill="currentColor">'
-            f"{_date_label(points[-1].week_start)}</text>"
+            f"{fmt_day_month(points[-1].week_start, lang)}</text>"
         )
     parts.append(
         f'<text x="{last_x:.1f}" y="{max(last_y - 8, 12):.1f}" text-anchor="middle" '
-        f'fill="currentColor">{points[-1].hours_done_cum:.1f} h</text>'
+        f'fill="currentColor">{fmt_hours(points[-1].hours_done_cum, lang)} h</text>'
     )
     parts.append("</svg>")
     return "\n".join(parts)

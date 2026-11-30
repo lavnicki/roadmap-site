@@ -199,3 +199,20 @@ summary { cursor: pointer; color: var(--muted); font-size: 0.8rem; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Language toggle (static/lang.js); both languages are inline, JS only switches them */
+.lang-toggle[hidden], [data-lang][hidden] { display: none !important; }
+.lang-toggle {
+  position: fixed; top: 12px; right: 12px; z-index: 20; display: inline-flex; gap: 4px; padding: 3px;
+  border: 1px solid var(--line-2); border-radius: 999px; background: var(--panel-solid);
+}
+.lang-toggle button {
+  font: inherit; font-size: 0.75rem; font-weight: 600; line-height: 1; padding: 6px 10px; border-radius: 999px;
+  border: 1px solid transparent; background: transparent; color: var(--muted); cursor: pointer;
+}
+.lang-toggle button:hover { color: var(--text); border-color: var(--cyan); }
+.lang-toggle button[aria-pressed="true"] { background: var(--cyan); color: var(--bg); border-color: var(--cyan); }
+.lang-toggle button:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+@media (max-width: 480px) {
+  .lang-toggle { top: 8px; right: 8px; }
+}

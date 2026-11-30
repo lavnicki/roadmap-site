@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import datetime
+import re
+import shutil
 from pathlib import Path
 
 import pytest
@@ -11,7 +13,7 @@ from roadmap.config import load_config
 from roadmap.extract import load_fixture
 from roadmap.models import PublishedData
 from roadmap.parse import parse_sheets
-from roadmap.render import render_site
+from roadmap.render import missing_pt_content, render_site
 from roadmap.transform import build_published
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -49,8 +51,9 @@ def test_files_written(site: tuple[Path, list[Path]]) -> None:
 
 def test_index_content(site: tuple[Path, list[Path]]) -> None:
     html = (site[0] / "index.html").read_text(encoding="utf-8")
-    assert "<script" not in html
-    assert html.count("<h1") == 1
+    assert html.count("<script") == 1
+    assert '<script src="lang.js" defer></script>' in html
+    assert html.count("<h1") == 2  # one per language block (ADR-18)
     assert "Data Platforms" in html
     for hidden in ("Secret Competency", "Hidden Project", "Gamma Course"):
         assert hidden not in html
@@ -112,7 +115,8 @@ def test_diagrams_copied_only_when_shown(data: PublishedData, tmp_path: Path) ->
     out = tmp_path / "d"
     render_site(data, CONFIG, CONTENT, out, diagrams_dir=diagrams)
     assert sorted(p.name for p in (out / "diagrams").iterdir()) == [
-        "private-proj.svg", "roadmap-site.svg",
+        "private-proj.svg",
+        "roadmap-site.svg",
     ]
     assert 'src="diagrams/roadmap-site.svg"' in (out / "index.html").read_text(encoding="utf-8")
     case = (out / "cases/private-proj.html").read_text(encoding="utf-8")
@@ -128,3 +132,90 @@ def test_no_diagram_section_without_svgs(data: PublishedData, tmp_path: Path) ->
     render_site(data, CONFIG, CONTENT, out, diagrams_dir=tmp_path / "missing")
     assert 'class="panel diagram"' not in (out / "index.html").read_text(encoding="utf-8")
     assert not (out / "diagrams").exists()
+
+
+# --- Both languages on one URL (spec i18n-pt-en, ADR-18, T5) ---------------------------------
+
+
+def _blocks(html: str) -> dict[str, str]:
+    """Split a page into its EN and PT language blocks."""
+    parts = re.split(r'<div class="lang-block" data-lang="(en|pt)"', html)
+    return {parts[i]: parts[i + 1] for i in range(1, len(parts), 2)}
+
+
+def test_two_language_blocks_en_visible_pt_hidden(site: tuple[Path, list[Path]]) -> None:
+    for page in ("index.html", "cases/private-proj.html"):
+        html = (site[0] / page).read_text(encoding="utf-8")
+        blocks = _blocks(html)
+        assert set(blocks) == {"en", "pt"}
+        assert blocks["en"].startswith(' lang="en">')
+        assert blocks["pt"].startswith(' lang="pt-BR" hidden>')
+        assert 'class="lang-toggle mono"' in html and "hidden>\n<button" in html
+
+
+def test_element_ids_are_unique(site: tuple[Path, list[Path]]) -> None:
+    for page in ("index.html", "cases/private-proj.html"):
+        ids = re.findall(r'\sid="([^"]+)"', (site[0] / page).read_text(encoding="utf-8"))
+        assert ids and len(ids) == len(set(ids)), page
+
+
+def test_pt_block_uses_pt_strings_and_formats(site: tuple[Path, list[Path]]) -> None:
+    pt = _blocks((site[0] / "index.html").read_text(encoding="utf-8"))["pt"]
+    assert "Competências" in pt and "Como este site funciona" in pt
+    assert "6,5/9,5 h" in pt and "dez. 2026" in pt
+    assert 'id="chart-title-pt"' in pt
+    assert 'id="competencies-pt"' in pt
+    # Sheet text without a PT translation falls back to English (ADR-21).
+    assert "Data Platforms" in pt
+
+
+def test_en_block_keeps_todays_ids(site: tuple[Path, list[Path]]) -> None:
+    en = _blocks((site[0] / "index.html").read_text(encoding="utf-8"))["en"]
+    for name in ("competencies", "courses", "projects", "how-this-site-works", "chart-title"):
+        assert f'id="{name}"' in en
+
+
+def test_pt_title_on_html_element(site: tuple[Path, list[Path]]) -> None:
+    html = (site[0] / "index.html").read_text(encoding="utf-8")
+    assert re.search(r'<html lang="en" data-title-en="[^"]+" data-title-pt="[^"]+">', html)
+
+
+def test_pt_content_file_used_when_present(data: PublishedData, tmp_path: Path) -> None:
+    content = tmp_path / "content"
+    shutil.copytree(CONTENT, content)
+    (content / "about.pt.md").write_text("Texto sobre o site em português.\n", encoding="utf-8")
+    out = tmp_path / "out"
+    render_site(data, CONFIG, content, out)
+    blocks = _blocks((out / "index.html").read_text(encoding="utf-8"))
+    assert "Texto sobre o site em português." in blocks["pt"]
+    assert "Texto sobre o site em português." not in blocks["en"]
+    assert missing_pt_content(data, content) == ["cases/private-proj.md"]
+
+
+def test_missing_pt_content_lists_everything_without_translation(data: PublishedData) -> None:
+    assert missing_pt_content(data, CONTENT) == ["about.md", "cases/private-proj.md"]
+
+
+def test_pt_case_page_links_keep_the_language(site: tuple[Path, list[Path]]) -> None:
+    case = _blocks((site[0] / "cases/private-proj.html").read_text(encoding="utf-8"))
+    assert 'href="../index.html"' in case["en"]
+    assert 'href="../index.html?lang=pt"' in case["pt"]
+    index = _blocks((site[0] / "index.html").read_text(encoding="utf-8"))
+    assert 'cases/private-proj.html"' in index["en"]
+    assert 'cases/private-proj.html?lang=pt"' in index["pt"]
+
+
+def test_lang_js_is_written_small_and_safe(site: tuple[Path, list[Path]]) -> None:
+    out, paths = site
+    js_path = out / "lang.js"
+    assert js_path in paths
+    js = js_path.read_text(encoding="utf-8")
+    assert len(js.encode("utf-8")) < 2048
+    for forbidden in ("eval(", "innerHTML", "document.write", "http"):
+        assert forbidden not in js
+
+
+def test_case_page_loads_lang_js_from_root(site: tuple[Path, list[Path]]) -> None:
+    html = (site[0] / "cases/private-proj.html").read_text(encoding="utf-8")
+    assert html.count("<script") == 1
+    assert '<script src="../lang.js" defer></script>' in html
