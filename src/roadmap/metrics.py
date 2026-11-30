@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime
 import json
 import re
 import subprocess
@@ -101,6 +102,55 @@ def build_delivery(
         agent_adrs=agent.adrs,
         agent_snapshot_date=agent.generated_at,
         tasks_since_launch=count_tasks_since_launch(specs_dir),
+    )
+
+
+def default_python(repo: Path) -> Path:
+    """The repo's virtualenv interpreter (Windows or POSIX layout)."""
+    win = Path(repo) / ".venv" / "Scripts" / "python.exe"
+    return win if win.is_file() else Path(repo) / ".venv" / "bin" / "python"
+
+
+def count_eval_cases(evals_dir: Path) -> int:
+    """Sum of ``len(cases)`` over ``evals/*_cases.yaml``; only the count leaves the repo."""
+    import yaml
+
+    total = 0
+    for path in sorted(Path(evals_dir).glob("*_cases.yaml")):
+        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        cases = data.get("cases") if isinstance(data, dict) else None
+        if not isinstance(cases, list):
+            raise MetricsError(f"{path.name} has no 'cases' list")
+        total += len(cases)
+    return total
+
+
+def collect_agent_metrics(
+    repo: Path,
+    today: datetime.date,
+    python: Path | None = None,
+    run: Runner = subprocess.run,
+) -> AgentMetrics:
+    """Count tests, eval cases, specs and ADRs in a local checkout of the agent repo (ADR-24)."""
+    repo = Path(repo)
+    commit = run(
+        ["git", "-C", str(repo), "rev-parse", "--short", "HEAD"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if commit.returncode != 0 or not commit.stdout.strip():
+        raise MetricsError("could not read the agent repo's HEAD commit")
+    specs_dir, adr_dir = repo / "docs" / "specs", repo / "docs" / "adr"
+    if not specs_dir.is_dir() or not adr_dir.is_dir():
+        raise MetricsError("agent repo has no docs/specs or docs/adr")
+    return AgentMetrics(
+        source_commit=commit.stdout.strip(),
+        generated_at=today,
+        tests=count_collected_tests(repo, python or default_python(repo), run=run),
+        eval_cases=count_eval_cases(repo / "evals"),
+        specs=sum(1 for p in specs_dir.iterdir() if p.is_dir()),
+        adrs=sum(1 for _ in adr_dir.glob("*.md")),
     )
 
 

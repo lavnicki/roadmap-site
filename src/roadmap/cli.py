@@ -18,6 +18,7 @@ from roadmap.config import SiteConfig, load_config
 from roadmap.evals import run_leak_evals
 from roadmap.extract import fetch_raw, load_fixture
 from roadmap.leakscan import load_guardrails, scan_document, scan_site_dir
+from roadmap.metrics import MetricsError, collect_agent_metrics, dump_agent_metrics
 from roadmap.models import Issue, ParsedSheets, PublishedData, RawSheets
 from roadmap.parse import parse_sheets
 from roadmap.render import missing_pt_content, render_site
@@ -63,6 +64,14 @@ def _parser() -> argparse.ArgumentParser:
 
     ev = sub.add_parser("eval-leaks", help="run the labelled leak-detection eval suite")
     ev.add_argument("--cases", type=Path, default=Path("evals/leak_cases.yaml"))
+
+    am = sub.add_parser(
+        "agent-metrics", help="count tests, evals, specs and ADRs of a local agent checkout"
+    )
+    am.add_argument("--repo", type=Path, required=True)
+    am.add_argument("--python", type=Path, help="defaults to <repo>/.venv's interpreter")
+    am.add_argument("--out", type=Path, default=Path("data/agent_metrics.json"))
+    am.add_argument("--today", type=datetime.date.fromisoformat)
     return parser
 
 
@@ -309,6 +318,19 @@ def _eval_leaks(args: argparse.Namespace) -> int:
     return 0 if not result.failures else 1
 
 
+def _agent_metrics(args: argparse.Namespace) -> int:
+    try:
+        metrics = collect_agent_metrics(
+            args.repo, args.today or datetime.date.today(), python=args.python
+        )
+    except MetricsError as exc:
+        _err(f"error: {exc}")
+        return 1
+    dump_agent_metrics(metrics, args.out)
+    print(json.dumps(metrics.model_dump(mode="json"), sort_keys=True))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     commands = {
@@ -316,6 +338,7 @@ def main(argv: list[str] | None = None) -> int:
         "audit-live": _audit_live,
         "audit-repo": _audit_repo,
         "eval-leaks": _eval_leaks,
+        "agent-metrics": _agent_metrics,
     }
     return commands[args.command](args)
 

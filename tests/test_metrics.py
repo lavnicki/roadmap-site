@@ -116,3 +116,48 @@ def test_build_delivery_uses_the_real_leak_suite(tmp_path: Path) -> None:
     assert d.eval_cases_total == len(cases) + 5
     assert d.tasks_since_launch == 1
     assert d.agent_snapshot_date == AGENT.generated_at
+
+
+def _fake_agent_repo(root: Path) -> Path:
+    (root / "docs/specs/001-a").mkdir(parents=True)
+    (root / "docs/specs/002-b").mkdir()
+    (root / "docs/specs/README.md").write_text("x", encoding="utf-8")
+    (root / "docs/adr").mkdir()
+    for i in range(3):
+        (root / f"docs/adr/000{i}-x.md").write_text("x", encoding="utf-8")
+    (root / "evals").mkdir()
+    (root / "evals/a_cases.yaml").write_text(
+        "cases:\n  - {id: one, company: Secret Co}\n  - {id: two}\n", encoding="utf-8"
+    )
+    (root / "evals/b_cases.yaml").write_text("cases:\n  - id: three\n", encoding="utf-8")
+    (root / "evals/notes.yaml").write_text("cases: [1, 2, 3, 4]\n", encoding="utf-8")
+    return root
+
+
+def _fake_run(cmd: list[str], **_k: object) -> SimpleNamespace:
+    if cmd[0] == "git":
+        return SimpleNamespace(returncode=0, stdout="abc1234\n")
+    return SimpleNamespace(returncode=0, stdout="tests/test_a.py: 4\ntests/test_b.py: 6\n")
+
+
+def test_collect_agent_metrics_counts_exactly(tmp_path: Path) -> None:
+    from roadmap.metrics import collect_agent_metrics
+
+    repo = _fake_agent_repo(tmp_path)
+    m = collect_agent_metrics(repo, datetime.date(2026, 11, 30), python=Path("py"), run=_fake_run)
+    assert (m.tests, m.eval_cases, m.specs, m.adrs) == (10, 3, 2, 3)
+    assert m.source_commit == "abc1234"
+    # Counts only: no case content (company names) reaches the snapshot.
+    assert "Secret" not in m.model_dump_json()
+
+
+def test_collect_agent_metrics_rejects_a_non_agent_repo(tmp_path: Path) -> None:
+    from roadmap.metrics import collect_agent_metrics
+
+    with pytest.raises(MetricsError):
+        collect_agent_metrics(tmp_path, datetime.date(2026, 11, 30), run=_fake_run)
+
+
+def test_committed_agent_snapshot_is_valid() -> None:
+    m = load_agent_metrics(ROOT / "data/agent_metrics.json")
+    assert m.tests > 0 and m.specs > 0 and m.adrs > 0

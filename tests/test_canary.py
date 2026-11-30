@@ -47,10 +47,24 @@ def _build(tmp_path: Path, fixture: Path, *extra: str) -> tuple[int, Path, Path]
     out, snap = tmp_path / "dist", tmp_path / "published.json"
     code = main(
         [
-            "build", "--source", "fixture", "--fixture", str(fixture),
-            "--config", str(FIX / "site.yaml"), "--guardrails", str(FIX / "guardrails.yaml"),
-            "--content", str(FIX / "content"), "--today", "2027-02-01",
-            "--out", str(out), "--snapshot", str(snap), *extra,
+            "build",
+            "--source",
+            "fixture",
+            "--fixture",
+            str(fixture),
+            "--config",
+            str(FIX / "site.yaml"),
+            "--guardrails",
+            str(FIX / "guardrails.yaml"),
+            "--content",
+            str(FIX / "content"),
+            "--today",
+            "2027-02-01",
+            "--out",
+            str(out),
+            "--snapshot",
+            str(snap),
+            *extra,
         ]
     )
     return code, out, snap
