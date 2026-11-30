@@ -174,7 +174,7 @@ T13 (diagram, owner, optional) — any time after T9
     installs dev deps; `actions: read`), `docs/publico-template.csv` (18 columns), this file (tick tasks).
   - done when: the README has no hand-written count — test: `pytest tests/test_content.py -q`
 
-- [ ] **T14b Sheet texts (owner, manual)** — covers [R6] — tier: manual (owner) — (before or with the T8–T10 merge)
+- [x] **T14b Sheet texts (owner, manual)** — covers [R6] — tier: manual (owner) — (before or with the T8–T10 merge)
   - `roadmap-site` row: `ordem` 1; `nome_en` `Portfolio Site — gated, fail-closed data pipeline`;
     `descricao_en` per CR-6 ending with `{site_tests} tests · {leak_cases}-case labeled eval suite for the
     leak scanner`; PT columns P/Q likewise. `job-search-agent` row: `ordem` 2; one added sentence on
@@ -184,7 +184,7 @@ T13 (diagram, owner, optional) — any time after T9
     `descricao_en`/`descricao_pt` with placeholders go in right after the merge, because the code on
     `main` would publish `{site_tests}` as raw text.
 
-- [ ] **T12 Acceptance and public text diff** — covers [all, success metric] — tier: strong (main session)
+- [x] **T12 Acceptance and public text diff** — covers [all, success metric] — tier: strong (main session)
   - run the full suite; build with the fixture and with the real sheet (local, impersonation); show the
     owner the EN/PT diff of every public text (`dist/` before vs after, text only) before merging.
   - after deploy: check the success metric on the live site in both languages; `roadmap audit-live`.
@@ -203,6 +203,14 @@ T13 (diagram, owner, optional) — any time after T9
   `--site-tests` is rejected for sheet builds.
 - T10: "How it runs" follows the agent's ADR-0014/0016/0017/0021 (cloud collects and filters only;
   scoring and actions are local).
+
+## Acceptance (2026-11-30)
+
+PR #10 merged; manual publish and the post-publish audit succeeded. Live site, both languages:
+title and header without `AI Data Engineer` or an arrow; KPIs 2 projects, 1,126 tests, 218 eval
+cases, 16 deploys, 3 days; experience card without percentage or bar; no unfilled placeholder; site
+project first; footer with deploy and data dates; the seven guarantees in order; agent case with
+"How it runs" and derived numbers. The v1 snapshot was ignored once, as planned.
 
 ## Count per tier
 
