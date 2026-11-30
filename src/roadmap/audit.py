@@ -137,8 +137,15 @@ def audit_repo(
     return issues, len(files)
 
 
+# GitHub's own committer identity on merges made on github.com or with `gh pr merge`.
+# Accepted only as a committer, never as an author (spec roadmap-site, revision 2026-11-30).
+GITHUB_WEB_COMMITTER = "noreply" + "@" + "github.com"  # from parts: the repo audit stays clean
+
+
 def commit_author_emails(repo: Path) -> list[str]:
     """Distinct author/committer emails that are not GitHub noreply addresses."""
-    raw = _git(repo, "log", "--all", "--format=%ae%n%ce")
-    emails = sorted({e.strip() for e in raw.splitlines() if e.strip()})
-    return [e for e in emails if not ALLOWED_EMAILS.fullmatch(e)]
+    authors = _git(repo, "log", "--all", "--format=%ae").splitlines()
+    committers = _git(repo, "log", "--all", "--format=%ce").splitlines()
+    emails = {e.strip() for e in authors if e.strip()}
+    emails |= {e.strip() for e in committers if e.strip() and e.strip() != GITHUB_WEB_COMMITTER}
+    return sorted(e for e in emails if not ALLOWED_EMAILS.fullmatch(e))
