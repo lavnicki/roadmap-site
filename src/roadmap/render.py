@@ -169,6 +169,7 @@ def render_site(
     written: list[Path] = []
 
     index = env.get_template("index.html").render(
+        root="",
         data=data,
         config=config,
         strings=strings,
@@ -198,6 +199,7 @@ def render_site(
         _write(
             path,
             case_template.render(
+                root="../",
                 config=config,
                 strings=strings,
                 project=project,
@@ -222,6 +224,10 @@ def render_site(
 
     path = out_dir / "style.css"
     _write(path, (STATIC_DIR / "style.css").read_text(encoding="utf-8"))
+    written.append(path)
+
+    path = out_dir / "lang.js"
+    _write(path, (STATIC_DIR / "lang.js").read_text(encoding="utf-8"))
     written.append(path)
 
     path = out_dir / ".nojekyll"

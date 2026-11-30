@@ -51,7 +51,8 @@ def test_files_written(site: tuple[Path, list[Path]]) -> None:
 
 def test_index_content(site: tuple[Path, list[Path]]) -> None:
     html = (site[0] / "index.html").read_text(encoding="utf-8")
-    assert "<script" not in html
+    assert html.count("<script") == 1
+    assert '<script src="lang.js" defer></script>' in html
     assert html.count("<h1") == 2  # one per language block (ADR-18)
     assert "Data Platforms" in html
     for hidden in ("Secret Competency", "Hidden Project", "Gamma Course"):
@@ -202,3 +203,19 @@ def test_pt_case_page_links_keep_the_language(site: tuple[Path, list[Path]]) -> 
     index = _blocks((site[0] / "index.html").read_text(encoding="utf-8"))
     assert 'cases/private-proj.html"' in index["en"]
     assert 'cases/private-proj.html?lang=pt"' in index["pt"]
+
+
+def test_lang_js_is_written_small_and_safe(site: tuple[Path, list[Path]]) -> None:
+    out, paths = site
+    js_path = out / "lang.js"
+    assert js_path in paths
+    js = js_path.read_text(encoding="utf-8")
+    assert len(js.encode("utf-8")) < 2048
+    for forbidden in ("eval(", "innerHTML", "document.write", "http"):
+        assert forbidden not in js
+
+
+def test_case_page_loads_lang_js_from_root(site: tuple[Path, list[Path]]) -> None:
+    html = (site[0] / "cases/private-proj.html").read_text(encoding="utf-8")
+    assert html.count("<script") == 1
+    assert '<script src="../lang.js" defer></script>' in html
