@@ -131,3 +131,15 @@ def test_svg_with_active_content_is_blocked() -> None:
     assert [i.message for i in scan_document("d.svg", bad, ".svg", [], GUARD)] == [
         "active content (script, foreignObject or event handler) found in d.svg"
     ]
+
+
+def test_only_lang_js_may_be_published(tmp_path: Path) -> None:
+    # ADR-19: the language toggle is the only script file a deploy may contain.
+    from roadmap.leakscan import Guardrails, scan_site_dir
+
+    guardrails = Guardrails(allowed_file_suffixes=[".html", ".css", ".js", ""])
+    (tmp_path / "lang.js").write_text("(() => {})();\n", encoding="utf-8")
+    assert scan_site_dir(tmp_path, [], guardrails) == []
+    (tmp_path / "app.js").write_text("(() => {})();\n", encoding="utf-8")
+    issues = scan_site_dir(tmp_path, [], guardrails)
+    assert [i.message for i in issues] == ["unexpected script file found in app.js"]

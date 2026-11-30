@@ -93,3 +93,14 @@ cases:
   - {id: svg-external-link, category: svg, kind: svg, expect: block, content: "<svg><a href='https://tracker.example.net/p'><text>docs</text></a></svg>"}
   - {id: fp-clean-diagram-svg, category: false-positive, kind: svg, expect: allow, content: "<svg viewBox='0 0 10 10'><style>@font-face{font-family:'Mono'} @keyframes flow{to{stroke-dashoffset:-40}}</style><text>leak scan</text></svg>"}
   - {id: fp-npm-version-at, category: false-positive, kind: text, expect: allow, content: "three.js r128 (three@0.128.0 on npm)"}
+  # --- scripts: only the language toggle may run (ADR-19, i18n-pt-en) ------------------------------
+  - {id: html-inline-script, category: script, kind: html, expect: block, content: "<p>ok</p><script>fetch('/x')</script>"}
+  - {id: html-foreign-script-src, category: script, kind: html, expect: block, content: "<script src=\"https://cdn.example.net/a.js\" defer></script>"}
+  - {id: html-other-local-script, category: script, kind: html, expect: block, content: "<script src=\"app.js\" defer></script>"}
+  - {id: html-two-toggle-scripts, category: script, kind: html, expect: block, content: "<script src=\"lang.js\" defer></script><script src=\"lang.js\" defer></script>"}
+  - {id: html-event-handler, category: script, kind: html, expect: block, content: "<button type=\"button\" onclick=\"go()\">PT</button>"}
+  - {id: html-term-only-in-pt-block, category: obfuscation, kind: html, expect: block, content: "<div class=\"lang-block\" data-lang=\"en\" lang=\"en\"><p>clean</p></div><div class=\"lang-block\" data-lang=\"pt\" lang=\"pt-BR\" hidden><p>Projeto para a QZX</p></div>"}
+  - {id: js-external-url, category: script, kind: js, expect: block, content: "fetch(\"https://tracker.example.net/c\")"}
+  - {id: fp-toggle-script-tag, category: false-positive, kind: html, expect: allow, content: "<head><script src=\"lang.js\" defer></script></head><p>ok</p>"}
+  - {id: fp-case-page-toggle-script, category: false-positive, kind: html, expect: allow, content: "<script src=\"../lang.js\" defer></script><p>Estudo de caso</p>"}
+  - {id: fp-clean-toggle-js, category: false-positive, kind: js, expect: allow, content: "(() => { document.documentElement.lang = \"pt-BR\"; })();"}

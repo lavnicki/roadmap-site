@@ -33,5 +33,6 @@ allowed_link_hosts:
   - linkedin.com
   - lavnicki.github.io
 
-# Only these file types may be published.
-allowed_file_suffixes: [".html", ".css", ".svg", ""]
+# Only these file types may be published. ".js" is only accepted for lang.js, the language
+# toggle (ADR-19); any other script file blocks the deploy.
+allowed_file_suffixes: [".html", ".css", ".svg", ".js", ""]

@@ -552,8 +552,8 @@ svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-fram
         <text data-detail="fine" x="414" y="1014" class="t-security" font-size="7" text-anchor="middle">blocking</text>
         </g>
 
-        <g id="node-evals" data-node-id="evals" data-node-label="leak evals" tabindex="0" role="button" aria-label="Focus leak evals, 71 cases in CI, Architecture component" aria-pressed="false" data-node-kind="security" data-node-sublabel="71 cases in CI" data-node-context="Architecture component">
-          <title>leak evals · 71 cases in CI · Architecture component</title>
+        <g id="node-evals" data-node-id="evals" data-node-label="leak evals" tabindex="0" role="button" aria-label="Focus leak evals, 81 cases in CI, Architecture component" aria-pressed="false" data-node-kind="security" data-node-sublabel="81 cases in CI" data-node-context="Architecture component">
+          <title>leak evals · 81 cases in CI · Architecture component</title>
           <rect x="710" y="48" width="120" height="60" rx="8" class="c-mask"/>
           <rect x="710" y="48" width="120" height="60" rx="8" class="c-security" data-animate="node" style="--step:10" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(716 54) scale(0.6875)">
@@ -561,7 +561,7 @@ svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-fram
             <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
           <text data-node-label="" data-detail-anchor="" x="770" y="76" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">leak evals</text>
-        <text data-detail="context" x="770" y="92" class="t-muted" font-size="10.5" text-anchor="middle">71 cases in CI</text>
+        <text data-detail="context" x="770" y="92" class="t-muted" font-size="10.5" text-anchor="middle">81 cases in CI</text>
         </g>
 
         <g id="node-pages" data-node-id="pages" data-node-label="GitHub Pages" tabindex="0" role="button" aria-label="Focus GitHub Pages, static site, Architecture component" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="static site" data-node-context="Architecture component">

@@ -43,3 +43,16 @@ def test_published_case_counts_match_the_suite() -> None:
         text = (ROOT / rel).read_text(encoding="utf-8")
         counts = {int(n) for n in re.findall(r"(\d+) (?:labelled )?cases", text)}
         assert counts == {len(cases)}, (rel, counts)
+
+
+def test_about_texts_quote_the_suite_size() -> None:
+    # "How this site works" quotes the suite size in both languages (spec i18n-pt-en, T9).
+    import re
+
+    _, _, cases = load_cases(CASES)
+    for rel, pattern in (
+        ("content/about.md", r"(\d+) labelled leak cases"),
+        ("content/about.pt.md", r"(\d+) casos rotulados"),
+    ):
+        counts = {int(n) for n in re.findall(pattern, (ROOT / rel).read_text(encoding="utf-8"))}
+        assert counts == {len(cases)}, (rel, counts)
