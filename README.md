@@ -2,7 +2,7 @@
 
 roadmap-site is a public static site that shows a study roadmap from **Senior Data Engineer** to **AI Data Engineer**: competencies, courses, projects, weekly study hours and the cases behind each project.
 
-The content is generated once a day from a private Google Sheet by a Python pipeline. The pipeline reads only the ranges it is allowed to read, validates them, keeps only the rows explicitly marked for publication, writes a JSON snapshot and renders a static HTML site with Jinja2 (no JavaScript). The site is published with GitHub Pages.
+The content is generated once a day from a private Google Sheet by a Python pipeline. The pipeline reads only the ranges it is allowed to read, validates them, keeps only the rows explicitly marked for publication, writes a JSON snapshot and renders a static HTML site with Jinja2, in English and Brazilian Portuguese on the same page. The only script is a small language toggle (`static/lang.js`). The site is published with GitHub Pages.
 
 If any validation or confidentiality check fails, nothing is published: the last valid version stays online and GitHub sends a failure notification.
 
@@ -20,7 +20,7 @@ The Google Cloud side is Terraform (`infra/`): GitHub OIDC tokens are exchanged 
 ```mermaid
 flowchart LR
     subgraph Google["Google Sheets (private)"]
-        P[Publico tab<br/>allowlist + EN texts]
+        P[Publico tab<br/>allowlist + EN/PT texts]
         C[Cronograma<br/>A1:B3, A4:C, E4:F]
         S[Spark & Databricks<br/>A:D]
     end
@@ -86,6 +86,15 @@ gcloud auth application-default login --impersonate-service-account=<reader emai
 SHEET_ID=<id> FORBIDDEN_TERMS="$(cat terms.txt)" roadmap build --source sheets --out dist
 ```
 
+## Languages (EN / PT)
+
+Every page carries both languages inline; English is visible by default and the `EN | PT` toggle switches without a reload (spec `specs/i18n-pt-en`, ADR-18..21).
+
+- `?lang=pt` opens a page in Portuguese; the choice is remembered in the browser. Without JavaScript the page shows English only.
+- Sheet text: columns P (`nome_pt`) and Q (`descricao_pt`) of the `Publico` tab. An empty cell falls back to English and shows up as a warning in the publish job summary; it never blocks the publish.
+- Repository text: `config/strings.yaml` (UI strings, same keys in both languages), the `pt:` block of `config/site.yaml`, and `content/*.pt.md` next to each English file.
+- The leak scan covers both languages. The only script a deploy may contain is `lang.js`, loaded with `<script src="lang.js" defer>`; any other script, inline script or event handler blocks the deploy, and a CSP meta tag allows scripts only from the site itself (ADR-19).
+
 ## Maintenance
 
 GitHub disables scheduled workflows in public repositories after 60 days without repository activity. The daily snapshot commits count as activity, but only when the published content changes. If the snapshot has not changed for about 50 days, run the publish workflow manually from the **Actions** tab (`workflow_dispatch`) to keep the daily schedule alive.
@@ -104,4 +113,4 @@ Nothing reaches the site unless it passes three independent layers (design ADR-0
 | Live-site crawl | `roadmap audit-live` | daily and after every publish (`audit.yml`) |
 | Repository + full git history | `roadmap audit-repo` | daily and after every publish |
 
-The scanner is evaluated against a labelled suite (`roadmap eval-leaks`, `evals/leak_cases.yaml`): forbidden terms and their obfuscations (tag splitting, HTML entities, zero-width and fullwidth characters), secrets, personal data, private vocabulary, links, and false-positive guards.
+The scanner is evaluated against a labelled suite (`roadmap eval-leaks`, `evals/leak_cases.yaml`): forbidden terms and their obfuscations (tag splitting, HTML entities, zero-width and fullwidth characters), secrets, personal data, private vocabulary, links, scripts other than the language toggle, and false-positive guards.
