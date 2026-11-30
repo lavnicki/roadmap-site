@@ -182,6 +182,41 @@ class Project(_Model):
     case_path: str | None
 
 
+class AgentMetrics(_Model):
+    """Counts-only snapshot of the private agent repo (``data/agent_metrics.json``, ADR-24)."""
+
+    source_commit: str
+    generated_at: datetime.date
+    tests: int
+    eval_cases: int
+    specs: int
+    adrs: int
+
+
+class Delivery(_Model):
+    """Delivery evidence shown on top; every number is derived at build time (ADR-23)."""
+
+    projects_published: int
+    site_tests: int
+    agent_tests: int
+    leak_cases: int
+    leak_precision: float
+    leak_recall: float
+    agent_eval_cases: int
+    agent_specs: int
+    agent_adrs: int
+    agent_snapshot_date: datetime.date
+    tasks_since_launch: int
+
+    @property
+    def tests_total(self) -> int:
+        return self.site_tests + self.agent_tests
+
+    @property
+    def eval_cases_total(self) -> int:
+        return self.leak_cases + self.agent_eval_cases
+
+
 class WeeklyPoint(_Model):
     """Cumulative done hours at the start of an ISO week."""
 
