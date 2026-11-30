@@ -255,3 +255,39 @@ def test_header_title_and_metas_state_the_current_role(data: PublishedData, tmp_
         "Spark",
         "Terraform",
     ]
+
+
+def _card(html: str, comp_id: str) -> str:
+    m = re.search(
+        rf'<article class="card layer" id="competency-{comp_id}">(.*?)</article>', html, re.S
+    )
+    assert m is not None
+    return m.group(1)
+
+
+def test_experience_card_has_no_percentage_or_bar(site: tuple[Path, list[Path]]) -> None:
+    # ADR-22 acceptance: nothing like a progress figure at competency level for experience.
+    html = (site[0] / "index.html").read_text(encoding="utf-8")
+    card = _card(html, "data-platforms")
+    head = card.split("<h4", 1)[0]
+    assert "%" not in head and "<progress" not in card and 'class="meter"' not in card
+    assert "Production experience · deepening" in card
+    assert '<h4 class="mono">deepening</h4>' in card
+    assert re.search(r"\d+\.\d/\d+\.\d h", card)  # each course keeps its own hours
+
+
+def test_learning_card_shows_ongoing_study(data: PublishedData, tmp_path: Path) -> None:
+    comps = [
+        c.model_copy(update={"kind": "learning", "pct": 82.1}) if c.id == "data-platforms" else c
+        for c in data.competencies
+    ]
+    out = tmp_path / "dist"
+    render_site(data.model_copy(update={"competencies": comps}), CONFIG, CONTENT, out)
+    html = (out / "index.html").read_text(encoding="utf-8")
+    card = _card(html, "data-platforms")
+    assert "Ongoing study" in card and "<progress" in card and "82.1%" in card
+
+
+def test_pt_kind_labels(site: tuple[Path, list[Path]]) -> None:
+    pt = _blocks((site[0] / "index.html").read_text(encoding="utf-8"))["pt"]
+    assert "Experiência em produção · aprofundando" in pt and "Estudo contínuo" in pt

@@ -11,10 +11,11 @@
       "hours_done": 23.0,
       "hours_planned": 28.0,
       "id": "data-platforms",
+      "kind": "experience",
       "name": "Data Platforms",
       "name_pt": null,
       "order": 1,
-      "pct": 82.1,
+      "pct": null,
       "projects": [
         "public-proj"
       ],
@@ -27,6 +28,7 @@
       "hours_done": 0.0,
       "hours_planned": 0.0,
       "id": "llm-engineering",
+      "kind": "learning",
       "name": "LLM Engineering",
       "name_pt": null,
       "order": 2,

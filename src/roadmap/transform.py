@@ -192,6 +192,7 @@ def build_published(
         done = sum(c.hours_done for c in linked)
         planned = sum(c.hours_planned for c in linked)
         linked_projects = [p.id for p in projects if comp.id in p.competencies]
+        kind = comp.tipo_competencia or "learning"  # validation requires it when public
         competencies.append(
             Competency(
                 id=comp.id,
@@ -200,10 +201,12 @@ def build_published(
                 name_pt=comp.nome_pt,
                 description_pt=comp.descricao_pt,
                 order=comp.ordem,
+                kind=kind,
                 status=_competency_status(
                     done, planned, [c.status for c in linked], bool(linked_projects)
                 ),  # type: ignore[arg-type]
-                pct=_pct(done, planned),
+                # ADR-22: experience is not a percentage of a course plan.
+                pct=None if kind == "experience" else _pct(done, planned),
                 hours_done=_r1(done),
                 hours_planned=_r1(planned),
                 courses=[c.id for c in linked],

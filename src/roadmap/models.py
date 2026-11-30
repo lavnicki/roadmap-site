@@ -138,8 +138,9 @@ class Competency(_Model):
     name_pt: str | None = None
     description_pt: str | None = None
     order: int
+    kind: Literal["experience", "learning"] = "learning"  # ADR-22
     status: Literal["Not started", "In progress", "Done", "Planned"]
-    pct: float | None
+    pct: float | None  # always None for experience (ADR-22)
     hours_done: float
     hours_planned: float
     courses: list[str]

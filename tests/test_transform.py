@@ -53,12 +53,23 @@ def test_competencies(parsed: ParsedSheets) -> None:
     comps = {c.id: c for c in _build(parsed).competencies}
     assert list(comps) == ["data-platforms", "llm-engineering"]
     dp, llm = comps["data-platforms"], comps["llm-engineering"]
-    assert (dp.hours_done, dp.hours_planned, dp.pct, dp.status) == (23.0, 28.0, 82.1, "In progress")
+    # ADR-22: an experience competency carries no percentage, only its courses' own hours.
+    assert (dp.kind, dp.pct, dp.status) == ("experience", None, "In progress")
+    assert (dp.hours_done, dp.hours_planned) == (23.0, 28.0)
     assert dp.courses == ["alpha", "beta", "delta"]
     assert dp.projects == ["public-proj"]
     # No course hours, but a public project: hands-on work in progress, still no % bar.
-    assert (llm.status, llm.pct, llm.courses) == ("In progress", None, [])
+    assert (llm.kind, llm.status, llm.pct, llm.courses) == ("learning", "In progress", None, [])
     assert llm.projects == ["private-proj"]
+
+
+def test_learning_competency_keeps_its_percentage(parsed: ParsedSheets) -> None:
+    rows = [
+        r.model_copy(update={"tipo_competencia": "learning"}) if r.id == "data-platforms" else r
+        for r in parsed.publico
+    ]
+    dp = _build(parsed.model_copy(update={"publico": rows})).competencies[0]
+    assert (dp.kind, dp.pct) == ("learning", 82.1)
 
 
 def test_projects(parsed: ParsedSheets) -> None:
