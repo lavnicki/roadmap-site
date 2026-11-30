@@ -14,6 +14,7 @@ from roadmap.models import (
     Competency,
     Course,
     CronogramaRow,
+    Issue,
     Kpis,
     Module,
     ParsedSheets,
@@ -102,12 +103,8 @@ def build_published(
     def public_comps(row: PublicoRow) -> list[str]:
         return [c for c in row.competencias if c in comp_ids]
 
-    courses_rows = sorted(
-        (c for c in by_tipo["curso"] if public_comps(c)), key=_sort_key
-    )
-    projects_rows = sorted(
-        (p for p in by_tipo["projeto"] if public_comps(p)), key=_sort_key
-    )
+    courses_rows = sorted((c for c in by_tipo["curso"] if public_comps(c)), key=_sort_key)
+    projects_rows = sorted((p for p in by_tipo["projeto"] if public_comps(p)), key=_sort_key)
     course_ids = {c.id for c in courses_rows}
 
     # Public Cronograma rows: course text matches the cronograma_key of a public course.
@@ -135,7 +132,12 @@ def build_published(
         if not match or int(match.group(1)) not in module_status:
             continue
         modules_by_course[m.pai].append(
-            Module(id=m.id, name=m.nome_en, status=module_status[int(match.group(1))])
+            Module(
+                id=m.id,
+                name=m.nome_en,
+                name_pt=m.nome_pt,
+                status=module_status[int(match.group(1))],
+            )
         )
 
     courses: list[Course] = []
@@ -154,6 +156,7 @@ def build_published(
             Course(
                 id=c.id,
                 name=c.nome_en,
+                name_pt=c.nome_pt,
                 provider=c.provedor or "",
                 competencies=public_comps(c),
                 status=status,  # type: ignore[arg-type]
@@ -168,7 +171,9 @@ def build_published(
         Project(
             id=p.id,
             title=p.nome_en,
+            title_pt=p.nome_pt,
             description=p.descricao_en or "",
+            description_pt=p.descricao_pt,
             stack=p.stack,
             competencies=public_comps(p),
             repo_url=p.url,
@@ -188,6 +193,8 @@ def build_published(
                 id=comp.id,
                 name=comp.nome_en,
                 description=comp.descricao_en or "",
+                name_pt=comp.nome_pt,
+                description_pt=comp.descricao_pt,
                 order=comp.ordem,
                 status=_competency_status(
                     done, planned, [c.status for c in linked], bool(linked_projects)
@@ -234,3 +241,49 @@ def build_published(
         if previous.model_dump(exclude=exclude) == candidate.model_dump(exclude=exclude):
             return candidate.model_copy(update={"data_updated_at": previous.data_updated_at})
     return candidate
+
+
+def missing_pt_warnings(data: PublishedData) -> list[Issue]:
+    """ADR-21: one warning per published field whose PT text is missing but EN is set.
+
+    Warnings never fail validation or the build; render falls back to EN.
+    """
+    rows: list[tuple[str, str, list[tuple[str, str, str | None]]]] = []
+    for c in data.competencies:
+        rows.append(
+            (
+                "competencia",
+                c.id,
+                [
+                    ("name_pt", c.name, c.name_pt),
+                    ("description_pt", c.description, c.description_pt),
+                ],
+            )
+        )
+    for co in data.courses:
+        rows.append(("curso", co.id, [("name_pt", co.name, co.name_pt)]))
+        for m in co.modules:
+            rows.append(("modulo", m.id, [("name_pt", m.name, m.name_pt)]))
+    for p in data.projects:
+        rows.append(
+            (
+                "projeto",
+                p.id,
+                [
+                    ("title_pt", p.title, p.title_pt),
+                    ("description_pt", p.description, p.description_pt),
+                ],
+            )
+        )
+    return [
+        Issue(
+            tab="Publico",
+            row=None,
+            rule="W1",
+            severity="warning",
+            message=f"missing PT translation: {tipo} {rid} {field}",
+        )
+        for tipo, rid, fields in rows
+        for field, en, pt in fields
+        if pt is None and en
+    ]

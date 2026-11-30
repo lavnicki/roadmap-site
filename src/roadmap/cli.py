@@ -21,7 +21,7 @@ from roadmap.leakscan import load_guardrails, scan_document, scan_site_dir
 from roadmap.models import Issue, ParsedSheets, PublishedData, RawSheets
 from roadmap.parse import parse_sheets
 from roadmap.render import render_site
-from roadmap.transform import build_published
+from roadmap.transform import build_published, missing_pt_warnings
 from roadmap.validate import (
     check_future_dates,
     check_modules_mapped,
@@ -238,6 +238,10 @@ def _build(args: argparse.Namespace) -> int:
         with args.snapshot.open("w", encoding="utf-8", newline="\n") as fh:
             fh.write(snapshot_text)
 
+    # ADR-21: missing PT text never fails the build. Printed only after the leak scan
+    # passed, so no id reaches the public log of a run that was blocked.
+    for warning in missing_pt_warnings(data):  # ADR-21: never fails the build
+        _err(f"warning: {warning.format()}")
     _write_summary(raw, parsed, data, [])
     return 0
 

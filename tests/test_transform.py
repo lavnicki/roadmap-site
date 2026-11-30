@@ -11,7 +11,7 @@ from roadmap.config import load_config
 from roadmap.extract import load_fixture
 from roadmap.models import ParsedSheets, PublishedData
 from roadmap.parse import parse_sheets
-from roadmap.transform import _competency_status, build_published
+from roadmap.transform import _competency_status, build_published, missing_pt_warnings
 
 ROOT = Path(__file__).resolve().parents[1]
 TODAY = datetime.date(2027, 2, 1)
@@ -142,3 +142,54 @@ def test_studying_since_overrides_study_start(parsed: ParsedSheets) -> None:
     )
     assert _build(parsed, config=config).kpis.study_start == datetime.date(2026, 9, 1)
     assert _build(parsed).kpis.study_start == datetime.date(2026, 12, 28)  # from the Cronograma
+
+
+def _with_pt(parsed: ParsedSheets, ids: set[str]) -> ParsedSheets:
+    rows = [
+        r.model_copy(update={"nome_pt": f"pt {r.id}", "descricao_pt": f"desc pt {r.id}"})
+        if r.id in ids
+        else r
+        for r in parsed.publico
+    ]
+    return parsed.model_copy(update={"publico": rows})
+
+
+def test_pt_fields_copied(parsed: ParsedSheets) -> None:
+    ids = {r.id for r in parsed.publico}
+    data = _build(_with_pt(parsed, ids))
+    comp = data.competencies[0]
+    assert (comp.name_pt, comp.description_pt) == (f"pt {comp.id}", f"desc pt {comp.id}")
+    assert data.courses[0].name_pt == f"pt {data.courses[0].id}"
+    assert data.courses[0].modules[0].name_pt == f"pt {data.courses[0].modules[0].id}"
+    proj = data.projects[0]
+    assert (proj.title_pt, proj.description_pt) == (f"pt {proj.id}", f"desc pt {proj.id}")
+    assert missing_pt_warnings(data) == []
+
+
+def test_missing_pt_warns_without_failing(parsed: ParsedSheets) -> None:
+    data = _build(parsed)
+    assert data.courses[0].name_pt is None
+    warnings = missing_pt_warnings(data)
+    assert warnings
+    assert all(w.severity == "warning" for w in warnings)
+    messages = {w.message for w in warnings}
+    assert "missing PT translation: curso alpha name_pt" in messages
+    assert "missing PT translation: modulo alpha-m1 name_pt" in messages
+    # Unpublished rows never warn.
+    unpublished = {r.id for r in parsed.publico if not r.publicar}
+    assert unpublished
+    assert not any(f" {i} " in m for i in unpublished for m in messages)
+
+
+def test_pt_row_has_no_warning(parsed: ParsedSheets) -> None:
+    data = _build(_with_pt(parsed, {"alpha"}))
+    messages = {w.message for w in missing_pt_warnings(data)}
+    assert "missing PT translation: curso alpha name_pt" not in messages
+    assert "missing PT translation: curso beta name_pt" in messages
+
+
+def test_published_json_loads_without_pt_fields() -> None:
+    text = (ROOT / "data/published.json").read_text(encoding="utf-8")
+    data = PublishedData.model_validate_json(text)
+    assert data.competencies
+    assert all(c.name_pt is None for c in data.competencies)
