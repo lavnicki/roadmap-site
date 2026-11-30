@@ -160,6 +160,23 @@ def _write_summary(
         fh.write("\n".join(lines) + "\n")
 
 
+def _warn_lines(lines: list[str]) -> None:
+    """Print warnings as GitHub annotations when running in Actions, else as plain text."""
+    in_actions = os.environ.get("GITHUB_ACTIONS") == "true"
+    for line in lines:
+        _err(f"::warning::{line}" if in_actions else f"warning: {line}")
+
+
+def _append_pt_summary(lines: list[str]) -> None:
+    """Append the missing-translation warnings to the job summary (after _write_summary)."""
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not path or not lines:
+        return
+    body = ["", "### Missing PT translations", ""] + [f"- {line}" for line in lines]
+    with open(path, "a", encoding="utf-8", newline="\n") as fh:
+        fh.write("\n".join(body) + "\n")
+
+
 def _build(args: argparse.Namespace) -> int:
     config = load_config(args.config)
     today = args.today or datetime.datetime.now(datetime.UTC).date()
@@ -240,11 +257,13 @@ def _build(args: argparse.Namespace) -> int:
 
     # ADR-21: missing PT text never fails the build. Printed only after the leak scan
     # passed, so no id reaches the public log of a run that was blocked.
-    for warning in missing_pt_warnings(data):  # ADR-21: never fails the build
-        _err(f"warning: {warning.format()}")
-    for rel in missing_pt_content(data, content_dir):
-        _err(f"warning: missing PT translation: content/{rel}")
+    pt_lines = [w.message for w in missing_pt_warnings(data)]
+    pt_lines += [
+        f"missing PT translation: content/{rel}" for rel in missing_pt_content(data, content_dir)
+    ]
+    _warn_lines(pt_lines)
     _write_summary(raw, parsed, data, [])
+    _append_pt_summary(pt_lines)
     return 0
 
 
