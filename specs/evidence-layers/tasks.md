@@ -175,7 +175,7 @@ forbidden terms. Every new user-facing string exists in EN and PT in `config/str
   - follow: ADR-12, ADR-31
   - done when: the SVG has no "deploys"; diagram tests green — test: `pytest tests/test_leak_evals.py tests/test_render.py`
 
-- [ ] **T12 README and superseded notes** — covers [all] — tier: light — (depends on T6, T8)
+- [x] **T12 README and superseded notes** — covers [all] — tier: light — (depends on T6, T8)
   - files: `README.md` (columns S–U, new tipos, `verify-evidence`, no KPIs/Actions API), a status note at the top
     of `specs/derived-numbers/spec.md` and `design.md` ("R1, R3, R4, R7 and ADR-22, ADR-26 superseded by
     `specs/evidence-layers`")

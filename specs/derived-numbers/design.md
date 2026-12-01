@@ -1,5 +1,7 @@
 # Evidence and derived numbers —Design
 
+> Superseded in part by `specs/evidence-layers` (2026-12-01): R1 headline, R3 competency kinds, R4 numbers on top and R7 "How this site works"; ADR-22 (by ADR-28), ADR-26 and the aggregate part of ADR-23 (by ADR-31).
+
 > Status: Phase 3, 2026-11-30, awaiting owner approval. Implements `spec.md` (R1–R9).
 > ADR numbering continues from `specs/i18n-pt-en/design.md` (ADR-18..21).
 
