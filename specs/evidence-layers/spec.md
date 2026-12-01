@@ -65,7 +65,8 @@ Success metric (checked on the built site, both languages, and on the live site 
   - `practice`: label `Practicing in personal projects`; no percentage; links to the `How it runs` section of
     each linked project. *Revision 2026-12-01:* each link is a button-style block (project title plus a mono
     `How it runs →` hint), not bare underlined text, and a competency card is as tall as its own content
-    (it does not stretch to the height of the tallest card in its row).
+    (it does not stretch to the height of the tallest card in its row). A project card's `How it runs` link is a
+    button like its other actions.
   - `learning`: label `Ongoing study`; percentage allowed; courses and projects as today.
 - **R4 No aggregated numbers (CR-4)**: Given the built site, then there is no top numbers block. Hours studied
   and "Studying since" appear only in the courses section. Test and eval counts appear only inside the card of

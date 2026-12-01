@@ -220,7 +220,12 @@ forbidden terms. Every new user-facing string exists in EN and PT in `config/str
   - done when: no "Ollama" in content, diagrams or the published snapshot after the next publish —
     test: `pytest`, `roadmap eval-leaks`
 
+- [x] **T19 Project card "How it runs" as a button** — covers [R3, R6] — tier: main session
+  - files: `templates/partials/project_card.html`, `tests/test_render.py`
+  - follow: ADR-37
+  - done when: both project cards render `How it runs` as `a.button` in EN and PT — test: `pytest tests/test_render.py`
+
 ## Count per tier
 
-standard 7 (T2, T3, T5, T6, T7, T8, T10) · strong 1 (T4) · light 1 (T12) · main session 8 (T1, T9, T11, T14, T15, T16, T17, T18) ·
+standard 7 (T2, T3, T5, T6, T7, T8, T10) · strong 1 (T4) · light 1 (T12) · main session 9 (T1, T9, T11, T14, T15, T16, T17, T18, T19) ·
 manual owner 1 (T13).

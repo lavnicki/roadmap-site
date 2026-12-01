@@ -16,8 +16,8 @@
 {% endif %}
 {% if project.demo_url %}<p><a class="button" href="{{ project.demo_url }}" rel="noopener">{{ t["project.demo"] }} <span aria-hidden="true">&#8599;</span></a></p>
 {% endif %}
-{% if project.infra %}{% if project.repo_url and project.repo_url == config.repo_url %}<p><a href="#{{ sid('how-it-runs-' ~ project.id, lang) }}">{{ t["project.how_it_runs"] }}</a></p>
-{% elif project.case_path %}<p><a href="{{ project.case_path }}{{ q }}#{{ sid('how-it-runs', lang) }}">{{ t["project.how_it_runs"] }}</a></p>
+{% if project.infra %}{% if project.repo_url and project.repo_url == config.repo_url %}<p><a class="button" href="#{{ sid('how-it-runs-' ~ project.id, lang) }}">{{ t["project.how_it_runs"] }} <span aria-hidden="true">&darr;</span></a></p>
+{% elif project.case_path %}<p><a class="button" href="{{ project.case_path }}{{ q }}#{{ sid('how-it-runs', lang) }}">{{ t["project.how_it_runs"] }} <span aria-hidden="true">&rarr;</span></a></p>
 {% endif %}{% endif %}
 {% if project.repo_url %}<p><a class="button" href="{{ project.repo_url }}" rel="noopener">{{ t["project.repository"] }} <span aria-hidden="true">&#8599;</span></a></p>
 {% elif project.case_path %}<p><a class="button" href="{{ project.case_path }}{{ q }}">{{ t["project.read_case"] }} <span aria-hidden="true">&rarr;</span></a></p>

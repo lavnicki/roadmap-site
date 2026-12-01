@@ -177,7 +177,7 @@ Loading a v2 snapshot as `previous` must work: a `model_validator(mode="before")
 - **Options:** (a) keep equal heights and only style the links; (b) style the links and let competency cards
   size to their content; (c) add project stacks to fill the card.
 - **Decision:** (b). Each practice link is a block (`.link-block`: title, mono `How it runs →` hint);
-  `.card.layer` uses `align-self: start`; `.card-head` wraps, so the long `practice` pill stays inside a narrow card. Project cards keep equal heights. (c) repeats the project cards.
+  `.card.layer` uses `align-self: start`; `.card-head` wraps, so the long `practice` pill stays inside a narrow card. Project cards keep equal heights; their `How it runs` link is a `.button` like the other card actions (↓ in-page, → to the case page). (c) repeats the project cards.
 - **Consequences:** competency cards in one row can end at different heights; no new script or string beyond
   reusing `project.how_it_runs`.
 

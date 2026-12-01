@@ -535,9 +535,13 @@ def test_project_counts_demo_and_how_it_runs_links(data: PublishedData, tmp_path
             assert "Try the demo" in card or "Testar a demo" in card
             assert "Live demo" not in card and "Demo ao vivo" not in card
             assert "cases/private-proj.html" in card and "#how-it-runs" in card
+            # ADR-37: "How it runs" is a button like the other card actions.
+            case_button = r'<a class="button" href="cases/private-proj.html[^"]*#how-it-runs'
+            assert re.search(case_button, card)
         else:
             assert "demo.example.com" not in card and "counts" not in card
             assert "#how-it-runs-public-proj" in card
+            assert re.search(r'<a class="button" href="#how-it-runs-public-proj', card)  # ADR-37
 
 
 def test_project_counts_partial(data: PublishedData, tmp_path: Path) -> None:
