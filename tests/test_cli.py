@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import re
 import subprocess
 from pathlib import Path
 
@@ -26,8 +25,6 @@ BASE = [
     # Fixed delivery sources, so the golden does not move with the real repo (ADR-23/24).
     "--agent-metrics",
     str(FIX / "agent_metrics.json"),
-    "--specs-dir",
-    str(FIX / "specs"),
     "--leak-cases",
     str(FIX / "leak_cases.yaml"),
     "--site-tests",
@@ -190,15 +187,13 @@ def test_pt_warnings_plain_without_actions(
     assert "::warning::" not in err
 
 
-def test_delivery_kpis_on_top_and_study_numbers_in_courses(tmp_path: Path) -> None:
-    # Spec derived-numbers R4/R5 (ADR-23).
+def test_no_kpi_block_and_study_numbers_in_courses(tmp_path: Path) -> None:
+    # ADR-31: numbers only per project; no aggregate block on top.
     out = tmp_path / "dist"
     assert main(_args(FIX / "valid.json", out)) == 0
     html = (out / "index.html").read_text(encoding="utf-8")
     hero = html.split("</header>", 1)[0]
-    kpis = dict(re.findall(r'<dt class="mono">(\w+)</dt><dd>([^<]+)</dd>', hero))
-    # 250 site + 40 agent tests; 2 leak + 12 agent eval cases; operations unknown in fixtures.
-    assert kpis == {"projects_published": "2", "tests_total": "290", "eval_cases_total": "14"}
+    assert 'class="kpis"' not in hero and "<dl" not in hero
     assert "plan_completion" not in html and "% of plan" not in html
     courses = html.split('id="courses"', 1)[1].split("</section>", 1)[0]
     assert "studying since" in courses and 'class="panel chart"' in courses

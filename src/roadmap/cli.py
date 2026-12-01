@@ -33,7 +33,6 @@ from roadmap.metrics import (
     count_collected_tests,
     dump_agent_metrics,
     load_agent_metrics,
-    operations_or_previous,
     placeholder_values,
 )
 from roadmap.models import Issue, ParsedSheets, PublishedData, RawSheets
@@ -65,7 +64,6 @@ def _parser() -> argparse.ArgumentParser:
     b.add_argument("--guardrails", type=Path, default=Path("config/guardrails.yaml"))
     # Derived delivery numbers (ADR-23/24). The defaults are the repo's own sources.
     b.add_argument("--agent-metrics", type=Path, default=REPO_ROOT / "data/agent_metrics.json")
-    b.add_argument("--specs-dir", type=Path, default=REPO_ROOT / "specs")
     b.add_argument("--leak-cases", type=Path, default=REPO_ROOT / "evals/leak_cases.yaml")
     b.add_argument("--evidence", type=Path, default=REPO_ROOT / "data/evidence.json")
     b.add_argument("--repo-root", type=Path, default=REPO_ROOT)
@@ -134,7 +132,6 @@ RUNTIME_LITERAL_VARS = (
     "GCP_PROJECT_ID",
     "GCP_PROJECT_NUMBER",
     "GCP_WIF_PROVIDER",
-    "GITHUB_TOKEN",  # the build step holds it for the Actions API (ADR-26)
 )
 
 
@@ -287,18 +284,9 @@ def _build(args: argparse.Namespace) -> int:
         _write_summary(raw, parsed, None, issues)
         return 1
 
-    ops_warnings: list[str] = []
-    operations = previous.operations if previous else None
-    if args.source == "sheets":  # ADR-26: soft-fail, display data only
-        operations, ops_warning = operations_or_previous(operations, today, os.environ)
-        ops_warnings += [ops_warning] if ops_warning else []
-
-    data = build_published(
-        parsed, config, case_ids, today, previous, config.chart_min_weeks, operations=operations
-    )
+    warnings: list[str] = []
     try:
         delivery = build_delivery(
-            projects_published=len(data.projects),
             site_tests=(
                 args.site_tests
                 if args.site_tests is not None
@@ -306,7 +294,6 @@ def _build(args: argparse.Namespace) -> int:
             ),
             cases_path=args.leak_cases,
             guardrails_path=args.guardrails,
-            specs_dir=args.specs_dir,
             agent=load_agent_metrics(args.agent_metrics),
         )
     except (MetricsError, OSError, ValueError) as exc:  # ADR-23: never guess a number
@@ -320,12 +307,11 @@ def _build(args: argparse.Namespace) -> int:
         previous,
         config.chart_min_weeks,
         delivery=delivery,
-        operations=operations,
     )
-    values = placeholder_values(delivery, operations, today)
+    values = placeholder_values(delivery)
     stale = (today - delivery.agent_snapshot_date).days
     if stale > AGENT_SNAPSHOT_MAX_AGE_DAYS:
-        ops_warnings.append(
+        warnings.append(
             f"agent metrics snapshot is {stale} days old; run roadmap agent-metrics (ADR-24)"
         )
 
@@ -368,9 +354,9 @@ def _build(args: argparse.Namespace) -> int:
     pt_lines += [
         f"missing PT translation: content/{rel}" for rel in missing_pt_content(data, content_dir)
     ]
-    _warn_lines(ops_warnings + pt_lines)
+    _warn_lines(warnings + pt_lines)
     _write_summary(raw, parsed, data, [])
-    _append_pt_summary(ops_warnings, title="Warnings")
+    _append_pt_summary(warnings, title="Warnings")
     _append_pt_summary(pt_lines)
     return 0
 

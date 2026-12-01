@@ -12,20 +12,14 @@ from collections.abc import Mapping
 
 KEYS: frozenset[str] = frozenset(
     {
-        "projects_published",
         "site_tests",
         "agent_tests",
-        "tests_total",
         "leak_cases",
         "agent_eval_cases",
-        "eval_cases_total",
         "leak_precision",
         "leak_recall",
-        "tasks_since_launch",
         "agent_specs",
         "agent_adrs",
-        "deploys_succeeded",
-        "days_in_operation",
     }
 )
 

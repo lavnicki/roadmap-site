@@ -154,7 +154,6 @@ def test_evidence_url_only_for_this_repository(parsed: ParsedSheets) -> None:
 
 def _delivery() -> Delivery:
     return Delivery(
-        projects_published=2,
         site_tests=250,
         agent_tests=40,
         leak_cases=2,
@@ -164,7 +163,6 @@ def _delivery() -> Delivery:
         agent_specs=3,
         agent_adrs=4,
         agent_snapshot_date=datetime.date(2027, 1, 20),
-        tasks_since_launch=0,
     )
 
 
@@ -359,21 +357,3 @@ def test_published_json_loads_without_pt_fields() -> None:
     data = PublishedData.model_validate(_drop_pt_keys(raw))
     assert data.competencies
     assert all(c.name_pt is None for c in data.competencies)
-
-
-def test_operations_alone_do_not_move_the_data_date(parsed: ParsedSheets) -> None:
-    # ADR-26: the deploy count changes daily; "Data last updated" tracks content only.
-    from roadmap.models import Operations
-
-    ops = Operations(
-        deploys_succeeded=1,
-        first_deploy=datetime.date(2027, 1, 1),
-        fetched_at=TODAY,
-    )
-    first = _build(parsed, operations=ops)
-    later_ops = ops.model_copy(update={"deploys_succeeded": 2})
-    second = _build(
-        parsed, today=TODAY + datetime.timedelta(days=1), previous=first, operations=later_ops
-    )
-    assert second.data_updated_at == TODAY
-    assert second.operations == later_ops

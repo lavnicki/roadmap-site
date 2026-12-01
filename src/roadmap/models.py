@@ -233,7 +233,6 @@ class AgentMetrics(_Model):
 class Delivery(_Model):
     """Delivery evidence shown on top; every number is derived at build time (ADR-23)."""
 
-    projects_published: int
     site_tests: int
     agent_tests: int
     leak_cases: int
@@ -243,23 +242,6 @@ class Delivery(_Model):
     agent_specs: int
     agent_adrs: int
     agent_snapshot_date: datetime.date
-    tasks_since_launch: int
-
-    @property
-    def tests_total(self) -> int:
-        return self.site_tests + self.agent_tests
-
-    @property
-    def eval_cases_total(self) -> int:
-        return self.leak_cases + self.agent_eval_cases
-
-
-class Operations(_Model):
-    """Publish history from the GitHub Actions API (ADR-26); display data, soft-fail."""
-
-    deploys_succeeded: int
-    first_deploy: datetime.date
-    fetched_at: datetime.date
 
 
 class WeeklyPoint(_Model):
@@ -281,12 +263,17 @@ class PublishedData(_Model):
     projects: list[Project]
     weekly: list[WeeklyPoint]
     delivery: Delivery | None = None  # always set by ``roadmap build`` (ADR-23)
-    operations: Operations | None = None  # None until the Actions API answered once (ADR-26)
 
     @model_validator(mode="before")
     @classmethod
     def _upgrade_v2(cls, data: Any) -> Any:
-        """A v2 snapshot loads as v3: drop the removed profile keys, bump the version."""
+        """An old snapshot loads as v3: drop the removed keys (ADR-31), bump the version."""
+        if isinstance(data, dict):
+            data = {k: v for k, v in data.items() if k != "operations"}
+            delivery = data.get("delivery")
+            if isinstance(delivery, dict):
+                known = Delivery.model_fields  # aggregates removed by ADR-31 are dropped
+                data["delivery"] = {k: v for k, v in delivery.items() if k in known}
         if isinstance(data, dict) and data.get("schema_version") == 2:
             data = dict(data)
             data["schema_version"] = 3

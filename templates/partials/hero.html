@@ -22,11 +22,4 @@
 {% for item in prof.languages %}<li>{{ item }}</li>
 {% endfor %}</ul>
 {% endif %}
-{% if data.delivery %}
-<dl class="kpis">
-{% for key, label in (("projects_published", "hero.kpi.projects"), ("tests_total", "hero.kpi.tests"), ("eval_cases_total", "hero.kpi.evals"), ("deploys_succeeded", "hero.kpi.deploys"), ("days_in_operation", "hero.kpi.days")) %}{% if key in v %}
-<div class="kpi"><dt class="mono">{{ key }}</dt><dd>{{ v[key] }}</dd><dd class="kpi-label">{{ t[label] }}</dd></div>
-{% endif %}{% endfor %}
-</dl>
-{% endif %}
 </header>

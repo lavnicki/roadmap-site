@@ -36,7 +36,22 @@ def test_fill_leaves_text_without_braces_alone() -> None:
 
 
 def test_keys_are_the_design_list() -> None:
-    assert len(KEYS) == 14
+    assert KEYS == {
+        "site_tests",
+        "agent_tests",
+        "leak_cases",
+        "agent_eval_cases",
+        "leak_precision",
+        "leak_recall",
+        "agent_specs",
+        "agent_adrs",
+    }
+
+
+@pytest.mark.parametrize("key", ["tests_total", "projects_published", "deploys_succeeded"])
+def test_aggregate_keys_are_gone(key: str) -> None:
+    with pytest.raises(PlaceholderError, match="unknown"):
+        fill("{" + key + "}", {key: "1"})
 
 
 @pytest.mark.parametrize(

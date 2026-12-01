@@ -20,7 +20,6 @@ from roadmap.models import (
     Issue,
     Kpis,
     Module,
-    Operations,
     ParsedSheets,
     Profile,
     Project,
@@ -138,7 +137,6 @@ def build_published(
     previous: PublishedData | None,
     min_weeks: int,
     delivery: Delivery | None = None,
-    operations: Operations | None = None,
 ) -> PublishedData:
     """Build the public snapshot from validated sheets."""
     by_tipo: dict[str, list[PublicoRow]] = defaultdict(list)
@@ -308,12 +306,10 @@ def build_published(
         projects=projects,
         weekly=_weekly(public_rows, min_weeks),
         delivery=delivery,
-        operations=operations,
     )
     # ADR-07: keep the previous date when the published content did not change.
-    # Operations change every day and are not content (ADR-26).
     if previous is not None:
-        exclude = {"data_updated_at", "operations"}
+        exclude = {"data_updated_at"}
         if previous.model_dump(exclude=exclude) == candidate.model_dump(exclude=exclude):
             return candidate.model_copy(update={"data_updated_at": previous.data_updated_at})
     return candidate

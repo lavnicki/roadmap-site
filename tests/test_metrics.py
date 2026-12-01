@@ -14,7 +14,6 @@ from roadmap.metrics import (
     MetricsError,
     build_delivery,
     count_collected_tests,
-    count_tasks_since_launch,
     load_agent_metrics,
     parse_collected,
 )
@@ -69,26 +68,6 @@ def test_count_collected_tests_uses_collect_only() -> None:
     assert seen == [["py", "-m", "pytest", "--collect-only", "-q"]]
 
 
-def _tasks(root: Path, spec: str, text: str) -> None:
-    (root / spec).mkdir(parents=True)
-    (root / spec / "tasks.md").write_text(text, encoding="utf-8")
-
-
-def test_tasks_since_launch_counts_only_post_launch_in_launch_spec(tmp_path: Path) -> None:
-    _tasks(
-        tmp_path,
-        "roadmap-site",
-        "- [x] **T1 a**\n- [x] **T17 launch**\n## Post-launch changes\n- [x] **T18 b**\n"
-        "- [ ] **T19 c**\n",
-    )
-    _tasks(tmp_path, "other", "- [x] T1 a\n- [x] **T2 b**\n- [ ] T3 c\n  - [x] not a task\n")
-    assert count_tasks_since_launch(tmp_path) == 3
-
-
-def test_tasks_since_launch_on_this_repo_is_positive() -> None:
-    assert count_tasks_since_launch(ROOT / "specs") >= 29
-
-
 def test_agent_snapshot_rejects_extra_fields(tmp_path: Path) -> None:
     path = tmp_path / "agent.json"
     data = AGENT.model_dump(mode="json") | {"companies": ["x"]}
@@ -97,24 +76,19 @@ def test_agent_snapshot_rejects_extra_fields(tmp_path: Path) -> None:
         load_agent_metrics(path)
 
 
-def test_build_delivery_uses_the_real_leak_suite(tmp_path: Path) -> None:
+def test_build_delivery_uses_the_real_leak_suite() -> None:
     from roadmap.evals import load_cases
 
     _, _, cases = load_cases(ROOT / "evals/leak_cases.yaml")
-    _tasks(tmp_path, "s", "- [x] T1 a\n")
     d = build_delivery(
-        projects_published=2,
         site_tests=100,
         cases_path=ROOT / "evals/leak_cases.yaml",
         guardrails_path=ROOT / "config/guardrails.yaml",
-        specs_dir=tmp_path,
         agent=AGENT,
     )
     assert d.leak_cases == len(cases)
     assert d.leak_precision == 1.0 and d.leak_recall == 1.0
-    assert d.tests_total == 110
-    assert d.eval_cases_total == len(cases) + 5
-    assert d.tasks_since_launch == 1
+    assert (d.site_tests, d.agent_tests, d.agent_eval_cases) == (100, 10, 5)
     assert d.agent_snapshot_date == AGENT.generated_at
 
 
@@ -163,73 +137,13 @@ def test_committed_agent_snapshot_is_valid() -> None:
     assert m.tests > 0 and m.specs > 0 and m.adrs > 0
 
 
-class _Resp:
-    def __init__(self, payload: object) -> None:
-        self._body = json.dumps(payload).encode()
-
-    def __enter__(self) -> _Resp:
-        return self
-
-    def __exit__(self, *_a: object) -> None:
-        return None
-
-    def read(self) -> bytes:
-        return self._body
-
-
-def test_fetch_operations_reads_total_and_oldest_run() -> None:
-    from roadmap.metrics import fetch_operations
-
-    urls: list[str] = []
-
-    def opener(req: object, timeout: float) -> _Resp:
-        url = req.full_url  # type: ignore[attr-defined]
-        urls.append(url)
-        assert req.get_header("Authorization") == "Bearer tok"  # type: ignore[attr-defined]
-        if "page=12" in url:
-            return _Resp({"workflow_runs": [{"created_at": "2026-11-27T09:01:02Z"}]})
-        return _Resp({"total_count": 12, "workflow_runs": [{"created_at": "2026-11-30T09:00Z"}]})
-
-    ops = fetch_operations("o/r", "tok", datetime.date(2026, 11, 30), opener=opener)
-    assert (ops.deploys_succeeded, ops.first_deploy) == (12, datetime.date(2026, 11, 27))
-    assert all("/repos/o/r/actions/workflows/publish.yml/runs?status=success" in u for u in urls)
-
-
-@pytest.mark.parametrize("exc", [TimeoutError(), OSError("http 500"), KeyError("total_count")])
-def test_operations_soft_fail_keeps_previous(exc: Exception) -> None:
-    from roadmap.metrics import operations_or_previous
-    from roadmap.models import Operations
-
-    prev = Operations(
-        deploys_succeeded=3,
-        first_deploy=datetime.date(2026, 11, 27),
-        fetched_at=datetime.date(2026, 11, 29),
-    )
-
-    def fetch(*_a: object) -> Operations:
-        raise exc
-
-    env = {"GITHUB_REPOSITORY": "o/r", "GITHUB_TOKEN": "tok"}
-    ops, warning = operations_or_previous(prev, datetime.date(2026, 11, 30), env, fetch=fetch)
-    assert ops == prev and warning and "tok" not in warning
-    ops, warning = operations_or_previous(None, datetime.date(2026, 11, 30), env, fetch=fetch)
-    assert ops is None and warning
-
-
-def test_operations_skipped_without_token() -> None:
-    from roadmap.metrics import operations_or_previous
-
-    ops, warning = operations_or_previous(None, datetime.date(2026, 11, 30), {})
-    assert ops is None and warning is None
-
-
 def test_placeholder_values_formats_per_language() -> None:
     from roadmap.metrics import placeholder_values
-    from roadmap.models import Delivery, Operations
+    from roadmap.models import Delivery
+    from roadmap.placeholders import KEYS
 
     d = Delivery(
-        projects_published=2,
-        site_tests=246,
+        site_tests=1246,
         agent_tests=815,
         leak_cases=81,
         leak_precision=1.0,
@@ -238,18 +152,8 @@ def test_placeholder_values_formats_per_language() -> None:
         agent_specs=11,
         agent_adrs=21,
         agent_snapshot_date=datetime.date(2026, 11, 30),
-        tasks_since_launch=29,
     )
-    ops = Operations(
-        deploys_succeeded=4,
-        first_deploy=datetime.date(2026, 11, 27),
-        fetched_at=datetime.date(2026, 11, 30),
-    )
-    v = placeholder_values(d, ops, datetime.date(2026, 11, 30))
-    assert v["en"]["tests_total"] == "1,061" and v["pt"]["tests_total"] == "1.061"
+    v = placeholder_values(d)
+    assert v["en"]["site_tests"] == "1,246" and v["pt"]["site_tests"] == "1.246"
     assert v["en"]["leak_precision"] == "100%" and v["pt"]["leak_recall"] == "97,5%"
-    assert v["en"]["days_in_operation"] == "3" and v["en"]["deploys_succeeded"] == "4"
-    from roadmap.placeholders import KEYS
-
-    assert set(v["en"]) == KEYS
-    assert "deploys_succeeded" not in placeholder_values(d, None, datetime.date(2026, 11, 30))["en"]
+    assert set(v["en"]) == KEYS == set(v["pt"])

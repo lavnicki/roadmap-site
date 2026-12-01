@@ -94,7 +94,7 @@ forbidden terms. Every new user-facing string exists in EN and PT in `config/str
   - done when: fixture build produces the expected v3 snapshot; a v2 snapshot loads as `previous` — test:
     `pytest tests/test_transform.py tests/test_models.py tests/test_config.py`
 
-- [ ] **T6 Remove aggregates and the Actions API** — covers [R4] — tier: standard — (depends on T5)
+- [x] **T6 Remove aggregates and the Actions API** — covers [R4] — tier: standard — (depends on T5)
   - files: `src/roadmap/metrics.py` (remove `fetch_operations`, `operations_or_previous`, `days_in_operation`,
     `count_tasks_since_launch` and their use), `src/roadmap/placeholders.py` (`KEYS` per design),
     `src/roadmap/cli.py` (no operations fetch; no `GITHUB_TOKEN` use), `.github/workflows/publish.yml` (build
@@ -168,7 +168,7 @@ forbidden terms. Every new user-facing string exists in EN and PT in `config/str
   - do not touch: production code
   - done when: — test: `pytest tests/test_acceptance.py`
 
-- [ ] **T11 Diagram without deploy counts** — covers [R4] — tier: main session — (depends on T6)
+- [x] **T11 Diagram without deploy counts** — covers [R4] — tier: main session — (depends on T6)
   - files: `diagrams/roadmap-site.architecture.json` (node `metrics` sublabel `tests, evals`), Archify
     `finalize` into `.archify/`, `export-svg.mjs ... dark` → `static/diagrams/roadmap-site.svg`, and
     `docs/assets/roadmap-site-light.svg` if the README uses it

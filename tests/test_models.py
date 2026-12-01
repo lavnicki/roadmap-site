@@ -156,7 +156,19 @@ def _v2_snapshot() -> dict[str, object]:
             }
         ],
         "weekly": [],
-        "delivery": None,
+        "delivery": {
+            "projects_published": 2,
+            "site_tests": 1,
+            "agent_tests": 2,
+            "leak_cases": 3,
+            "leak_precision": 1.0,
+            "leak_recall": 1.0,
+            "agent_eval_cases": 4,
+            "agent_specs": 5,
+            "agent_adrs": 6,
+            "agent_snapshot_date": "2027-01-01",
+            "tasks_since_launch": 7,
+        },
         "operations": {
             "deploys_succeeded": 3,
             "first_deploy": "2026-12-01",
@@ -168,9 +180,20 @@ def _v2_snapshot() -> dict[str, object]:
 def test_v2_snapshot_loads_as_v3() -> None:
     data = PublishedData.model_validate(_v2_snapshot())
     assert data.schema_version == 3
+
     assert data.profile.headline == "H" and data.profile.intro_work == ""
     assert data.competencies[0].evidence == [] and data.projects[0].infra == []
-    assert data.operations is not None  # removed in T6, kept for now
+    # ADR-31: the removed aggregates are dropped, not rejected.
+    assert not hasattr(data, "operations")
+    assert data.delivery is not None and data.delivery.site_tests == 1
+    assert "projects_published" not in data.delivery.model_dump()
+    assert "tasks_since_launch" not in data.delivery.model_dump()
+
+
+def test_published_snapshot_in_the_repo_loads() -> None:
+    path = Path(__file__).resolve().parents[1] / "data/published.json"
+    data = PublishedData.model_validate_json(path.read_text(encoding="utf-8"))
+    assert data.schema_version == 3
 
 
 def test_v3_round_trips_and_other_versions_are_rejected() -> None:

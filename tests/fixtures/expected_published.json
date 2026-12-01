@@ -146,9 +146,7 @@
     "leak_cases": 2,
     "leak_precision": 1.0,
     "leak_recall": 1.0,
-    "projects_published": 2,
-    "site_tests": 250,
-    "tasks_since_launch": 3
+    "site_tests": 250
   },
   "kpis": {
     "courses_done": 1,
@@ -158,7 +156,6 @@
     "pct_plan": 82.1,
     "study_start": "2026-12-28"
   },
-  "operations": null,
   "profile": {
     "headline": "Senior Data Engineer",
     "intro_direction": "Example direction introduction.",
