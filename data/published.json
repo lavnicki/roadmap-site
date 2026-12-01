@@ -136,7 +136,7 @@
     "leak_cases": 81,
     "leak_precision": 1.0,
     "leak_recall": 1.0,
-    "site_tests": 432
+    "site_tests": 499
   },
   "kpis": {
     "courses_done": 1,
@@ -242,7 +242,7 @@
         "Terraform",
         "Google Cloud"
       ],
-      "tests": 432,
+      "tests": 499,
       "title": "Portfolio Site — gated, fail-closed data pipeline",
       "title_pt": "Site de portfólio — pipeline de dados com gates e fail-closed"
     },
@@ -253,8 +253,8 @@
         "data-platform"
       ],
       "demo_url": "https://job-agent-demo-eyueewobea-uc.a.run.app",
-      "description": "Personal AI agent, built spec-first (SDD), that collects job postings, applies a deterministic fail-closed company filter, scores postings with an LLM (Claude or local Ollama) and applies only after explicit human confirmation.",
-      "description_pt": "Agente pessoal de IA, construído com spec-driven development (SDD), que coleta vagas, aplica um filtro de empresas determinístico e fail-closed, dá notas às vagas com um LLM (Claude ou Ollama local) e só se candidata depois da minha confirmação explícita.",
+      "description": "Personal AI agent, built spec-first (SDD), that collects job postings, applies a deterministic fail-closed company filter, scores postings with Claude (via Claude Code or the API) and applies only after explicit human confirmation.",
+      "description_pt": "Agente pessoal de IA, construído com spec-driven development (SDD), que coleta vagas, aplica um filtro de empresas determinístico e fail-closed, dá notas às vagas com o Claude (via Claude Code ou a API) e só se candidata depois da minha confirmação explícita.",
       "eval_cases": 137,
       "id": "job-search-agent",
       "infra": [
@@ -305,7 +305,7 @@
       "stack": [
         "Python",
         "Claude API",
-        "Ollama",
+        "Claude Code",
         "Playwright",
         "FastAPI",
         "SQLite",
