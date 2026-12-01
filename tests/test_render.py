@@ -261,9 +261,12 @@ def test_lang_js_is_written_small_and_safe(site: tuple[Path, list[Path]]) -> Non
     js_path = out / "lang.js"
     assert js_path in paths
     js = js_path.read_text(encoding="utf-8")
-    assert len(js.encode("utf-8")) < 2048
+    assert len(js.encode("utf-8")) < 3072  # language + theme toggles (ADR-35)
     for forbidden in ("eval(", "innerHTML", "document.write", "http"):
         assert forbidden not in js
+    # Theme choice only through the saved value and <html data-theme> (ADR-34, ADR-35).
+    assert 'localStorage.getItem("theme")' in js and "data-theme" in js
+    assert 'theme !== "light" && theme !== "dark"' in js
 
 
 def test_case_page_loads_lang_js_from_root(site: tuple[Path, list[Path]]) -> None:
