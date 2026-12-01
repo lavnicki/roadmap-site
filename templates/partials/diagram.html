@@ -1,0 +1,9 @@
+{#- Architecture diagram (ADR-12). With a light variant, a <picture> picks it from the system
+    theme; lang.js retargets [data-theme-source] and [data-theme-href] when a theme is forced (ADR-36). -#}
+{% macro diagram_img(dir, name, light, alt, size="") -%}
+{% if light -%}
+<a href="{{ dir }}{{ name }}.svg" data-theme-href><picture><source srcset="{{ dir }}{{ name }}-light.svg" media="(prefers-color-scheme: light)" data-theme-source><img src="{{ dir }}{{ name }}.svg" loading="lazy" decoding="async"{{ size }} alt="{{ alt }}"></picture></a>
+{%- else -%}
+<a href="{{ dir }}{{ name }}.svg"><img src="{{ dir }}{{ name }}.svg" loading="lazy" decoding="async"{{ size }} alt="{{ alt }}"></a>
+{%- endif %}
+{%- endmacro %}

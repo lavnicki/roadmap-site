@@ -2,7 +2,7 @@
 
 roadmap-site is a public portfolio site: competencies by evidence layer (production experience, practice in personal projects, ongoing study), courses, projects and the cases behind them. The site itself is a small gated, fail-closed data pipeline with a daily audit and a labeled eval suite for its own guardrail.
 
-The content is generated once a day from a private Google Sheet by a Python pipeline. The pipeline reads only the ranges it is allowed to read, validates them, keeps only the rows explicitly marked for publication, writes a JSON snapshot and renders a static HTML site with Jinja2, in English and Brazilian Portuguese on the same page. The only script is a small language toggle (`static/lang.js`). The site is published with GitHub Pages.
+The content is generated once a day from a private Google Sheet by a Python pipeline. The pipeline reads only the ranges it is allowed to read, validates them, keeps only the rows explicitly marked for publication, writes a JSON snapshot and renders a static HTML site with Jinja2, in English and Brazilian Portuguese on the same page. The only script is a small toggle for language and theme (`static/lang.js`). The site is published with GitHub Pages.
 
 If any validation or confidentiality check fails, nothing is published: the last valid version stays online and GitHub sends a failure notification.
 
@@ -112,6 +112,12 @@ Every page carries both languages inline; English is visible by default and the 
 - Sheet text: columns P (`nome_pt`) and Q (`descricao_pt`) of the `Publico` tab. An empty cell falls back to English and shows up as a warning in the publish job summary; it never blocks the publish.
 - Repository text: `config/strings.yaml` (UI strings, same keys in both languages), the `pt:` block of `config/site.yaml`, and `content/*.pt.md` next to each English file.
 - The leak scan covers both languages. The only script a deploy may contain is `lang.js`, loaded with `<script src="lang.js" defer>`; any other script, inline script or event handler blocks the deploy, and a CSP meta tag allows scripts only from the site itself (ADR-19).
+
+The site follows the system light/dark theme with CSS alone; a button next to `EN | PT` forces light or dark and the choice is remembered in the browser (spec `specs/theme-toggle`, ADR-34..36).
+
+- Every color in `static/style.css` is a variable: dark values on `:root`, the light set in two identical blocks (system light, and `data-theme="light"`). `tests/test_style.py` checks that no color is written outside them and that text and status colors reach WCAG AA in both themes.
+- Without JavaScript the page follows the system theme and the button is hidden.
+- Each architecture diagram needs a light variant next to it, `static/diagrams/<name>-light.svg`, exported with Archify (`export-svg.mjs <finalize html> <name>-light.svg light`). Pages show it through `<picture>`; without the light file the dark diagram is shown in both themes.
 
 ## Maintenance
 

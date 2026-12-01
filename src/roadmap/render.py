@@ -41,6 +41,7 @@ REPO_ROOT = _repo_root()
 TEMPLATES_DIR = REPO_ROOT / "templates"
 STATIC_DIR = REPO_ROOT / "static"
 DIAGRAMS_DIR = STATIC_DIR / "diagrams"
+LIGHT_SUFFIX = "-light"  # light-theme variant of a diagram (ADR-36)
 HOME_DIAGRAM = "roadmap-site"  # architecture of this site, shown in "How this site works" (ADR-12)
 STRINGS_PATH = REPO_ROOT / "config" / "strings.yaml"
 PT_SUFFIX = ".pt.md"  # Portuguese version of a content file (ADR-21)
@@ -184,14 +185,19 @@ def render_site(
     """Write the whole site into ``out_dir`` (recreated) and return the sorted written paths.
 
     Architecture diagrams (ADR-12) are static SVGs named ``<HOME_DIAGRAM>.svg`` or
-    ``<project id>.svg``; only the ones a page actually shows are copied.
+    ``<project id>.svg``; only the ones a page actually shows are copied, together with their
+    ``-light.svg`` variant when there is one (ADR-36).
     ``values`` fills the ``{key}`` placeholders of sheet and content text per language; without
     it any placeholder fails the render (ADR-25).
     """
     values = values or {}
     deployed = today or data.data_updated_at  # footer: this deploy's date (ADR-27)
     diagrams_dir = DIAGRAMS_DIR if diagrams_dir is None else Path(diagrams_dir)
-    available = {p.stem for p in diagrams_dir.glob("*.svg")} if diagrams_dir.is_dir() else set()
+    stems = {p.stem for p in diagrams_dir.glob("*.svg")} if diagrams_dir.is_dir() else set()
+    # ``<name>-light.svg`` is the light-theme variant of ``<name>.svg``, not a diagram (ADR-36).
+    light = {s.removesuffix(LIGHT_SUFFIX) for s in stems if s.endswith(LIGHT_SUFFIX)}
+    available = {s for s in stems if not s.endswith(LIGHT_SUFFIX)}
+    light &= available
     used: set[str] = set()
     env = _make_env(values)
     md = MarkdownIt("commonmark", {"html": False})
@@ -219,6 +225,7 @@ def render_site(
         projects={p.id: p for p in data.projects},
         site_project=_site_project(data, config),
         home_diagram=HOME_DIAGRAM if HOME_DIAGRAM in available else None,
+        home_diagram_light=HOME_DIAGRAM in light,
         deployed=deployed,
         blocks=_blocks(
             strings,
@@ -254,6 +261,7 @@ def render_site(
                 deployed=deployed,
                 data=data,
                 diagram=project.id if project.id in available else None,
+                diagram_light=project.id in light,
                 blocks=_blocks(
                     strings,
                     case_html=lambda lang, case_path=case_path: md.render(
@@ -270,6 +278,10 @@ def render_site(
         path = out_dir / "diagrams" / f"{name}.svg"
         _write(path, (diagrams_dir / f"{name}.svg").read_text(encoding="utf-8"))
         written.append(path)
+        if name in light:
+            path = out_dir / "diagrams" / f"{name}{LIGHT_SUFFIX}.svg"
+            _write(path, (diagrams_dir / f"{name}{LIGHT_SUFFIX}.svg").read_text(encoding="utf-8"))
+            written.append(path)
 
     path = out_dir / "style.css"
     _write(path, (STATIC_DIR / "style.css").read_text(encoding="utf-8"))

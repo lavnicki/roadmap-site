@@ -128,6 +128,33 @@ def test_diagrams_copied_only_when_shown(data: PublishedData, tmp_path: Path) ->
     assert index.index('class="panel prose"') < index.index('class="panel diagram"')
 
 
+def test_light_diagram_variants_use_picture(data: PublishedData, tmp_path: Path) -> None:
+    """A ``-light.svg`` file is a variant, copied with its diagram and shown via <picture>."""
+    diagrams = tmp_path / "diagrams"
+    diagrams.mkdir()
+    svg = "<svg viewBox='0 0 4 4'><title>diagram</title><rect width='4' height='4'/></svg>"
+    for name in ("roadmap-site", "roadmap-site-light", "private-proj", "unused-light"):
+        (diagrams / f"{name}.svg").write_text(svg, encoding="utf-8")
+    out = tmp_path / "d"
+    render_site(data, CONFIG, CONTENT, out, diagrams_dir=diagrams)
+    assert sorted(p.name for p in (out / "diagrams").iterdir()) == [
+        "private-proj.svg",
+        "roadmap-site-light.svg",
+        "roadmap-site.svg",
+    ]
+    index = (out / "index.html").read_text(encoding="utf-8")
+    assert (
+        '<source srcset="diagrams/roadmap-site-light.svg" '
+        'media="(prefers-color-scheme: light)" data-theme-source>'
+    ) in index
+    assert '<a href="diagrams/roadmap-site.svg" data-theme-href><picture>' in index
+    assert 'src="diagrams/roadmap-site.svg"' in index and 'width="1157"' in index
+    # A diagram without a light file stays a plain image in both themes.
+    case = (out / "cases/private-proj.html").read_text(encoding="utf-8")
+    assert "<picture>" not in case and "data-theme" not in case.split('class="panel diagram"')[1]
+    assert 'src="../diagrams/private-proj.svg"' in case
+
+
 def test_no_diagram_section_without_svgs(data: PublishedData, tmp_path: Path) -> None:
     out = tmp_path / "d"
     render_site(data, CONFIG, CONTENT, out, diagrams_dir=tmp_path / "missing")
@@ -151,7 +178,36 @@ def test_two_language_blocks_en_visible_pt_hidden(site: tuple[Path, list[Path]])
         assert set(blocks) == {"en", "pt"}
         assert blocks["en"].startswith(' lang="en">')
         assert blocks["pt"].startswith(' lang="pt-BR" hidden>')
-        assert 'class="lang-toggle mono"' in html and "hidden>\n<button" in html
+        assert 'class="lang-toggle" role="group"' in html and "hidden>\n<button" in html
+
+
+def test_theme_button_is_hidden_and_bilingual(site: tuple[Path, list[Path]]) -> None:
+    """The theme button only appears with JS; its label follows EN | PT (ADR-35)."""
+    for page in ("index.html", "cases/private-proj.html"):
+        html = (site[0] / page).read_text(encoding="utf-8")
+        assert html.count("data-theme-toggle") == 1
+        match = re.search(r"<button [^>]*data-theme-toggle[^>]*>.*?</button>", html)
+        assert match is not None
+        button = match.group(0)
+        assert button.startswith('<button type="button" class="theme-toggle"')
+        # The label names the theme the button switches to; CSS picks one (spec R2).
+        assert "aria-pressed" not in button and button.split(">")[0].endswith(" hidden")
+        to_light, to_dark = button.split('<span class="theme-to-light">')[1].split(
+            '<span class="theme-to-dark">'
+        )
+        assert '<span data-lang="en" lang="en">Light theme</span>' in to_light
+        assert '<span data-lang="pt" lang="pt-BR" hidden>Tema claro</span>' in to_light
+        assert '<span data-lang="en" lang="en">Dark theme</span>' in to_dark
+        assert '<span data-lang="pt" lang="pt-BR" hidden>Tema escuro</span>' in to_dark
+        controls = html.split('<div class="site-controls mono">')[1].split('class="backdrop"')[0]
+        assert 'class="lang-toggle"' in controls and "data-theme-toggle" in controls
+
+
+def test_color_scheme_metas_cover_both_themes(site: tuple[Path, list[Path]]) -> None:
+    html = (site[0] / "index.html").read_text(encoding="utf-8")
+    assert '<meta name="color-scheme" content="dark light">' in html
+    assert 'name="theme-color" content="#070b14" media="(prefers-color-scheme: dark)"' in html
+    assert 'name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)"' in html
 
 
 def test_element_ids_are_unique(site: tuple[Path, list[Path]]) -> None:
@@ -211,9 +267,12 @@ def test_lang_js_is_written_small_and_safe(site: tuple[Path, list[Path]]) -> Non
     js_path = out / "lang.js"
     assert js_path in paths
     js = js_path.read_text(encoding="utf-8")
-    assert len(js.encode("utf-8")) < 2048
+    assert len(js.encode("utf-8")) < 3072  # language + theme toggles (ADR-35)
     for forbidden in ("eval(", "innerHTML", "document.write", "http"):
         assert forbidden not in js
+    # Theme choice only through the saved value and <html data-theme> (ADR-34, ADR-35).
+    assert 'localStorage.getItem("theme")' in js and "data-theme" in js
+    assert 'theme !== "light" && theme !== "dark"' in js
 
 
 def test_case_page_loads_lang_js_from_root(site: tuple[Path, list[Path]]) -> None:

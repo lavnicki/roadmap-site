@@ -40,6 +40,44 @@
       history.replaceState(null, "", url);
     });
   });
+  /* Theme (ADR-34..36): CSS follows the system; a saved choice sets <html data-theme>. */
+  const SYS = "(prefers-color-scheme: light)";
+  const sysLight = matchMedia(SYS);
+  const metas = Array.from($$('meta[name="theme-color"]'), (m) => [m, m.content]);
+  let theme = null;
+  try {
+    theme = localStorage.getItem("theme");
+  } catch (e) {}
+  if (theme !== "light" && theme !== "dark") theme = null;
+  let shown;
+  const applyTheme = () => {
+    if (theme) root.dataset.theme = theme;
+    else root.removeAttribute("data-theme");
+    shown = theme || (sysLight.matches ? "light" : "dark");
+    $$("[data-theme-source]").forEach((s) => {
+      s.media = theme ? (theme === "light" ? "all" : "not all") : SYS;
+      const a = s.closest("[data-theme-href]");
+      const img = s.parentNode.querySelector("img");
+      if (a && img) a.setAttribute("href", shown === "light" ? s.srcset : img.getAttribute("src"));
+    });
+    metas.forEach(([m, c]) => {
+      m.content = theme ? metas.find(([x]) => x.media.includes(theme))[1] : c;
+    });
+    $$("[data-theme-toggle]").forEach((b) => {
+      b.hidden = false; /* the label is chosen by CSS */
+    });
+  };
+  applyTheme();
+  sysLight.addEventListener("change", () => theme || applyTheme());
+  $$("[data-theme-toggle]").forEach((b) => {
+    b.addEventListener("click", () => {
+      theme = shown === "dark" ? "light" : "dark";
+      applyTheme();
+      try {
+        localStorage.setItem("theme", theme);
+      } catch (e) {}
+    });
+  });
   if (lang === "pt" && location.hash.length > 1) {
     const el = doc.getElementById(location.hash.slice(1) + "-pt");
     if (el) el.scrollIntoView();

@@ -1,3 +1,4 @@
+{% from "partials/diagram.html" import diagram_img %}
 {% from "partials/how_it_runs.html" import how_it_runs %}
 {% set p_title = L(project, "title", lang) %}
 <p class="back mono"><a href="../index.html{{ q }}">&larr; {{ t["case.back"] }}</a></p>
@@ -23,7 +24,7 @@
 {% endif %}
 {% if diagram %}
 <figure class="panel diagram">
-<a href="../diagrams/{{ diagram }}.svg"><img src="../diagrams/{{ diagram }}.svg" loading="lazy" decoding="async" alt="{{ t['case.diagram_alt_prefix'] }} {{ p_title }}. {{ t['case.diagram_alt_suffix'] }}"></a>
+{{ diagram_img("../diagrams/", diagram, diagram_light, t['case.diagram_alt_prefix'] ~ " " ~ p_title ~ ". " ~ t['case.diagram_alt_suffix']) }}
 <figcaption class="muted">{{ t["case.diagram_caption"] }}</figcaption>
 </figure>
 {% endif %}
