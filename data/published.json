@@ -136,7 +136,7 @@
     "leak_cases": 81,
     "leak_precision": 1.0,
     "leak_recall": 1.0,
-    "site_tests": 500
+    "site_tests": 507
   },
   "kpis": {
     "courses_done": 1,
@@ -242,7 +242,7 @@
         "Terraform",
         "Google Cloud"
       ],
-      "tests": 500,
+      "tests": 507,
       "title": "Portfolio Site — gated, fail-closed data pipeline",
       "title_pt": "Site de portfólio — pipeline de dados com gates e fail-closed"
     },
