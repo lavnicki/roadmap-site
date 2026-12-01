@@ -18,5 +18,6 @@
   - do not touch: other tests, fixtures.
   - note: two older asserts in `test_render.py` matched the exact `href=... rel="noopener"` markup and were updated by the main session (missed in the breakdown).
   - done when: fails before T2, passes after — test: `pytest tests/test_render.py -k external_links`
-- [ ] **T4 Publish and check** — covers [all] — tier: main session — (depends on T2, T3)
+- [x] **T4 Publish and check** — covers [all] — tier: main session — (depends on T2, T3)
   - done when: `pytest` and `roadmap eval-leaks` green; PR merged; publish and audit green; on the live site, LinkedIn and GitHub open in a new tab
+  - result (2026-12-01): PR #20 merged; publish green; audit green on rerun (first run hit a transient HTTPError right after the deploy); live LinkedIn, GitHub, repo and demo buttons have `target="_blank"`.
