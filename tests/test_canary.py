@@ -78,7 +78,8 @@ def test_canaries_never_reach_site_or_snapshot(tmp_path: Path) -> None:
     published = [p for p in out.rglob("*") if p.is_file()] + [snap]
     assert len(published) >= 4
     for path in published:
-        assert CANARY.lower() not in path.read_text(encoding="utf-8").lower(), path
+        # Bytes, so the preview PNG (ADR-38) is checked too.
+        assert CANARY.lower().encode() not in path.read_bytes().lower(), path
 
 
 @pytest.mark.parametrize(

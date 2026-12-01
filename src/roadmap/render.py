@@ -40,6 +40,7 @@ def _repo_root() -> Path:
 REPO_ROOT = _repo_root()
 TEMPLATES_DIR = REPO_ROOT / "templates"
 STATIC_DIR = REPO_ROOT / "static"
+OG_IMAGE = "og-image.png"
 DIAGRAMS_DIR = STATIC_DIR / "diagrams"
 LIGHT_SUFFIX = "-light"  # light-theme variant of a diagram (ADR-36)
 HOME_DIAGRAM = "roadmap-site"  # architecture of this site, shown in "How this site works" (ADR-12)
@@ -289,6 +290,11 @@ def render_site(
 
     path = out_dir / "lang.js"
     _write(path, (STATIC_DIR / "lang.js").read_text(encoding="utf-8"))
+    written.append(path)
+
+    # Link preview image (spec link-preview, ADR-38): the one binary file the scan accepts.
+    path = out_dir / OG_IMAGE
+    path.write_bytes((STATIC_DIR / OG_IMAGE).read_bytes())
     written.append(path)
 
     path = out_dir / ".nojekyll"
