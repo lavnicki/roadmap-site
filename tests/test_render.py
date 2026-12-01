@@ -190,9 +190,15 @@ def test_theme_button_is_hidden_and_bilingual(site: tuple[Path, list[Path]]) -> 
         assert match is not None
         button = match.group(0)
         assert button.startswith('<button type="button" class="theme-toggle"')
-        assert "aria-pressed=" in button and button.split(">")[0].endswith(" hidden")
-        assert '<span data-lang="en" lang="en">Dark theme</span>' in button
-        assert '<span data-lang="pt" lang="pt-BR" hidden>Tema escuro</span>' in button
+        # The label names the theme the button switches to; CSS picks one (spec R2).
+        assert "aria-pressed" not in button and button.split(">")[0].endswith(" hidden")
+        to_light, to_dark = button.split('<span class="theme-to-light">')[1].split(
+            '<span class="theme-to-dark">'
+        )
+        assert '<span data-lang="en" lang="en">Light theme</span>' in to_light
+        assert '<span data-lang="pt" lang="pt-BR" hidden>Tema claro</span>' in to_light
+        assert '<span data-lang="en" lang="en">Dark theme</span>' in to_dark
+        assert '<span data-lang="pt" lang="pt-BR" hidden>Tema escuro</span>' in to_dark
         controls = html.split('<div class="site-controls mono">')[1].split('class="backdrop"')[0]
         assert 'class="lang-toggle"' in controls and "data-theme-toggle" in controls
 

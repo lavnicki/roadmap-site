@@ -64,8 +64,7 @@
       m.content = theme ? metas.find(([x]) => x.media.includes(theme))[1] : c;
     });
     $$("[data-theme-toggle]").forEach((b) => {
-      b.setAttribute("aria-pressed", String(shown === "dark"));
-      b.hidden = false;
+      b.hidden = false; /* the label is chosen by CSS */
     });
   };
   applyTheme();

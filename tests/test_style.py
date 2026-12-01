@@ -42,6 +42,14 @@ def test_light_blocks_are_identical() -> None:
     assert LIGHT["color-scheme"] == "light"
 
 
+def test_theme_label_follows_the_palette_selectors() -> None:
+    """The button shows the theme it switches to, with the same selectors as the palette."""
+    assert ".theme-to-dark { display: none; }" in CSS
+    for sel in (':root:not([data-theme="dark"])', ':root[data-theme="light"]'):
+        assert f"{sel} .theme-to-light {{ display: none; }}" in CSS
+        assert f"{sel} .theme-to-dark {{ display: inline; }}" in CSS
+
+
 def test_light_block_overrides_every_dark_variable() -> None:
     assert set(LIGHT) == set(DARK)
 

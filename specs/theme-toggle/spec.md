@@ -44,8 +44,8 @@ As a reader, I want the site to match my system theme without any action.
 ### R2 — Theme button
 As a reader, I want a button next to EN | PT to switch between light and dark.
 - **Given** a page loaded with JavaScript, **then** a theme button appears next to the language toggle on every page, reachable by keyboard, with a visible focus ring.
-- **Given** the button, **then** it is a `<button>` with a fixed label ("Dark theme" / "Tema escuro", in the current language) and `aria-pressed` equal to whether the dark theme is the one shown.
-- **When** I press it, **then** the page switches to the other theme without a reload, `<html data-theme>` is set, the diagrams switch to the matching version and `aria-pressed` updates.
+- **Given** the button, **then** it is a `<button>` whose visible label names the theme it switches to, in the current language: "☀ Light theme" / "☀ Tema claro" while the dark theme is shown, "☾ Dark theme" / "☾ Tema escuro" while the light theme is shown. The label is picked by CSS, so it is right before `lang.js` runs and when the system theme changes. No `aria-pressed` (revision 2026-12-01: a fixed label with `aria-pressed` showed the same text in both themes).
+- **When** I press it, **then** the page switches to the other theme without a reload, `<html data-theme>` is set, the diagrams switch to the matching version and the label changes to the other theme.
 - **Given** I switch the language, **then** the button label switches language too.
 
 ### R3 — Choice is remembered

@@ -283,6 +283,14 @@ summary { cursor: pointer; color: var(--muted); font-size: 0.8rem; }
   border-color: var(--line-2); background: var(--panel-solid);
 }
 .theme-icon { font-size: 0.9rem; line-height: 1; }
+/* The label names the theme the button switches to; same selectors as the palette (ADR-34). */
+.theme-to-dark { display: none; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .theme-to-light { display: none; }
+  :root:not([data-theme="dark"]) .theme-to-dark { display: inline; }
+}
+:root[data-theme="light"] .theme-to-light { display: none; }
+:root[data-theme="light"] .theme-to-dark { display: inline; }
 .lang-toggle button:hover, .theme-toggle:hover { color: var(--text); border-color: var(--cyan); }
 .lang-toggle button[aria-pressed="true"] { background: var(--cyan); color: var(--on-accent); border-color: var(--cyan); }
 .lang-toggle button:focus-visible, .theme-toggle:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }

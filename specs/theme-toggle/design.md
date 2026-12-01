@@ -52,13 +52,13 @@ Three layers, each one working without the next:
 - `base.html`: `<meta name="color-scheme" content="dark light">`; two `theme-color` metas with `media="(prefers-color-scheme: dark|light)"`; a `.site-controls` wrapper (fixed, top right) holding the existing `.lang-toggle` group and a new button:
 
 ```html
-<button type="button" class="theme-toggle mono" data-theme-toggle aria-pressed="true" hidden>
-  <span aria-hidden="true">◐</span>
-  <span data-lang="en" lang="en">Dark theme</span><span data-lang="pt" lang="pt-BR" hidden>Tema escuro</span>
+<button type="button" class="theme-toggle" data-theme-toggle hidden>
+  <span class="theme-to-light"><span aria-hidden="true">☀</span> <span data-lang="en">Light theme</span><span data-lang="pt" hidden>Tema claro</span></span>
+  <span class="theme-to-dark"><span aria-hidden="true">☾</span> <span data-lang="en">Dark theme</span><span data-lang="pt" hidden>Tema escuro</span></span>
 </button>
 ```
 
-  The label comes from `config/strings.yaml` key `theme.dark` (EN and PT). Language switching reuses the existing `data-lang` mechanism, so no extra JS for the label.
+  The labels come from `config/strings.yaml` keys `theme.to_light` and `theme.to_dark` (EN and PT). The label shows the theme the button switches to. CSS shows `.theme-to-light` while dark is shown and `.theme-to-dark` while light is shown, using the same selectors as the palette, so the label needs no JS and follows a live system change. Language switching reuses the existing `data-lang` mechanism. The hidden label is `display: none`, so it is out of the accessible name.
 - `how_it_works.html` / `page_case.html` (diagram, only when a light file exists):
 
 ```html
@@ -87,7 +87,7 @@ applyTheme(theme):
   [data-theme-source].media = theme ? (theme === "light" ? "all" : "not all") : "(prefers-color-scheme: light)"
   [data-theme-href].href   = the file matching `effective` (dark src ↔ light srcset)
   meta theme-color          = matching color (only when forced)
-  [data-theme-toggle].aria-pressed = effective === "dark"; hidden = false
+  [data-theme-toggle].hidden = false   (label is chosen by CSS)
 click: next = effective === "dark" ? "light" : "dark"; applyTheme(next); save (try/catch)
 matchMedia change listener: if no saved choice, applyTheme(null)
 ```

@@ -24,7 +24,7 @@
 <button type="button" data-set-lang="en" lang="en" aria-pressed="true">{{ strings.en["toggle.en"] }}</button>
 <button type="button" data-set-lang="pt" lang="pt-BR" aria-pressed="false">{{ strings.pt["toggle.pt"] }}</button>
 </div>
-<button type="button" class="theme-toggle" data-theme-toggle aria-pressed="true" hidden><span class="theme-icon" aria-hidden="true">&#9680;</span> {% for b in blocks %}<span data-lang="{{ b.lang }}" lang="{{ b.html_lang }}"{% if b.lang != "en" %} hidden{% endif %}>{{ b.t["theme.dark"] }}</span>{% endfor %}</button>
+<button type="button" class="theme-toggle" data-theme-toggle hidden><span class="theme-to-light"><span class="theme-icon" aria-hidden="true">&#9728;</span> {% for b in blocks %}<span data-lang="{{ b.lang }}" lang="{{ b.html_lang }}"{% if b.lang != "en" %} hidden{% endif %}>{{ b.t["theme.to_light"] }}</span>{% endfor %}</span><span class="theme-to-dark"><span class="theme-icon" aria-hidden="true">&#9790;</span> {% for b in blocks %}<span data-lang="{{ b.lang }}" lang="{{ b.html_lang }}"{% if b.lang != "en" %} hidden{% endif %}>{{ b.t["theme.to_dark"] }}</span>{% endfor %}</span></button>
 </div>
 <div class="backdrop" aria-hidden="true"></div>
 <main id="main">
