@@ -1,11 +1,12 @@
 name: "Lucas Lavnicki"
 headline: "Senior Data Engineer"
-subtitle: "Data platforms & infrastructure"
-summary: "TODO: 1–2 sentences in English."
 links:
   - { label: "LinkedIn", url: "https://www.linkedin.com/in/TODO" }
   - { label: "GitHub", url: "https://github.com/TODO" }
 start_year: 2026
 chart_min_weeks: 4
 base_url: "https://TODO.github.io/roadmap-site/"
-repo_url: "https://github.com/TODO/roadmap-site"
+repo_url: "https://github.com/example/public-proj"
+project_metrics:
+  public-proj: { tests: site_tests, evals: leak_cases }
+  private-proj: { tests: agent_tests, evals: agent_eval_cases }

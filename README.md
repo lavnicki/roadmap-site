@@ -1,6 +1,6 @@
 # roadmap-site
 
-roadmap-site is a public portfolio site: delivery numbers, competencies (production experience and ongoing study), courses, projects and the cases behind them. The site is itself evidence of platform engineering: a gated, fail-closed data pipeline with least-privilege access, a daily audit and a labeled eval suite for its own guardrail.
+roadmap-site is a public portfolio site: competencies by evidence layer (production experience, practice in personal projects, ongoing study), courses, projects and the cases behind them. The site itself is a small gated, fail-closed data pipeline with a daily audit and a labeled eval suite for its own guardrail.
 
 The content is generated once a day from a private Google Sheet by a Python pipeline. The pipeline reads only the ranges it is allowed to read, validates them, keeps only the rows explicitly marked for publication, writes a JSON snapshot and renders a static HTML site with Jinja2, in English and Brazilian Portuguese on the same page. The only script is a small language toggle (`static/lang.js`). The site is published with GitHub Pages.
 
@@ -88,14 +88,21 @@ SHEET_ID=<id> FORBIDDEN_TERMS="$(cat terms.txt)" roadmap build --source sheets -
 
 ## Derived numbers
 
-No number on the site is typed by hand (spec `specs/derived-numbers`, ADR-23..26).
+No number on the site is typed by hand (specs `specs/derived-numbers` and `specs/evidence-layers`).
 
 - Text (sheet cells, `content/*.md`) writes counts as placeholders, such as `{site_tests} tests`. The keys are listed in `src/roadmap/placeholders.py`. An unknown key fails the build, and a typed count (a number followed by tests, cases, tasks, specs or ADRs) fails CI for repository text and validation (Q5) for sheet text.
 - This repository's test count comes from `pytest --collect-only` during the publish run, which installs the dev dependencies.
 - The job agent lives in a private repository. Its counts come from `data/agent_metrics.json`, a counts-only snapshot written by `roadmap agent-metrics --repo <path to a local checkout>`. Rerun it after changes there and commit the file; the publish job warns when it is older than 30 days.
-- Successful deploys and days in operation come from the Actions API with the workflow token (`actions: read`). When the API fails, the previous values stay and the job summary shows a warning.
+- Counts are shown only inside the card of the project they belong to (`project_metrics` in `config/site.yaml`); nothing is summed across projects (ADR-31).
 
-Competencies have a kind in column R of the `Publico` tab (`tipo_competencia`): `experience` shows no percentage at competency level (ADR-22), `learning` keeps it. A public competency without a valid kind blocks the deploy.
+## Evidence layers
+
+Every claim belongs to one layer (spec `specs/evidence-layers`, ADR-28..32):
+
+- **Competency kind** (column R, `tipo_competencia`): `experience` (evidence bullets, no percentage), `practice` (links to the projects' `How it runs`, no percentage) or `learning` (percentage allowed). A public competency without a valid kind blocks the deploy.
+- **Profile and skills** come from `perfil` rows (`intro-work`, `intro-direction`, `meta`), `evidencia` rows (bullets of an `experience` competency) and `skill` rows. No profile text lives in the repository.
+- **Infrastructure claims** are `infra` rows with `aspecto` (column T: where, provisioning, deploy, permissions, failure) and `evidencia` (column S, a path in the project's repository). For this repository the file must be tracked and the claim links to it. For a private repository, run `roadmap verify-evidence --project <id> --repo <local checkout>` after changing its rows and commit `data/evidence.json`, which holds only hashes; the build fails on a missing or stale hash. A claim without evidence, or worded as future work, blocks the deploy.
+- **Demo links**: column U (`demo_url`) of a `projeto` row.
 
 ## Languages (EN / PT)
 
@@ -108,7 +115,7 @@ Every page carries both languages inline; English is visible by default and the 
 
 ## Maintenance
 
-GitHub disables scheduled workflows in public repositories after 60 days without repository activity. The snapshot now records the deploy count, so every successful publish commits it and keeps the schedule alive (ADR-26). If publishing has been failing for weeks, fix the cause and run the publish workflow manually from the **Actions** tab (`workflow_dispatch`).
+GitHub disables scheduled workflows in public repositories after 60 days without repository activity. A publish commits the snapshot only when the published data changes, so if the sheet has not changed for about 50 days, push a commit to keep the schedule alive (re-enable the workflow in the Actions tab if GitHub already disabled it). If publishing has been failing for weeks, fix the cause and run the publish workflow manually from the **Actions** tab (`workflow_dispatch`).
 
 ## Status
 

@@ -75,31 +75,19 @@ section { margin-top: 64px; }
   background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .summary { max-width: 62ch; color: #cbd5e1; margin: 0 0 20px; }
-.links, .platform, .tags { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.links, .skills, .tags { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .button {
   display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px;
   border: 1px solid var(--line-2); background: var(--panel); color: var(--text); text-decoration: none;
   font-weight: 600; font-size: 0.92rem;
 }
 .button:hover { border-color: var(--cyan); color: var(--text); }
-.platform { margin-top: 16px; }
+.at-work-label { font-size: 0.75rem; color: var(--violet); font-weight: 500; margin: 20px 0 8px; }
 .languages { list-style: none; padding: 0; margin: 14px 0 0; font-size: 0.88rem; color: #cbd5e1; }
 .languages li::before { content: "\25CF\00a0\00a0"; color: var(--green); font-size: 0.7rem; }
-.platform li {
+.skills li {
   font-size: 0.75rem; color: var(--muted); border: 1px dashed var(--line-2); border-radius: 6px; padding: 2px 8px;
 }
-
-/* KPIs as metric tiles */
-.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 12px; margin: 28px 0 0; }
-.kpi {
-  position: relative; overflow: hidden; padding: 14px 16px; border-radius: var(--radius);
-  background: var(--panel); border: 1px solid var(--line); backdrop-filter: blur(6px);
-}
-.kpi::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--grad); }
-.kpi dt { font-size: 0.72rem; color: var(--violet); }
-.kpi dd { margin: 0; font-size: 1.7rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-.kpi .unit { font-size: 1rem; color: var(--muted); font-weight: 500; }
-.kpi .kpi-label { font-size: 0.8rem; font-weight: 400; color: var(--muted); }
 
 /* Panels and cards */
 .panel, .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); backdrop-filter: blur(6px); }
@@ -136,6 +124,12 @@ progress::-webkit-progress-bar { background: var(--bg-2); border-radius: 999px; 
 progress::-webkit-progress-value { background: var(--grad); border-radius: 999px; }
 progress::-moz-progress-bar { background: var(--grad); border-radius: 999px; }
 
+.evidence, .claims { margin: 0 0 6px; padding-left: 1.1rem; color: #cbd5e1; font-size: 0.92rem; }
+.evidence li, .claims li { padding: 2px 0; }
+.counts { font-size: 0.8rem; color: var(--muted); margin: 8px 0; }
+details.panel { margin-top: 16px; }
+details.panel summary { color: var(--text); font-size: 0.9rem; }
+section.panel h3, details.panel h3 { font-size: 0.75rem; color: var(--violet); margin: 14px 0 4px; font-weight: 500; }
 .jobs { list-style: none; padding: 0; margin: 0; }
 .jobs > li { padding: 6px 0; border-top: 1px dashed var(--line); }
 .jobs > li:first-child { border-top: 0; }

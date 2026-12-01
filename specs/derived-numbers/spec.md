@@ -1,5 +1,7 @@
 # Evidence and derived numbers —Spec
 
+> Superseded in part by `specs/evidence-layers` (2026-12-01): R1 headline, R3 competency kinds, R4 numbers on top and R7 "How this site works"; ADR-22 (by ADR-28), ADR-26 and the aggregate part of ADR-23 (by ADR-31).
+
 > Status: Phase 2, 2026-11-30, awaiting owner approval. Change request CR-1..CR-8.
 > Design: `design.md` (ADR-22..ADR-27). Tasks: `tasks.md`.
 

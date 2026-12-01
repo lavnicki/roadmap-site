@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#070b14">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>{% block title %}{{ config.name }}{% endblock %}</title>
-<meta name="description" content="{% block description %}{{ config.summary }}{% endblock %}">
+<meta name="description" content="{% block description %}{% endblock %}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{{ self.title() }}">
 <meta property="og:description" content="{{ self.description() }}">

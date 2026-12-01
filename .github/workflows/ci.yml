@@ -27,3 +27,4 @@ jobs:
         run: >-
           roadmap build --source fixture --fixture tests/fixtures/valid.json
           --config tests/fixtures/site.yaml --guardrails tests/fixtures/guardrails.yaml --content tests/fixtures/content --out dist --today 2027-02-01
+          --evidence tests/fixtures/evidence.json

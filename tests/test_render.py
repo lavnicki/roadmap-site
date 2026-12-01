@@ -238,24 +238,39 @@ def test_header_title_and_metas_state_the_current_role(data: PublishedData, tmp_
     assert "AI Data Engineer" not in top and "→" not in top
     for course in data.courses:
         assert course.name not in top
-    assert (
-        "<title>Lucas Lavnicki – Senior Data Engineer · Data platforms &amp; infrastructure" in html
-    )
-    assert 'data-title-pt="Lucas Lavnicki – Senior Data Engineer · Plataformas de dados' in html
+    assert "<title>Lucas Lavnicki — Senior Data Engineer</title>" in html
+    assert 'data-title-pt="Lucas Lavnicki — Senior Data Engineer"' in html
     assert '<meta property="og:type" content="website">' in html
     assert f'<meta property="og:url" content="{real.base_url}">' in html
-    assert '<meta property="og:title" content="Lucas Lavnicki – Senior Data Engineer' in html
-    assert '<p class="subtitle mono">Plataformas de dados e infraestrutura</p>' in html
+    assert '<meta property="og:title" content="Lucas Lavnicki — Senior Data Engineer">' in html
+    assert 'class="subtitle' not in html and 'class="platform' not in html
     case = (out / "cases/private-proj.html").read_text(encoding="utf-8")
     assert f'<meta property="og:url" content="{real.base_url}cases/private-proj.html">' in case
-    chips = re.search(r'<ul class="platform mono"[^>]*>(.*?)</ul>', html, flags=re.S)
-    assert chips is not None
-    assert re.findall(r"<li>(.*?)</li>", chips.group(1))[:4] == [
-        "AWS",
-        "Databricks",
-        "Spark",
-        "Terraform",
-    ]
+
+
+def test_hero_intro_and_meta_come_from_the_sheet(site: tuple[Path, list[Path]]) -> None:
+    html = (site[0] / "index.html").read_text(encoding="utf-8")
+    meta = "Example meta description of the portfolio."
+    assert f'<meta name="description" content="{meta}">' in html
+    assert f'<meta property="og:description" content="{meta}">' in html
+    blocks = _blocks(html)
+    assert '<p class="summary">Example work introduction.</p>' in blocks["en"]
+    assert '<p class="summary">Example direction introduction.</p>' in blocks["en"]
+    # PT text where the sheet has it, EN fallback otherwise.
+    assert '<p class="summary">Introdução de trabalho de exemplo.</p>' in blocks["pt"]
+    assert '<p class="summary">Example direction introduction.</p>' in blocks["pt"]
+
+
+def test_hero_hides_empty_intro_and_meta_falls_back(data: PublishedData, tmp_path: Path) -> None:
+    empty = data.profile.model_copy(
+        update={"intro_direction": "", "meta": "", "meta_pt": None, "intro_work_pt": None}
+    )
+    out = tmp_path / "dist"
+    render_site(data.model_copy(update={"profile": empty}), CONFIG, CONTENT, out)
+    html = (out / "index.html").read_text(encoding="utf-8")
+    assert html.count('<p class="summary">Example work introduction.</p>') == 2
+    assert "Example direction introduction." not in html
+    assert '<meta name="description" content="Example work introduction.">' in html
 
 
 def _card(html: str, comp_id: str) -> str:
@@ -272,7 +287,7 @@ def test_experience_card_has_no_percentage_or_bar(site: tuple[Path, list[Path]])
     card = _card(html, "data-platforms")
     head = card.split("<h4", 1)[0]
     assert "%" not in head and "<progress" not in card and 'class="meter"' not in card
-    assert "Production experience · deepening" in card
+    assert "Production experience" in card
     assert '<h4 class="mono">deepening</h4>' in card
     assert re.search(r"\d+\.\d/\d+\.\d h", card)  # each course keeps its own hours
 
@@ -291,43 +306,13 @@ def test_learning_card_shows_ongoing_study(data: PublishedData, tmp_path: Path) 
 
 def test_pt_kind_labels(site: tuple[Path, list[Path]]) -> None:
     pt = _blocks((site[0] / "index.html").read_text(encoding="utf-8"))["pt"]
-    assert "Experiência em produção · aprofundando" in pt and "Estudo contínuo" in pt
+    assert "Experiência em produção" in pt and "Estudo contínuo" in pt
 
 
-GUARANTEES = {
-    "en": [
-        "Least privilege",
-        "Gates before release",
-        "Fail-closed deploy and rollback",
-        "Post-deploy audit",
-        "Testing the guardrail",
-        "Change management",
-        "Observability",
-    ],
-    "pt": [
-        "Menor privilégio",
-        "Gates antes da publicação",
-        "Deploy fail-closed e rollback",
-        "Auditoria depois do deploy",
-        "Testando o guardrail",
-        "Gestão de mudanças",
-        "Observabilidade",
-    ],
-}
-
-
-def test_how_it_works_follows_the_operational_guarantees(
-    data: PublishedData, tmp_path: Path
-) -> None:
-    # Spec derived-numbers R7, over the real about texts.
+def test_how_it_works_is_proportional(data: PublishedData, tmp_path: Path) -> None:
+    # Spec evidence-layers R7 (ADR-32), over the real about texts.
     values = {
-        lang: {
-            "leak_cases": "81",
-            "leak_precision": "100%",
-            "leak_recall": "100%",
-            "site_tests": "310",
-            "tasks_since_launch": "29",
-        }
+        lang: {"leak_cases": "81", "leak_precision": "100%", "leak_recall": "100%"}
         for lang in ("en", "pt")
     }
     content = tmp_path / "content"
@@ -337,14 +322,213 @@ def test_how_it_works_follows_the_operational_guarantees(
     out = tmp_path / "dist"
     render_site(data, CONFIG, content, out, values=values, today=datetime.date(2027, 2, 2))
     blocks = _blocks((out / "index.html").read_text(encoding="utf-8"))
-    for lang, titles in GUARANTEES.items():
-        how = blocks[lang].split('id="how-this-site-works', 1)[1]
-        found = re.findall(r"<h3>(.*?)</h3>", how)
-        assert found == titles, lang
-        assert how.index("</ol>") < how.index("<h3>")  # pipeline line first
+    for lang, agents in (("en", "AI coding agents"), ("pt", "agentes de IA")):
+        how = blocks[lang].split('id="how-this-site-works', 1)[1].split("</section>", 1)[0]
+        prose = how.split('class="panel prose"', 1)[1].split("</div>", 1)[0]
+        assert "<h3>" not in prose
+        assert prose.count("<li>") <= 4
+        assert agents in prose
+        assert not re.search(r"change management|observability|observabilidade", how, re.I)
         if 'class="panel diagram"' in how:
-            assert how.rindex("<h3>") < how.index('class="panel diagram"')  # diagram last
+            assert how.index('class="panel prose"') < how.index('class="panel diagram"')
     footer = (out / "index.html").read_text(encoding="utf-8").split('<footer class="footer">')[1]
     assert "deployed 2027-02-02" in footer and "deploy em 2027-02-02" in footer
     case = (out / "cases/private-proj.html").read_text(encoding="utf-8")
     assert "deployed 2027-02-02" in case
+
+
+# --- Evidence layers: hero, cards, How it runs (spec evidence-layers R1-R8, T7, T8) -----------
+
+
+def _by_id(html: str, tag: str, element_id: str) -> str:
+    m = re.search(rf'<{tag}\b[^>]*\bid="{element_id}"[^>]*>(.*?)</{tag}>', html, re.S)
+    assert m is not None, element_id
+    return m.group(1)
+
+
+def test_hero_prompt_skills_and_no_kpis(site: tuple[Path, list[Path]]) -> None:
+    html = (site[0] / "index.html").read_text(encoding="utf-8")
+    blocks = _blocks(html)
+    assert "lucas@roadmap" in html and "lucas@data-platform" not in html
+    assert 'class="kpis"' not in html and "days in operation" not in html
+    for lang, label in (("en", "At work"), ("pt", "No trabalho")):
+        hero = re.search(r'<header class="hero">.*?</header>', blocks[lang], re.S)
+        assert hero is not None
+        text = hero.group(0)
+        assert f'<h2 class="mono at-work-label">{label}</h2>' in text
+        assert text.index("Example Skill A") < text.index("Example Skill B")
+        assert '<ul class="skills mono">' in text
+
+
+def test_hero_without_skills_renders_no_at_work(data: PublishedData, tmp_path: Path) -> None:
+    prof = data.profile.model_copy(update={"skills": []})
+    render_site(data.model_copy(update={"profile": prof}), CONFIG, CONTENT, tmp_path / "d")
+    html = (tmp_path / "d/index.html").read_text(encoding="utf-8")
+    assert "at-work-label" not in html and 'class="skills' not in html
+
+
+def test_title_and_metas_have_no_platform_or_infrastructure(
+    site: tuple[Path, list[Path]],
+) -> None:
+    for page in ("index.html", "cases/private-proj.html"):
+        html = (site[0] / page).read_text(encoding="utf-8")
+        head = html.split("</head>", 1)[0]
+        for pattern in (
+            r"<title>(.*?)</title>",
+            r'<meta name="description" content="(.*?)">',
+            r'<meta property="og:title" content="(.*?)">',
+            r'<meta property="og:description" content="(.*?)">',
+        ):
+            m = re.search(pattern, head)
+            assert m is not None, pattern
+            assert not re.search(r"platform|infrastructure", m.group(1), re.I)
+    html = (site[0] / "index.html").read_text(encoding="utf-8")
+    assert "<title>Lucas Lavnicki — Senior Data Engineer</title>" in html
+    assert '<meta property="og:title" content="Lucas Lavnicki — Senior Data Engineer">' in html
+
+
+def _card_by_id(html: str, comp_id: str) -> str:
+    return _by_id(html, "article", f"competency-{comp_id}")
+
+
+def test_per_kind_labels_and_no_meter_for_experience_and_practice(
+    site: tuple[Path, list[Path]],
+) -> None:
+    blocks = _blocks((site[0] / "index.html").read_text(encoding="utf-8"))
+    expected = {
+        "en": {
+            "data-platforms": "Production experience",
+            "practice-comp": "Practicing in personal projects",
+        },
+        "pt": {
+            "data-platforms-pt": "Experiência em produção",
+            "practice-comp-pt": "Praticando em projetos pessoais",
+        },
+    }
+    for lang, comps in expected.items():
+        for card_id, label in comps.items():
+            card = _card_by_id(blocks[lang], card_id)
+            assert label in card
+            assert "<progress" not in card and "meter" not in card and "%" not in card
+    assert "Ongoing study" in _card_by_id(blocks["en"], "llm-engineering")
+
+
+def test_experience_card_lists_evidence_bullets(site: tuple[Path, list[Path]]) -> None:
+    blocks = _blocks((site[0] / "index.html").read_text(encoding="utf-8"))
+    en = _card_by_id(blocks["en"], "data-platforms")
+    assert '<h4 class="mono">Evidence</h4>' in en
+    assert en.count("<li>Example evidence") == 3
+    assert en.index("evidence one") < en.index("evidence two") < en.index("evidence three")
+    assert '<h4 class="mono">deepening</h4>' in en
+    pt = _card_by_id(blocks["pt"], "data-platforms-pt")
+    assert '<h4 class="mono">Evidências</h4>' in pt
+    assert "<li>Evidência de exemplo um.</li>" in pt
+    assert "<li>Example evidence two.</li>" in pt  # EN fallback
+    assert '<h4 class="mono">aprofundamento</h4>' in pt
+
+
+def test_practice_links_resolve_in_both_languages(site: tuple[Path, list[Path]]) -> None:
+    out = site[0]
+    index = (out / "index.html").read_text(encoding="utf-8")
+    case = (out / "cases/private-proj.html").read_text(encoding="utf-8")
+    page_ids = {
+        "": set(re.findall(r'\sid="([^"]+)"', index)),
+        "cases/private-proj.html": set(re.findall(r'\sid="([^"]+)"', case)),
+    }
+    blocks = _blocks(index)
+    for lang, suffix in (("en", ""), ("pt", "-pt")):
+        card = _card_by_id(blocks[lang], "practice-comp" + suffix)
+        assert ("Where it runs" if lang == "en" else "Onde roda") in card
+        links = re.findall(r'href="([^"]*#[^"]+)"', card)
+        assert len(links) == 2
+        for href in links:
+            page, _, anchor = href.partition("#")
+            assert anchor in page_ids[page.split("?")[0]], href
+        assert f"#how-it-runs-public-proj{suffix}" in links
+        assert any(link.startswith("cases/private-proj.html") for link in links)
+    # Every in-page "#..." link on both pages points to an id that exists on that page.
+    for html, ids in ((index, page_ids[""]), (case, page_ids["cases/private-proj.html"])):
+        for href in re.findall(r'href="#([^"]+)"', html):
+            assert href == "main" or href in ids, href
+
+
+def test_project_counts_demo_and_how_it_runs_links(data: PublishedData, tmp_path: Path) -> None:
+    projects = [
+        p.model_copy(update={"tests": 42, "eval_cases": 7}) if p.id == "private-proj" else p
+        for p in data.projects
+    ]
+    out = tmp_path / "d"
+    render_site(data.model_copy(update={"projects": projects}), CONFIG, CONTENT, out)
+    html = (out / "index.html").read_text(encoding="utf-8")
+    pattern = r'<article class="card project".*?</article>'
+    cards = re.findall(pattern, html, re.S)
+    assert len(cards) == 4  # two projects x two languages
+    assert sum("42 tests · 7 eval cases" in c for c in cards) == 1
+    assert sum("42 testes · 7 casos de eval" in c for c in cards) == 1
+    outside = re.sub(pattern, "", html, flags=re.S)
+    assert "42 test" not in outside and "eval cases" not in outside
+    for card in cards:
+        assert "Built with" in card or "Feito com" in card
+        if "Private Project" in card:
+            assert 'href="https://demo.example.com/agent" rel="noopener"' in card
+            assert "Live demo" in card or "Demo ao vivo" in card
+            assert "cases/private-proj.html" in card and "#how-it-runs" in card
+        else:
+            assert "demo.example.com" not in card and "counts" not in card
+            assert "#how-it-runs-public-proj" in card
+
+
+def test_project_counts_partial(data: PublishedData, tmp_path: Path) -> None:
+    projects = [p.model_copy(update={"tests": 5}) for p in data.projects]
+    render_site(data.model_copy(update={"projects": projects}), CONFIG, CONTENT, tmp_path / "d")
+    html = (tmp_path / "d/index.html").read_text(encoding="utf-8")
+    assert "5 tests</p>" in html and "eval cases" not in html
+
+
+def test_case_page_how_it_runs_section(site: tuple[Path, list[Path]]) -> None:
+    case = (site[0] / "cases/private-proj.html").read_text(encoding="utf-8")
+    blocks = _blocks(case)
+    en = _by_id(blocks["en"], "section", "how-it-runs")
+    assert "<h2>How it runs</h2>" in en
+    assert en.index("Where it runs") < en.index("On failure")
+    assert "Provisioning" not in en  # empty groups are omitted
+    assert "blob/main" not in en and ">evidence<" not in en  # private project: no evidence link
+    pt = _by_id(blocks["pt"], "section", "how-it-runs-pt")
+    assert "<h2>Como roda</h2>" in pt and "Em caso de falha" in pt
+    assert 'href="https://demo.example.com/agent"' in blocks["en"]
+    assert blocks["en"].index('id="how-it-runs"') > blocks["en"].index('class="panel prose"')
+
+
+def test_home_how_it_runs_details_with_public_evidence(site: tuple[Path, list[Path]]) -> None:
+    blocks = _blocks((site[0] / "index.html").read_text(encoding="utf-8"))
+    for lang, suffix, title, evidence in (
+        ("en", "", "How it runs", "evidence"),
+        ("pt", "-pt", "Como roda", "evidência"),
+    ):
+        details = _by_id(blocks[lang], "details", f"how-it-runs-public-proj{suffix}")
+        assert f'<summary class="mono">{title}</summary>' in details
+        links = re.findall(rf'href="([^"]+)" rel="noopener">{evidence}<', details)
+        assert len(links) == 4 and all("/blob/main/" in link for link in links)
+    en = blocks["en"].split('id="how-this-site-works', 1)[1]
+    assert en.index('class="panel prose"') < en.index("<details") < en.index('class="run mono"')
+
+
+def test_home_details_comes_before_the_diagram(data: PublishedData, tmp_path: Path) -> None:
+    diagrams = tmp_path / "diagrams"
+    diagrams.mkdir()
+    for name in ("roadmap-site", "private-proj"):
+        (diagrams / f"{name}.svg").write_text("<svg viewBox='0 0 4 4'/>", encoding="utf-8")
+    render_site(data, CONFIG, CONTENT, tmp_path / "d", diagrams_dir=diagrams)
+    index = (tmp_path / "d/index.html").read_text(encoding="utf-8")
+    assert index.index('<details class="panel"') < index.index('class="panel diagram"')
+    case = (tmp_path / "d/cases/private-proj.html").read_text(encoding="utf-8")
+    assert case.index('id="how-it-runs"') < case.index('class="panel diagram"')
+
+
+def test_strings_en_pt_key_parity() -> None:
+    from roadmap.i18n import load_strings
+    from roadmap.render import STRINGS_PATH
+
+    strings = load_strings(STRINGS_PATH)
+    assert set(strings["en"]) == set(strings["pt"])
+    assert not [k for k in strings["en"] if k.startswith("hero.kpi") or k == "hero.platform_label"]

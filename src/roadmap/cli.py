@@ -16,6 +16,14 @@ from roadmap.audit import audit_live, audit_repo, commit_author_emails
 from roadmap.confidentiality import find_forbidden, load_terms, parse_terms
 from roadmap.config import SiteConfig, load_config
 from roadmap.evals import run_leak_evals
+from roadmap.evidence import (
+    EvidenceError,
+    check_private,
+    check_public,
+    dump_snapshot,
+    load_snapshot,
+    verify_private,
+)
 from roadmap.extract import fetch_raw, load_fixture
 from roadmap.leakscan import load_guardrails, scan_document, scan_site_dir
 from roadmap.metrics import (
@@ -25,7 +33,6 @@ from roadmap.metrics import (
     count_collected_tests,
     dump_agent_metrics,
     load_agent_metrics,
-    operations_or_previous,
     placeholder_values,
 )
 from roadmap.models import Issue, ParsedSheets, PublishedData, RawSheets
@@ -57,8 +64,9 @@ def _parser() -> argparse.ArgumentParser:
     b.add_argument("--guardrails", type=Path, default=Path("config/guardrails.yaml"))
     # Derived delivery numbers (ADR-23/24). The defaults are the repo's own sources.
     b.add_argument("--agent-metrics", type=Path, default=REPO_ROOT / "data/agent_metrics.json")
-    b.add_argument("--specs-dir", type=Path, default=REPO_ROOT / "specs")
     b.add_argument("--leak-cases", type=Path, default=REPO_ROOT / "evals/leak_cases.yaml")
+    b.add_argument("--evidence", type=Path, default=REPO_ROOT / "data/evidence.json")
+    b.add_argument("--repo-root", type=Path, default=REPO_ROOT)
     b.add_argument(
         "--site-tests",
         type=int,
@@ -91,6 +99,18 @@ def _parser() -> argparse.ArgumentParser:
     am.add_argument("--python", type=Path, help="defaults to <repo>/.venv's interpreter")
     am.add_argument("--out", type=Path, default=Path("data/agent_metrics.json"))
     am.add_argument("--today", type=datetime.date.fromisoformat)
+
+    ve = sub.add_parser(
+        "verify-evidence",
+        help="check a private project's infra evidence in a local checkout; store hashes only",
+    )
+    ve.add_argument("--project", required=True)
+    ve.add_argument("--repo", type=Path, required=True)
+    ve.add_argument("--source", choices=["sheets", "fixture"], default="sheets")
+    ve.add_argument("--fixture", type=Path)
+    ve.add_argument("--config", type=Path, default=Path("config/site.yaml"))
+    ve.add_argument("--out", type=Path, default=REPO_ROOT / "data/evidence.json")
+    ve.add_argument("--today", type=datetime.date.fromisoformat)
     return parser
 
 
@@ -112,7 +132,6 @@ RUNTIME_LITERAL_VARS = (
     "GCP_PROJECT_ID",
     "GCP_PROJECT_NUMBER",
     "GCP_WIF_PROVIDER",
-    "GITHUB_TOKEN",  # the build step holds it for the Actions API (ADR-26)
 )
 
 
@@ -162,7 +181,6 @@ def _collect_texts(
         rel = md.relative_to(content_dir).as_posix()
         texts.append((rel, md.read_text(encoding="utf-8")))
     texts.append(("config.headline", config.headline))
-    texts.append(("config.summary", config.summary))
     return texts
 
 
@@ -248,10 +266,17 @@ def _build(args: argparse.Namespace) -> int:
     case_ids = {p.stem for p in (content_dir / "cases").glob("*.md")}
     issues = list(issues)
     issues += check_future_dates(parsed.cronograma, today)
-    issues += check_publico(parsed.publico, case_ids)
+    issues += check_publico(parsed.publico, case_ids, parsed.layers_enabled)
     issues += check_modules_mapped(parsed.publico, parsed.modules)
     issues += check_reconciliation(parsed.cronograma, parsed.totals)
     issues += check_vanished_courses(parsed.publico, parsed.cronograma, previous)
+    # ADR-29: every public infra claim is backed by a file (messages name row ids only).
+    issues += check_public(parsed.publico, args.repo_root, config.repo_url)
+    try:
+        issues += check_private(parsed.publico, load_snapshot(args.evidence))
+    except (OSError, ValueError) as exc:
+        _err(f"error: evidence snapshot: {type(exc).__name__}")
+        return 1
 
     if issues:
         for issue in issues:
@@ -259,18 +284,9 @@ def _build(args: argparse.Namespace) -> int:
         _write_summary(raw, parsed, None, issues)
         return 1
 
-    ops_warnings: list[str] = []
-    operations = previous.operations if previous else None
-    if args.source == "sheets":  # ADR-26: soft-fail, display data only
-        operations, ops_warning = operations_or_previous(operations, today, os.environ)
-        ops_warnings += [ops_warning] if ops_warning else []
-
-    data = build_published(
-        parsed, config, case_ids, today, previous, config.chart_min_weeks, operations=operations
-    )
+    warnings: list[str] = []
     try:
         delivery = build_delivery(
-            projects_published=len(data.projects),
             site_tests=(
                 args.site_tests
                 if args.site_tests is not None
@@ -278,7 +294,6 @@ def _build(args: argparse.Namespace) -> int:
             ),
             cases_path=args.leak_cases,
             guardrails_path=args.guardrails,
-            specs_dir=args.specs_dir,
             agent=load_agent_metrics(args.agent_metrics),
         )
     except (MetricsError, OSError, ValueError) as exc:  # ADR-23: never guess a number
@@ -292,12 +307,11 @@ def _build(args: argparse.Namespace) -> int:
         previous,
         config.chart_min_weeks,
         delivery=delivery,
-        operations=operations,
     )
-    values = placeholder_values(delivery, operations, today)
+    values = placeholder_values(delivery)
     stale = (today - delivery.agent_snapshot_date).days
     if stale > AGENT_SNAPSHOT_MAX_AGE_DAYS:
-        ops_warnings.append(
+        warnings.append(
             f"agent metrics snapshot is {stale} days old; run roadmap agent-metrics (ADR-24)"
         )
 
@@ -340,9 +354,9 @@ def _build(args: argparse.Namespace) -> int:
     pt_lines += [
         f"missing PT translation: content/{rel}" for rel in missing_pt_content(data, content_dir)
     ]
-    _warn_lines(ops_warnings + pt_lines)
+    _warn_lines(warnings + pt_lines)
     _write_summary(raw, parsed, data, [])
-    _append_pt_summary(ops_warnings, title="Warnings")
+    _append_pt_summary(warnings, title="Warnings")
     _append_pt_summary(pt_lines)
     return 0
 
@@ -402,6 +416,37 @@ def _agent_metrics(args: argparse.Namespace) -> int:
     return 0
 
 
+def _verify_evidence(args: argparse.Namespace) -> int:
+    config = load_config(args.config)
+    if args.source == "fixture":
+        if args.fixture is None:
+            _err("--fixture is required with --source fixture")
+            return 2
+        raw = load_fixture(args.fixture)
+    else:
+        try:
+            raw = fetch_raw(os.environ["SHEET_ID"])
+        except Exception as exc:
+            _err(f"infrastructure error: {type(exc).__name__}")
+            return 2
+    parsed, _ = parse_sheets(raw, config.start_year)
+    try:
+        snapshot = verify_private(
+            parsed.publico,
+            args.project,
+            args.repo,
+            load_snapshot(args.out),
+            args.today or datetime.date.today(),
+        )
+    except (EvidenceError, ValueError) as exc:
+        _err(f"error: {exc}")
+        return 1
+    dump_snapshot(snapshot, args.out)
+    n = len(snapshot["projects"][args.project]["rows"])
+    print(f"verified {n} infra row(s) of '{args.project}'")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     commands = {
@@ -410,6 +455,7 @@ def main(argv: list[str] | None = None) -> int:
         "audit-repo": _audit_repo,
         "eval-leaks": _eval_leaks,
         "agent-metrics": _agent_metrics,
+        "verify-evidence": _verify_evidence,
     }
     return commands[args.command](args)
 

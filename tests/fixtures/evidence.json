@@ -1,0 +1,12 @@
+{
+  "projects": {
+    "private-proj": {
+      "generated_at": "2027-01-20",
+      "rows": {
+        "priv-failure": "0e19cb327971fe12e6ce5f8eb0e8bea10c923eef45a37418e794736d1c6994b4",
+        "priv-where": "723d8dc53d9e9dd4258bd9762ff0365dd181bad5a7043630cfd2cc714988483b"
+      },
+      "source_commit": "abc1234"
+    }
+  }
+}
