@@ -1,3 +1,4 @@
+{% from "partials/diagram.html" import diagram_img %}
 {% from "partials/how_it_runs.html" import how_it_runs %}
 <section id="{{ sid('how-this-site-works', lang) }}" aria-labelledby="{{ sid('how-h', lang) }}">
 <p class="eyebrow mono">{{ t["how.eyebrow"] }}</p>
@@ -16,7 +17,7 @@
 {% endif %}
 {% if home_diagram %}
 <figure class="panel diagram">
-<a href="diagrams/{{ home_diagram }}.svg"><img src="diagrams/{{ home_diagram }}.svg" loading="lazy" decoding="async" width="1157" height="1420" alt="{{ t['how.diagram_alt'] }}"></a>
+{{ diagram_img("diagrams/", home_diagram, home_diagram_light, t['how.diagram_alt'], ' width="1157" height="1420"' | safe) }}
 <figcaption class="muted">{{ t["how.diagram_caption"] }}</figcaption>
 </figure>
 {% endif %}

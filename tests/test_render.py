@@ -128,6 +128,33 @@ def test_diagrams_copied_only_when_shown(data: PublishedData, tmp_path: Path) ->
     assert index.index('class="panel prose"') < index.index('class="panel diagram"')
 
 
+def test_light_diagram_variants_use_picture(data: PublishedData, tmp_path: Path) -> None:
+    """A ``-light.svg`` file is a variant, copied with its diagram and shown via <picture>."""
+    diagrams = tmp_path / "diagrams"
+    diagrams.mkdir()
+    svg = "<svg viewBox='0 0 4 4'><title>diagram</title><rect width='4' height='4'/></svg>"
+    for name in ("roadmap-site", "roadmap-site-light", "private-proj", "unused-light"):
+        (diagrams / f"{name}.svg").write_text(svg, encoding="utf-8")
+    out = tmp_path / "d"
+    render_site(data, CONFIG, CONTENT, out, diagrams_dir=diagrams)
+    assert sorted(p.name for p in (out / "diagrams").iterdir()) == [
+        "private-proj.svg",
+        "roadmap-site-light.svg",
+        "roadmap-site.svg",
+    ]
+    index = (out / "index.html").read_text(encoding="utf-8")
+    assert (
+        '<source srcset="diagrams/roadmap-site-light.svg" '
+        'media="(prefers-color-scheme: light)" data-theme-source>'
+    ) in index
+    assert '<a href="diagrams/roadmap-site.svg" data-theme-href><picture>' in index
+    assert 'src="diagrams/roadmap-site.svg"' in index and 'width="1157"' in index
+    # A diagram without a light file stays a plain image in both themes.
+    case = (out / "cases/private-proj.html").read_text(encoding="utf-8")
+    assert "<picture>" not in case and "data-theme" not in case.split('class="panel diagram"')[1]
+    assert 'src="../diagrams/private-proj.svg"' in case
+
+
 def test_no_diagram_section_without_svgs(data: PublishedData, tmp_path: Path) -> None:
     out = tmp_path / "d"
     render_site(data, CONFIG, CONTENT, out, diagrams_dir=tmp_path / "missing")
