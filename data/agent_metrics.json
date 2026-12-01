@@ -1,8 +1,8 @@
 {
-  "adrs": 21,
+  "adrs": 26,
   "eval_cases": 137,
-  "generated_at": "2026-11-30",
-  "source_commit": "9888bf3",
-  "specs": 11,
-  "tests": 815
+  "generated_at": "2026-12-01",
+  "source_commit": "dcbb50b",
+  "specs": 14,
+  "tests": 998
 }
