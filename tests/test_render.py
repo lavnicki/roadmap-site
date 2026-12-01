@@ -178,7 +178,30 @@ def test_two_language_blocks_en_visible_pt_hidden(site: tuple[Path, list[Path]])
         assert set(blocks) == {"en", "pt"}
         assert blocks["en"].startswith(' lang="en">')
         assert blocks["pt"].startswith(' lang="pt-BR" hidden>')
-        assert 'class="lang-toggle mono"' in html and "hidden>\n<button" in html
+        assert 'class="lang-toggle" role="group"' in html and "hidden>\n<button" in html
+
+
+def test_theme_button_is_hidden_and_bilingual(site: tuple[Path, list[Path]]) -> None:
+    """The theme button only appears with JS; its label follows EN | PT (ADR-35)."""
+    for page in ("index.html", "cases/private-proj.html"):
+        html = (site[0] / page).read_text(encoding="utf-8")
+        assert html.count("data-theme-toggle") == 1
+        match = re.search(r"<button [^>]*data-theme-toggle[^>]*>.*?</button>", html)
+        assert match is not None
+        button = match.group(0)
+        assert button.startswith('<button type="button" class="theme-toggle"')
+        assert "aria-pressed=" in button and button.split(">")[0].endswith(" hidden")
+        assert '<span data-lang="en" lang="en">Dark theme</span>' in button
+        assert '<span data-lang="pt" lang="pt-BR" hidden>Tema escuro</span>' in button
+        controls = html.split('<div class="site-controls mono">')[1].split('class="backdrop"')[0]
+        assert 'class="lang-toggle"' in controls and "data-theme-toggle" in controls
+
+
+def test_color_scheme_metas_cover_both_themes(site: tuple[Path, list[Path]]) -> None:
+    html = (site[0] / "index.html").read_text(encoding="utf-8")
+    assert '<meta name="color-scheme" content="dark light">' in html
+    assert 'name="theme-color" content="#070b14" media="(prefers-color-scheme: dark)"' in html
+    assert 'name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)"' in html
 
 
 def test_element_ids_are_unique(site: tuple[Path, list[Path]]) -> None:

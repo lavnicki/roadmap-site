@@ -236,6 +236,7 @@ summary { cursor: pointer; color: var(--muted); font-size: 0.8rem; }
 .dag-node small { font-size: 0.78rem; }
 .prose { margin-top: 8px; }
 .diagram { margin: 20px 0 16px; padding: 12px; }
+.diagram picture { display: block; }
 .diagram img { display: block; width: 100%; height: auto; border-radius: 10px; background: var(--diagram-bg); }
 .diagram figcaption { font-size: 0.78rem; margin-top: 8px; }
 .prose p, .prose li { color: var(--text-2); }
@@ -263,21 +264,31 @@ summary { cursor: pointer; color: var(--muted); font-size: 0.8rem; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
-/* Language toggle (static/lang.js); both languages are inline, JS only switches them */
-.lang-toggle[hidden], [data-lang][hidden] { display: none !important; }
+/* Language and theme toggles (static/lang.js); both languages are inline, JS only switches them.
+   Both controls are hidden without JS: the page then shows English and follows the system theme. */
+.lang-toggle[hidden], .theme-toggle[hidden], [data-lang][hidden] { display: none !important; }
+.site-controls {
+  position: fixed; top: 12px; right: 12px; z-index: 20; display: inline-flex; align-items: center; gap: 6px;
+}
 .lang-toggle {
-  position: fixed; top: 12px; right: 12px; z-index: 20; display: inline-flex; gap: 4px; padding: 3px;
+  display: inline-flex; gap: 4px; padding: 3px;
   border: 1px solid var(--line-2); border-radius: 999px; background: var(--panel-solid);
 }
-.lang-toggle button {
+.lang-toggle button, .theme-toggle {
   font: inherit; font-size: 0.75rem; font-weight: 600; line-height: 1; padding: 6px 10px; border-radius: 999px;
   border: 1px solid transparent; background: transparent; color: var(--muted); cursor: pointer;
 }
-.lang-toggle button:hover { color: var(--text); border-color: var(--cyan); }
+.theme-toggle {
+  display: inline-flex; align-items: center; gap: 6px; padding: 9px 12px;
+  border-color: var(--line-2); background: var(--panel-solid);
+}
+.theme-icon { font-size: 0.9rem; line-height: 1; }
+.lang-toggle button:hover, .theme-toggle:hover { color: var(--text); border-color: var(--cyan); }
 .lang-toggle button[aria-pressed="true"] { background: var(--cyan); color: var(--on-accent); border-color: var(--cyan); }
-.lang-toggle button:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+.lang-toggle button:focus-visible, .theme-toggle:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
 @media (max-width: 480px) {
-  .lang-toggle { top: 8px; right: 8px; }
+  .site-controls { top: 8px; right: 8px; gap: 4px; }
+  .theme-toggle { padding: 9px 10px; }
 }
 .subtitle { color: var(--cyan); margin: -6px 0 14px; font-size: 0.95rem; letter-spacing: 0.02em; }
 .dag-line { list-style: none; padding: 0; margin: 12px 0 20px; display: flex; flex-wrap: wrap; gap: 6px; color: var(--muted); font-size: 0.82rem; }
