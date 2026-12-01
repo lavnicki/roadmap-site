@@ -170,6 +170,17 @@ Loading a v2 snapshot as `previous` must work: a `model_validator(mode="before")
 - **Consequences:** no history rewrite. Reserved domains cannot belong to a person, so no real address is
   accepted; the leak eval suite is unchanged and stays at 100% recall and precision.
 
+### ADR-37: Practice links as blocks; competency cards sized to content
+
+- **Context:** the `practice` card had two bare underlined links and, stretched by the grid to the height of
+  its neighbour, a large empty area below them (owner review, 2026-12-01).
+- **Options:** (a) keep equal heights and only style the links; (b) style the links and let competency cards
+  size to their content; (c) add project stacks to fill the card.
+- **Decision:** (b). Each practice link is a block (`.link-block`: title, mono `How it runs →` hint);
+  `.card.layer` uses `align-self: start`; `.card-head` wraps, so the long `practice` pill stays inside a narrow card. Project cards keep equal heights. (c) repeats the project cards.
+- **Consequences:** competency cards in one row can end at different heights; no new script or string beyond
+  reusing `project.how_it_runs`.
+
 ## Risks
 
 | Risk | Mitigation | Owner |

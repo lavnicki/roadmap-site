@@ -47,11 +47,13 @@
 {% if practice %}
 {% if competency.practice_links %}
 <h4 class="mono">{{ t["competency.evidence_projects"] }}</h4>
-<ul class="jobs">
+<ul class="link-blocks">
+{# ADR-37: each practice link is a block with the project title and a "How it runs" hint. #}
 {% for project_id in competency.practice_links %}{% set linked = projects[project_id] %}
-{% if linked.repo_url and linked.repo_url == config.repo_url %}<li><a href="#{{ sid('how-it-runs-' ~ project_id, lang) }}">{{ L(linked, "title", lang) }}</a></li>
-{% elif linked.case_path %}<li><a href="{{ linked.case_path }}{{ q }}#{{ sid('how-it-runs', lang) }}">{{ L(linked, "title", lang) }}</a></li>
-{% else %}<li>{{ L(linked, "title", lang) }}</li>
+{% set hint %}<span class="link-hint mono">{{ t["project.how_it_runs"] }} <span aria-hidden="true">&rarr;</span></span>{% endset %}
+{% if linked.repo_url and linked.repo_url == config.repo_url %}<li><a class="link-block" href="#{{ sid('how-it-runs-' ~ project_id, lang) }}"><span class="link-title">{{ L(linked, "title", lang) }}</span>{{ hint }}</a></li>
+{% elif linked.case_path %}<li><a class="link-block" href="{{ linked.case_path }}{{ q }}#{{ sid('how-it-runs', lang) }}"><span class="link-title">{{ L(linked, "title", lang) }}</span>{{ hint }}</a></li>
+{% else %}<li><span class="link-block"><span class="link-title">{{ L(linked, "title", lang) }}</span></span></li>
 {% endif %}{% endfor %}</ul>
 {% endif %}
 {% elif competency.projects %}
