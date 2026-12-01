@@ -4,18 +4,58 @@
       "courses": [
         "spark-databricks"
       ],
-      "description": "Batch and streaming pipelines with Spark, Delta Lake and Databricks, with blocking data-quality checks and reproducible builds.",
-      "description_pt": "Pipelines batch e streaming com Spark, Delta Lake e Databricks, com checagens de qualidade de dados bloqueantes e builds reproduzíveis.",
+      "description": "Batch data pipelines on AWS and Databricks, from ingestion to the warehouse, orchestrated with Airflow and checked for data quality.",
+      "description_pt": "Pipelines de dados batch em AWS e Databricks, da ingestão ao warehouse, orquestrados com Airflow e com checagens de qualidade de dados.",
+      "evidence": [
+        {
+          "text": "Led a team of about 10 engineers on a cross-cloud migration: GCP to AWS, BigQuery to Snowflake, ~130 Airflow DAGs on MWAA and EKS.",
+          "text_pt": "Liderei um time de cerca de 10 engenheiros numa migração entre nuvens: GCP para AWS, BigQuery para Snowflake, ~130 DAGs do Airflow em MWAA e EKS."
+        },
+        {
+          "text": "Provisioned Glue jobs, tables and schemas with Terraform; deploys automated with GitHub Actions and AWS CodePipeline.",
+          "text_pt": "Provisionei Glue jobs, tabelas e schemas com Terraform; deploys automatizados com GitHub Actions e AWS CodePipeline."
+        },
+        {
+          "text": "Built an AWS data platform for e-commerce on CloudFormation (AppFlow, DMS, Lambda, Glue, Athena, Redshift).",
+          "text_pt": "Construí uma plataforma de dados AWS para e-commerce sobre CloudFormation (AppFlow, DMS, Lambda, Glue, Athena, Redshift)."
+        },
+        {
+          "text": "Data quality with Glue Data Quality and PyDeequ; Lambda right-sizing from real usage cut cost by up to 30%.",
+          "text_pt": "Qualidade de dados com Glue Data Quality e PyDeequ; right-sizing de Lambda pelo uso real reduziu o custo em até 30%."
+        }
+      ],
       "hours_done": 12.0,
       "hours_planned": 78.0,
-      "id": "data-platform-engineering",
+      "id": "data-engineering",
       "kind": "experience",
-      "name": "Data Platform Engineering",
-      "name_pt": "Engenharia de Plataforma de Dados",
+      "name": "Data Engineering",
+      "name_pt": "Engenharia de Dados",
       "order": 1,
       "pct": null,
+      "practice_links": [],
+      "projects": [],
+      "status": "In progress"
+    },
+    {
+      "courses": [],
+      "description": "Infrastructure, deploys, guardrails and evals for the pipelines of my personal projects.",
+      "description_pt": "Infraestrutura, deploys, guardrails e evals para os pipelines dos meus projetos pessoais.",
+      "evidence": [],
+      "hours_done": 0.0,
+      "hours_planned": 0.0,
+      "id": "data-platform",
+      "kind": "practice",
+      "name": "Data Platform",
+      "name_pt": "Plataforma de Dados",
+      "order": 2,
+      "pct": null,
+      "practice_links": [
+        "roadmap-site",
+        "job-search-agent"
+      ],
       "projects": [
-        "roadmap-site"
+        "roadmap-site",
+        "job-search-agent"
       ],
       "status": "In progress"
     },
@@ -26,14 +66,16 @@
       ],
       "description": "Data pipelines and guardrails around LLMs: scoring, evals, prompt-injection defenses and human-in-the-loop decisions.",
       "description_pt": "Pipelines de dados e guardrails em torno de LLMs: notas, evals, defesas contra prompt injection e decisões com uma pessoa no controle.",
+      "evidence": [],
       "hours_done": 175.0,
       "hours_planned": 454.0,
       "id": "ai-data-engineering",
       "kind": "learning",
       "name": "AI Data Engineering",
       "name_pt": "Engenharia de Dados para IA",
-      "order": 2,
+      "order": 3,
       "pct": 38.5,
+      "practice_links": [],
       "projects": [
         "job-search-agent"
       ],
@@ -43,7 +85,7 @@
   "courses": [
     {
       "competencies": [
-        "data-platform-engineering"
+        "data-engineering"
       ],
       "credential_url": null,
       "hours_done": 12.0,
@@ -94,9 +136,7 @@
     "leak_cases": 81,
     "leak_precision": 1.0,
     "leak_recall": 1.0,
-    "projects_published": 2,
-    "site_tests": 311,
-    "tasks_since_launch": 45
+    "site_tests": 432
   },
   "kpis": {
     "courses_done": 1,
@@ -106,13 +146,12 @@
     "pct_plan": 35.2,
     "study_start": "2026-09-01"
   },
-  "operations": {
-    "deploys_succeeded": 17,
-    "fetched_at": "2026-12-01",
-    "first_deploy": "2026-11-27"
-  },
   "profile": {
     "headline": "Senior Data Engineer",
+    "intro_direction": "I'm growing toward data platform work. This site and my job-search agent are personal projects where I practice it end to end — infrastructure, deploys, guardrails and evals.",
+    "intro_direction_pt": "Estou crescendo em direção a trabalho de plataforma de dados. Este site e o meu agente de busca de vagas são projetos pessoais em que pratico isso de ponta a ponta: infraestrutura, deploys, guardrails e evals.",
+    "intro_work": "Senior Data Engineer with 6+ years building data pipelines on AWS and Databricks, starting from a background in cloud infrastructure. I led a team of about 10 engineers on a cross-cloud migration (GCP to AWS, BigQuery to Snowflake, ~130 Airflow DAGs on MWAA and EKS), provisioned data resources with Terraform and CloudFormation, and handle production issues across orchestration and infrastructure.",
+    "intro_work_pt": "Senior Data Engineer com mais de 6 anos construindo pipelines de dados em AWS e Databricks, vindo de uma base em infraestrutura de nuvem. Liderei um time de cerca de 10 engenheiros numa migração entre nuvens (GCP para AWS, BigQuery para Snowflake, ~130 DAGs do Airflow em MWAA e EKS), provisionei recursos de dados com Terraform e CloudFormation e resolvo problemas de produção em orquestração e infraestrutura.",
     "links": [
       {
         "label": "LinkedIn",
@@ -123,19 +162,76 @@
         "url": "https://github.com/lavnicki"
       }
     ],
+    "meta": "Senior Data Engineer: batch data pipelines on AWS and Databricks. Personal projects, courses and how this site is built.",
+    "meta_pt": "Senior Data Engineer: pipelines de dados batch em AWS e Databricks. Projetos pessoais, cursos e como este site é construído.",
     "name": "Lucas Lavnicki",
-    "subtitle": "Data platforms & infrastructure",
-    "summary": "Senior Data Engineer focused on data platforms and infrastructure: reliable batch and streaming pipelines on Databricks, Snowflake, Spark and AWS, deploys automated behind quality gates, and cloud infrastructure as code. The data and AI workloads I build, from analytics to LLM pipelines with evals and guardrails, run on top of that platform. This page is one of those pipelines, rebuilt every day from a private sheet."
+    "skills": [
+      "Spark/PySpark",
+      "Python",
+      "SQL",
+      "AWS",
+      "Airflow",
+      "Databricks",
+      "Snowflake",
+      "Terraform",
+      "CI/CD"
+    ]
   },
   "projects": [
     {
       "case_path": null,
       "competencies": [
-        "data-platform-engineering"
+        "data-platform"
       ],
-      "description": "Scheduled GitHub Actions pipeline that reads a private Google Sheet through a read-only service account, validates and allowlists content, and blocks the deploy on any leak-scan finding — the previous version stays live. A daily audit checks the live site and git history. {site_tests} tests · {leak_cases}-case labeled eval suite for the leak scanner.",
-      "description_pt": "Pipeline agendado no GitHub Actions que lê uma planilha privada do Google por meio de uma service account somente leitura, valida o conteúdo, aplica a allowlist e bloqueia o deploy em qualquer achado do leak scan — a versão anterior continua no ar. Uma auditoria diária verifica o site publicado e o histórico do git. {site_tests} testes · suíte de eval rotulada com {leak_cases} casos para o leak scanner.",
+      "demo_url": null,
+      "description": "Scheduled GitHub Actions pipeline that reads a private Google Sheet through a read-only service account, validates and allowlists content, and blocks the deploy on any leak-scan finding — the previous version stays live. A daily audit checks the live site and git history.",
+      "description_pt": "Pipeline agendado no GitHub Actions que lê uma planilha privada do Google por meio de uma service account somente leitura, valida o conteúdo, aplica a allowlist e bloqueia o deploy em qualquer achado do leak scan — a versão anterior continua no ar. Uma auditoria diária verifica o site publicado e o histórico do git.",
+      "eval_cases": 81,
       "id": "roadmap-site",
+      "infra": [
+        {
+          "aspect": "where",
+          "evidence_url": "https://github.com/lavnicki/roadmap-site/blob/main/.github/workflows/publish.yml",
+          "id": "site-where",
+          "text": "Runs daily on GitHub Actions and serves static HTML from GitHub Pages.",
+          "text_pt": "Roda todo dia no GitHub Actions e serve HTML estático pelo GitHub Pages."
+        },
+        {
+          "aspect": "provisioning",
+          "evidence_url": "https://github.com/lavnicki/roadmap-site/blob/main/infra/wif.tf",
+          "id": "site-provisioning",
+          "text": "The Google Cloud side (identity federation, service accounts, state bucket) is Terraform.",
+          "text_pt": "O lado do Google Cloud (federação de identidade, service accounts, bucket de estado) é Terraform."
+        },
+        {
+          "aspect": "deploy",
+          "evidence_url": "https://github.com/lavnicki/roadmap-site/blob/main/.github/workflows/infra.yml",
+          "id": "site-deploy",
+          "text": "Infrastructure changes get a plan on every pull request and are applied only after my approval.",
+          "text_pt": "Mudanças de infraestrutura recebem um plan em todo pull request e só são aplicadas depois da minha aprovação."
+        },
+        {
+          "aspect": "permissions",
+          "evidence_url": "https://github.com/lavnicki/roadmap-site/blob/main/infra/service_accounts.tf",
+          "id": "site-permissions",
+          "text": "Runs authenticate with GitHub OIDC; Google accepts the token only from this repository's main branch.",
+          "text_pt": "As execuções se autenticam com OIDC do GitHub; o Google só aceita o token vindo da branch main deste repositório."
+        },
+        {
+          "aspect": "failure",
+          "evidence_url": "https://github.com/lavnicki/roadmap-site/blob/main/.github/workflows/publish.yml",
+          "id": "site-failure-gates",
+          "text": "Any failed gate stops the run before deploy; the previous version stays live.",
+          "text_pt": "Qualquer gate que falha para a execução antes do deploy; a versão anterior continua no ar."
+        },
+        {
+          "aspect": "failure",
+          "evidence_url": "https://github.com/lavnicki/roadmap-site/blob/main/.github/workflows/audit.yml",
+          "id": "site-failure-audit",
+          "text": "A daily audit crawls the live site and scans the repository history.",
+          "text_pt": "Uma auditoria diária percorre o site publicado e varre o histórico do repositório."
+        }
+      ],
       "repo_url": "https://github.com/lavnicki/roadmap-site",
       "stack": [
         "Python",
@@ -146,17 +242,65 @@
         "Terraform",
         "Google Cloud"
       ],
+      "tests": 432,
       "title": "Portfolio Site — gated, fail-closed data pipeline",
       "title_pt": "Site de portfólio — pipeline de dados com gates e fail-closed"
     },
     {
       "case_path": "cases/job-search-agent.html",
       "competencies": [
-        "ai-data-engineering"
+        "ai-data-engineering",
+        "data-platform"
       ],
-      "description": "Personal AI agent, built spec-first (SDD), that collects job postings, applies a deterministic fail-closed company filter, scores postings with an LLM (Claude or local Ollama) and applies only after explicit human confirmation. Collection runs as a scheduled cloud job; scoring and every external action run locally, behind a fail-closed filter and mandatory human approval.",
-      "description_pt": "Agente pessoal de IA, construído com spec-driven development (SDD), que coleta vagas, aplica um filtro de empresas determinístico e fail-closed, dá notas às vagas com um LLM (Claude ou Ollama local) e só se candidata depois da minha confirmação explícita. A coleta roda como um job agendado na nuvem; a nota e qualquer ação externa rodam localmente, atrás de um filtro fail-closed e de aprovação humana obrigatória.",
+      "demo_url": "https://job-agent-demo-eyueewobea-uc.a.run.app",
+      "description": "Personal AI agent, built spec-first (SDD), that collects job postings, applies a deterministic fail-closed company filter, scores postings with an LLM (Claude or local Ollama) and applies only after explicit human confirmation.",
+      "description_pt": "Agente pessoal de IA, construído com spec-driven development (SDD), que coleta vagas, aplica um filtro de empresas determinístico e fail-closed, dá notas às vagas com um LLM (Claude ou Ollama local) e só se candidata depois da minha confirmação explícita.",
+      "eval_cases": 137,
       "id": "job-search-agent",
+      "infra": [
+        {
+          "aspect": "where",
+          "evidence_url": null,
+          "id": "agent-where-app",
+          "text": "The web app runs on Cloud Run behind a Google sign-in gate (IAP), scaled to zero.",
+          "text_pt": "O app web roda no Cloud Run atrás de um login do Google (IAP), com escala até zero."
+        },
+        {
+          "aspect": "where",
+          "evidence_url": null,
+          "id": "agent-where-collector",
+          "text": "Collection runs as a Cloud Run job triggered by Cloud Scheduler.",
+          "text_pt": "A coleta roda como um job do Cloud Run disparado pelo Cloud Scheduler."
+        },
+        {
+          "aspect": "provisioning",
+          "evidence_url": null,
+          "id": "agent-provisioning",
+          "text": "The cloud resources are Terraform, with remote state.",
+          "text_pt": "Os recursos de nuvem são Terraform, com estado remoto."
+        },
+        {
+          "aspect": "deploy",
+          "evidence_url": null,
+          "id": "agent-deploy",
+          "text": "After CI passes on main, the image is pushed to Artifact Registry and the job and the app move to its digest.",
+          "text_pt": "Depois que o CI passa na main, a imagem vai para o Artifact Registry e o job e o app passam a usar o digest dela."
+        },
+        {
+          "aspect": "permissions",
+          "evidence_url": null,
+          "id": "agent-permissions",
+          "text": "Only my account and my PC worker pass the sign-in gate.",
+          "text_pt": "Só a minha conta e o worker do meu PC passam pelo login."
+        },
+        {
+          "aspect": "failure",
+          "evidence_url": null,
+          "id": "agent-failure",
+          "text": "A failed cloud run sends a failure notice that names only the step that failed.",
+          "text_pt": "Uma execução na nuvem que falha envia um aviso que cita só a etapa que falhou."
+        }
+      ],
       "repo_url": null,
       "stack": [
         "Python",
@@ -167,10 +311,11 @@
         "SQLite",
         "pytest"
       ],
+      "tests": 815,
       "title": "Job Search Agent",
       "title_pt": "Agente de Busca de Vagas"
     }
   ],
-  "schema_version": 2,
+  "schema_version": 3,
   "weekly": []
 }
