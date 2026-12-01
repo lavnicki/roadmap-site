@@ -184,7 +184,6 @@ def _collect_texts(
         rel = md.relative_to(content_dir).as_posix()
         texts.append((rel, md.read_text(encoding="utf-8")))
     texts.append(("config.headline", config.headline))
-    texts.append(("config.summary", config.summary))
     return texts
 
 

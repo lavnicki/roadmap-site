@@ -9,7 +9,7 @@ import pytest
 
 from roadmap.config import load_config
 from roadmap.extract import load_fixture
-from roadmap.models import ParsedSheets, PublishedData
+from roadmap.models import Delivery, ParsedSheets, PublishedData
 from roadmap.parse import parse_sheets
 from roadmap.transform import _competency_status, build_published, missing_pt_warnings
 
@@ -51,7 +51,7 @@ def test_courses(parsed: ParsedSheets) -> None:
 
 def test_competencies(parsed: ParsedSheets) -> None:
     comps = {c.id: c for c in _build(parsed).competencies}
-    assert list(comps) == ["data-platforms", "llm-engineering"]
+    assert list(comps) == ["data-platforms", "llm-engineering", "practice-comp"]
     dp, llm = comps["data-platforms"], comps["llm-engineering"]
     # ADR-22: an experience competency carries no percentage, only its courses' own hours.
     assert (dp.kind, dp.pct, dp.status) == ("experience", None, "In progress")
@@ -61,6 +61,38 @@ def test_competencies(parsed: ParsedSheets) -> None:
     # No course hours, but a public project: hands-on work in progress, still no % bar.
     assert (llm.kind, llm.status, llm.pct, llm.courses) == ("learning", "In progress", None, [])
     assert llm.projects == ["private-proj"]
+
+
+def test_experience_evidence_ordered_by_ordem(parsed: ParsedSheets) -> None:
+    comps = {c.id: c for c in _build(parsed).competencies}
+    dp = comps["data-platforms"]
+    assert [b.text for b in dp.evidence] == [
+        "Example evidence one.",
+        "Example evidence two.",
+        "Example evidence three.",
+    ]
+    assert dp.evidence[0].text_pt == "Evidência de exemplo um." and dp.evidence[1].text_pt is None
+    assert comps["llm-engineering"].evidence == [] and comps["practice-comp"].evidence == []
+    assert dp.practice_links == [] and comps["llm-engineering"].practice_links == []
+
+
+def test_practice_competency_has_no_percentage_and_links_projects(parsed: ParsedSheets) -> None:
+    practice = {c.id: c for c in _build(parsed).competencies}["practice-comp"]
+    assert (practice.kind, practice.pct, practice.status) == ("practice", None, "In progress")
+    assert practice.projects == ["public-proj", "private-proj"]
+    assert practice.practice_links == ["public-proj", "private-proj"]
+
+
+def test_practice_links_only_projects_with_public_infra(parsed: ParsedSheets) -> None:
+    rows = [
+        r.model_copy(update={"publicar": False})
+        if r.tipo == "infra" and r.pai == "private-proj"
+        else r
+        for r in parsed.publico
+    ]
+    comps = {c.id: c for c in _build(parsed.model_copy(update={"publico": rows})).competencies}
+    assert comps["practice-comp"].projects == ["public-proj", "private-proj"]
+    assert comps["practice-comp"].practice_links == ["public-proj"]
 
 
 def test_learning_competency_keeps_its_percentage(parsed: ParsedSheets) -> None:
@@ -80,6 +112,116 @@ def test_projects(parsed: ParsedSheets) -> None:
     assert projects["private-proj"].repo_url is None
     assert projects["private-proj"].case_path == "cases/private-proj.html"
     assert projects["public-proj"].stack == ["Python", "Airflow"]
+    assert projects["public-proj"].demo_url is None
+    assert projects["private-proj"].demo_url == "https://demo.example.com/agent"
+
+
+def test_infra_claims_ordered_by_aspect_then_ordem(parsed: ParsedSheets) -> None:
+    projects = {p.id: p for p in _build(parsed).projects}
+    assert [(c.aspect, c.id) for c in projects["public-proj"].infra] == [
+        ("where", "pub-where"),
+        ("deploy", "pub-deploy-1"),
+        ("deploy", "pub-deploy-2"),
+        ("permissions", "pub-permissions"),
+    ]
+    assert [(c.aspect, c.id) for c in projects["private-proj"].infra] == [
+        ("where", "priv-where"),
+        ("failure", "priv-failure"),
+    ]
+    assert projects["public-proj"].infra[3].text_pt == "Afirmação de permissões de exemplo."
+
+
+def test_evidence_url_only_for_this_repository(parsed: ParsedSheets) -> None:
+    projects = {p.id: p for p in _build(parsed).projects}
+    urls = [c.evidence_url for c in projects["public-proj"].infra]
+    base = "https://github.com/example/public-proj/blob/main/"
+    assert urls[0] == base + ".github/workflows/publish.yml"
+    assert urls[3] == base + "infra/wif.tf"
+    assert all(c.evidence_url is None for c in projects["private-proj"].infra)
+    # Trailing slashes on either side are ignored.
+    cfg = load_config(ROOT / "tests/fixtures/site.yaml")
+    slashed = cfg.model_copy(update={"repo_url": cfg.repo_url + "/"})
+    rows = [
+        r.model_copy(update={"url": (r.url or "") + "/"}) if r.id == "public-proj" else r
+        for r in parsed.publico
+    ]
+    data = _build(parsed.model_copy(update={"publico": rows}), config=slashed)
+    assert data.projects[0].infra[0].evidence_url == urls[0]
+    # A project that is not this repository gets no link, even with an evidence path.
+    other = cfg.model_copy(update={"repo_url": "https://github.com/example/other"})
+    assert all(c.evidence_url is None for c in _build(parsed, config=other).projects[0].infra)
+
+
+def _delivery() -> Delivery:
+    return Delivery(
+        projects_published=2,
+        site_tests=250,
+        agent_tests=40,
+        leak_cases=2,
+        leak_precision=1.0,
+        leak_recall=1.0,
+        agent_eval_cases=12,
+        agent_specs=3,
+        agent_adrs=4,
+        agent_snapshot_date=datetime.date(2027, 1, 20),
+        tasks_since_launch=0,
+    )
+
+
+def test_project_counts_come_from_project_metrics(parsed: ParsedSheets) -> None:
+    projects = {p.id: p for p in _build(parsed, delivery=_delivery()).projects}
+    assert (projects["public-proj"].tests, projects["public-proj"].eval_cases) == (250, 2)
+    assert (projects["private-proj"].tests, projects["private-proj"].eval_cases) == (40, 12)
+    # Without a delivery, or without a mapping, the counts are None.
+    assert all(p.tests is None and p.eval_cases is None for p in _build(parsed).projects)
+    cfg = load_config(ROOT / "tests/fixtures/site.yaml").model_copy(update={"project_metrics": {}})
+    unmapped = _build(parsed, config=cfg, delivery=_delivery()).projects
+    assert all(p.tests is None and p.eval_cases is None for p in unmapped)
+    partial = cfg.model_copy(update={"project_metrics": {"public-proj": {"tests": "agent_tests"}}})
+    mixed = {p.id: p for p in _build(parsed, config=partial, delivery=_delivery()).projects}
+    assert (mixed["public-proj"].tests, mixed["public-proj"].eval_cases) == (40, None)
+
+
+def test_profile_from_perfil_rows_and_skills(parsed: ParsedSheets) -> None:
+    prof = _build(parsed).profile
+    assert prof.headline == "Senior Data Engineer"
+    assert (prof.intro_work, prof.intro_work_pt) == (
+        "Example work introduction.",
+        "Introdução de trabalho de exemplo.",
+    )
+    assert (prof.intro_direction, prof.intro_direction_pt) == (
+        "Example direction introduction.",
+        None,
+    )
+    assert prof.meta == "Example meta description of the portfolio."
+    assert prof.meta_pt == "Descrição de exemplo do portfólio."
+    # Sheet order by ``ordem``; the unpublished skill is absent.
+    assert prof.skills == ["Example Skill A", "Example Skill B"]
+
+
+def test_profile_without_perfil_rows_is_empty(parsed: ParsedSheets) -> None:
+    rows = [r for r in parsed.publico if r.tipo not in ("perfil", "skill")]
+    prof = _build(parsed.model_copy(update={"publico": rows})).profile
+    assert (prof.intro_work, prof.intro_direction, prof.meta) == ("", "", "")
+    assert (prof.intro_work_pt, prof.intro_direction_pt, prof.meta_pt) == (None, None, None)
+    assert prof.skills == []
+
+
+def test_new_tipos_never_become_courses_competencies_or_projects(parsed: ParsedSheets) -> None:
+    data = _build(parsed)
+    new_ids = {r.id for r in parsed.publico if r.tipo in ("perfil", "evidencia", "skill", "infra")}
+    listed = {c.id for c in data.courses} | {c.id for c in data.competencies}
+    listed |= {p.id for p in data.projects}
+    assert new_ids.isdisjoint(listed)
+
+
+def test_unpublished_infra_row_is_not_published(parsed: ParsedSheets) -> None:
+    rows = [
+        r.model_copy(update={"publicar": False}) if r.id == "pub-where" else r
+        for r in parsed.publico
+    ]
+    infra = _build(parsed.model_copy(update={"publico": rows})).projects[0].infra
+    assert "pub-where" not in [c.id for c in infra]
 
 
 def test_kpis(parsed: ParsedSheets) -> None:

@@ -11,10 +11,12 @@ from collections import defaultdict
 
 from roadmap.config import SiteConfig
 from roadmap.models import (
+    Bullet,
     Competency,
     Course,
     CronogramaRow,
     Delivery,
+    InfraClaim,
     Issue,
     Kpis,
     Module,
@@ -59,6 +61,49 @@ def _competency_status(
     if planned <= 0:
         return "Planned"
     return "Not started"
+
+
+_ASPECT_ORDER = {
+    a: i for i, a in enumerate(("where", "provisioning", "deploy", "permissions", "failure"))
+}
+
+
+def _perfil(by_tipo: dict[str, list[PublicoRow]], row_id: str, field: str) -> str | None:
+    for row in by_tipo["perfil"]:
+        if row.id == row_id:
+            return getattr(row, field)
+    return None
+
+
+def _project_count(
+    config: SiteConfig, delivery: Delivery | None, project_id: str, which: str
+) -> int | None:
+    """Per-project count named by ``config.project_metrics`` (ADR-31); None when unmapped."""
+    key = config.project_metrics.get(project_id, {}).get(which)  # type: ignore[call-overload]
+    if delivery is None or key is None:
+        return None
+    value = getattr(delivery, key, None)
+    return int(value) if value is not None else None
+
+
+def _infra_claims(
+    rows: list[PublicoRow], project: PublicoRow, config: SiteConfig
+) -> list[InfraClaim]:
+    """Public infra rows of one project, by aspect then ``ordem``; link only for this repository."""
+    own = [r for r in rows if r.pai == project.id and r.aspecto is not None]
+    own.sort(key=lambda r: (_ASPECT_ORDER[r.aspecto or "where"], r.ordem, r.id))
+    repo = config.repo_url.rstrip("/")
+    here = project.url is not None and project.url.rstrip("/") == repo
+    return [
+        InfraClaim(
+            id=r.id,
+            aspect=r.aspecto,  # type: ignore[arg-type]
+            text=r.nome_en,
+            text_pt=r.nome_pt,
+            evidence_url=f"{repo}/blob/main/{r.evidencia}" if here and r.evidencia else None,
+        )
+        for r in own
+    ]
 
 
 def _week_start(d: datetime.date) -> datetime.date:
@@ -171,6 +216,7 @@ def build_published(
             )
         )
 
+    infra_rows = sorted(by_tipo["infra"], key=_sort_key)
     projects = [
         Project(
             id=p.id,
@@ -182,10 +228,16 @@ def build_published(
             competencies=public_comps(p),
             repo_url=p.url,
             case_path=f"cases/{p.id}.html" if p.url is None and p.id in case_ids else None,
+            demo_url=p.demo_url,
+            infra=_infra_claims(infra_rows, p, config),
+            tests=_project_count(config, delivery, p.id, "tests"),
+            eval_cases=_project_count(config, delivery, p.id, "evals"),
         )
         for p in projects_rows
     ]
 
+    with_infra = {p.id for p in projects if p.infra}
+    evidence_rows = sorted(by_tipo["evidencia"], key=_sort_key)
     competencies: list[Competency] = []
     for comp in comps:
         linked = [c for c in courses if comp.id in c.competencies]
@@ -205,12 +257,20 @@ def build_published(
                 status=_competency_status(
                     done, planned, [c.status for c in linked], bool(linked_projects)
                 ),  # type: ignore[arg-type]
-                # ADR-22: experience is not a percentage of a course plan.
-                pct=None if kind == "experience" else _pct(done, planned),
+                # ADR-22, 28: only learning shows a percentage.
+                pct=None if kind in ("experience", "practice") else _pct(done, planned),
                 hours_done=_r1(done),
                 hours_planned=_r1(planned),
                 courses=[c.id for c in linked],
                 projects=linked_projects,
+                evidence=[
+                    Bullet(text=e.nome_en, text_pt=e.nome_pt)
+                    for e in evidence_rows
+                    if e.pai == comp.id
+                ],
+                practice_links=(
+                    [p for p in linked_projects if p in with_infra] if kind == "practice" else []
+                ),
             )
         )
 
@@ -233,9 +293,14 @@ def build_published(
         profile=Profile(
             name=config.name,
             headline=config.headline,
-            subtitle=config.subtitle,
-            summary=config.summary,
             links=config.links,
+            intro_work=_perfil(by_tipo, "intro-work", "descricao_en") or "",
+            intro_work_pt=_perfil(by_tipo, "intro-work", "descricao_pt"),
+            intro_direction=_perfil(by_tipo, "intro-direction", "descricao_en") or "",
+            intro_direction_pt=_perfil(by_tipo, "intro-direction", "descricao_pt"),
+            meta=_perfil(by_tipo, "meta", "descricao_en") or "",
+            meta_pt=_perfil(by_tipo, "meta", "descricao_pt"),
+            skills=[r.nome_en for r in sorted(by_tipo["skill"], key=_sort_key)],
         ),
         kpis=kpis,
         competencies=competencies,

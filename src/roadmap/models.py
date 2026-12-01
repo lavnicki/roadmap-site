@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import datetime
-from typing import Literal
+from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, model_validator
 
 Status = Literal["Done", "Planned", "Missed"]
 
@@ -119,9 +119,31 @@ class Profile(_Model):
 
     name: str
     headline: str
-    subtitle: str = ""
-    summary: str
     links: list[Link]
+    intro_work: str = ""
+    intro_work_pt: str | None = None
+    intro_direction: str = ""
+    intro_direction_pt: str | None = None
+    meta: str = ""
+    meta_pt: str | None = None
+    skills: list[str] = []
+
+
+class Bullet(_Model):
+    """One evidence bullet of an experience competency."""
+
+    text: str
+    text_pt: str | None = None
+
+
+class InfraClaim(_Model):
+    """One published claim about how a project runs, backed by a file (ADR-29)."""
+
+    id: str
+    aspect: Literal["where", "provisioning", "deploy", "permissions", "failure"]
+    text: str
+    text_pt: str | None = None
+    evidence_url: str | None  # GitHub blob URL for this repository; None for a private one
 
 
 class Kpis(_Model):
@@ -144,13 +166,15 @@ class Competency(_Model):
     name_pt: str | None = None
     description_pt: str | None = None
     order: int
-    kind: Literal["experience", "learning"] = "learning"  # ADR-22
+    kind: Literal["experience", "practice", "learning"] = "learning"  # ADR-22, 28
     status: Literal["Not started", "In progress", "Done", "Planned"]
-    pct: float | None  # always None for experience (ADR-22)
+    pct: float | None  # None for experience and practice (ADR-22, 28)
     hours_done: float
     hours_planned: float
     courses: list[str]
     projects: list[str]
+    evidence: list[Bullet] = []
+    practice_links: list[str] = []  # practice: linked projects with public infra claims
 
 
 class Module(_Model):
@@ -189,6 +213,10 @@ class Project(_Model):
     competencies: list[str]
     repo_url: str | None
     case_path: str | None
+    demo_url: str | None = None
+    infra: list[InfraClaim] = []
+    tests: int | None = None
+    eval_cases: int | None = None
 
 
 class AgentMetrics(_Model):
@@ -244,7 +272,7 @@ class WeeklyPoint(_Model):
 class PublishedData(_Model):
     """The snapshot stored in ``data/published.json``."""
 
-    schema_version: Literal[2] = 2  # 2: competency kind, delivery, operations (ADR-22..26)
+    schema_version: Literal[3] = 3  # 3: evidence layers (ADR-28..31); a v2 snapshot still loads
     data_updated_at: datetime.date
     profile: Profile
     kpis: Kpis
@@ -254,3 +282,17 @@ class PublishedData(_Model):
     weekly: list[WeeklyPoint]
     delivery: Delivery | None = None  # always set by ``roadmap build`` (ADR-23)
     operations: Operations | None = None  # None until the Actions API answered once (ADR-26)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _upgrade_v2(cls, data: Any) -> Any:
+        """A v2 snapshot loads as v3: drop the removed profile keys, bump the version."""
+        if isinstance(data, dict) and data.get("schema_version") == 2:
+            data = dict(data)
+            data["schema_version"] = 3
+            profile = data.get("profile")
+            if isinstance(profile, dict):
+                data["profile"] = {
+                    k: v for k, v in profile.items() if k not in ("summary", "subtitle")
+                }
+        return data

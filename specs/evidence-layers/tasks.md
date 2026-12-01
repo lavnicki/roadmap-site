@@ -74,7 +74,7 @@ forbidden terms. Every new user-facing string exists in EN and PT in `config/str
     hash match/mismatch/missing, `verify_private` writes nothing on error, and no message or output contains the
     path string — test: `pytest tests/test_evidence.py tests/test_cli.py`
 
-- [ ] **T5 Published model v3 and transform** — covers [R2, R3, R4, R5, R6, R8] — tier: standard — (depends on T3, T4)
+- [x] **T5 Published model v3 and transform** — covers [R2, R3, R4, R5, R6, R8] — tier: standard — (depends on T3, T4)
   - files: `src/roadmap/models.py`, `src/roadmap/transform.py`, `src/roadmap/config.py`, `config/site.yaml`,
     `tests/fixtures/site.yaml`, `tests/fixtures/valid.json` (add fictitious rows for every new tipo, switch to the
     21-column header), `tests/fixtures/expected_published.json`, `tests/test_transform.py`, `tests/test_models.py`,

@@ -172,7 +172,8 @@ def test_modules_mapped_skips_nonmatching_ids(parsed: ParsedSheets) -> None:
 def test_public_competency_needs_a_kind(parsed: ParsedSheets) -> None:
     rows = mutate(parsed.publico, "data-platforms", tipo_competencia=None)
     issues = check_publico(rows, {"private-proj"})
-    assert [(i.rule, i.message) for i in issues] == [
+    # Its evidencia rows also lose their experience parent; only the kind message is checked here.
+    assert [(i.rule, i.message) for i in issues if i.message.startswith("competencia")] == [
         (
             "Q5",
             "competencia 'data-platforms' needs tipo_competencia "

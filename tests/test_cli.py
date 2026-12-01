@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -31,6 +32,9 @@ BASE = [
     str(FIX / "leak_cases.yaml"),
     "--site-tests",
     "250",
+    # Fictitious evidence hashes for the private fixture project (ADR-29).
+    "--evidence",
+    str(FIX / "evidence.json"),
 ]
 
 
@@ -218,3 +222,57 @@ def test_stale_agent_snapshot_warns(tmp_path: Path, capsys: pytest.CaptureFixtur
     ]
     assert main(args) == 0
     assert "agent metrics snapshot is 54 days old" in capsys.readouterr().err
+
+
+def test_empty_evidence_snapshot_fails_the_fixture_build(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    empty = tmp_path / "evidence.json"
+    empty.write_text('{"projects": {}}\n', encoding="utf-8")
+    args = _args(FIX / "valid.json", tmp_path / "dist", "--evidence", str(empty))
+    assert main(args) == 1
+    err = capsys.readouterr().err
+    assert "infra 'priv-where' has no verified evidence" in err
+    assert "example_agent" not in err  # messages name row ids, never paths
+    assert not (tmp_path / "dist").exists()
+
+
+def test_verify_evidence_writes_hashes_only(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    repo = tmp_path / "agent"
+    for rel in ("src/example_agent/handler.py", "deploy/example_agent/main.tf"):
+        (repo / rel).parent.mkdir(parents=True, exist_ok=True)
+        (repo / rel).write_text("# example\n", encoding="utf-8")
+    git = ["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@example.com"]
+    for cmd in (["init", "-q"], ["add", "."], ["commit", "-q", "-m", "x"]):
+        subprocess.run([*git, *cmd], check=True, capture_output=True)
+    out = tmp_path / "evidence.json"
+    code = main(
+        [
+            "verify-evidence",
+            "--source",
+            "fixture",
+            "--fixture",
+            str(FIX / "valid.json"),
+            "--config",
+            str(FIX / "site.yaml"),
+            "--project",
+            "private-proj",
+            "--repo",
+            str(repo),
+            "--out",
+            str(out),
+            "--today",
+            "2027-02-01",
+        ]
+    )
+    captured = capsys.readouterr()
+    assert code == 0
+    written = json.loads(out.read_text(encoding="utf-8"))
+    assert set(written["projects"]["private-proj"]["rows"]) == {"priv-failure", "priv-where"}
+    for text in (out.read_text(encoding="utf-8"), captured.out, captured.err):
+        assert "example_agent" not in text and "handler.py" not in text
+    # The written snapshot satisfies the fixture build.
+    args = _args(FIX / "valid.json", tmp_path / "dist", "--evidence", str(out))
+    assert main(args) == 0

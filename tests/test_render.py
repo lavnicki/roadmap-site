@@ -238,24 +238,39 @@ def test_header_title_and_metas_state_the_current_role(data: PublishedData, tmp_
     assert "AI Data Engineer" not in top and "→" not in top
     for course in data.courses:
         assert course.name not in top
-    assert (
-        "<title>Lucas Lavnicki – Senior Data Engineer · Data platforms &amp; infrastructure" in html
-    )
-    assert 'data-title-pt="Lucas Lavnicki – Senior Data Engineer · Plataformas de dados' in html
+    assert "<title>Lucas Lavnicki – Senior Data Engineer</title>" in html
+    assert 'data-title-pt="Lucas Lavnicki – Senior Data Engineer"' in html
     assert '<meta property="og:type" content="website">' in html
     assert f'<meta property="og:url" content="{real.base_url}">' in html
-    assert '<meta property="og:title" content="Lucas Lavnicki – Senior Data Engineer' in html
-    assert '<p class="subtitle mono">Plataformas de dados e infraestrutura</p>' in html
+    assert '<meta property="og:title" content="Lucas Lavnicki – Senior Data Engineer">' in html
+    assert 'class="subtitle' not in html and 'class="platform' not in html
     case = (out / "cases/private-proj.html").read_text(encoding="utf-8")
     assert f'<meta property="og:url" content="{real.base_url}cases/private-proj.html">' in case
-    chips = re.search(r'<ul class="platform mono"[^>]*>(.*?)</ul>', html, flags=re.S)
-    assert chips is not None
-    assert re.findall(r"<li>(.*?)</li>", chips.group(1))[:4] == [
-        "AWS",
-        "Databricks",
-        "Spark",
-        "Terraform",
-    ]
+
+
+def test_hero_intro_and_meta_come_from_the_sheet(site: tuple[Path, list[Path]]) -> None:
+    html = (site[0] / "index.html").read_text(encoding="utf-8")
+    meta = "Example meta description of the portfolio."
+    assert f'<meta name="description" content="{meta}">' in html
+    assert f'<meta property="og:description" content="{meta}">' in html
+    blocks = _blocks(html)
+    assert '<p class="summary">Example work introduction.</p>' in blocks["en"]
+    assert '<p class="summary">Example direction introduction.</p>' in blocks["en"]
+    # PT text where the sheet has it, EN fallback otherwise.
+    assert '<p class="summary">Introdução de trabalho de exemplo.</p>' in blocks["pt"]
+    assert '<p class="summary">Example direction introduction.</p>' in blocks["pt"]
+
+
+def test_hero_hides_empty_intro_and_meta_falls_back(data: PublishedData, tmp_path: Path) -> None:
+    empty = data.profile.model_copy(
+        update={"intro_direction": "", "meta": "", "meta_pt": None, "intro_work_pt": None}
+    )
+    out = tmp_path / "dist"
+    render_site(data.model_copy(update={"profile": empty}), CONFIG, CONTENT, out)
+    html = (out / "index.html").read_text(encoding="utf-8")
+    assert html.count('<p class="summary">Example work introduction.</p>') == 2
+    assert "Example direction introduction." not in html
+    assert '<meta name="description" content="Example work introduction.">' in html
 
 
 def _card(html: str, comp_id: str) -> str:

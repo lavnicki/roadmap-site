@@ -16,7 +16,7 @@ FIXTURE = Path(__file__).parent / "fixtures" / "valid.json"
 def previous(hours: float = 6.5) -> PublishedData:
     return PublishedData(
         data_updated_at=datetime.date(2027, 1, 1),
-        profile=Profile(name="N", headline="H", summary="S", links=[]),
+        profile=Profile(name="N", headline="H", links=[]),
         kpis=Kpis(
             hours_done=hours,
             hours_planned_total=hours,

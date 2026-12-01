@@ -1,29 +1,17 @@
 name: "Lucas Lavnicki"
 headline: "Senior Data Engineer"
-subtitle: "Data platforms & infrastructure"
-summary: "Senior Data Engineer focused on data platforms and infrastructure: reliable batch and streaming pipelines on Databricks, Snowflake, Spark and AWS, deploys automated behind quality gates, and cloud infrastructure as code. The data and AI workloads I build, from analytics to LLM pipelines with evals and guardrails, run on top of that platform. This page is one of those pipelines, rebuilt every day from a private sheet."
 links:
   - { label: "LinkedIn", url: "https://www.linkedin.com/in/lucas-lavnicki-data-engineer" }
   - { label: "GitHub", url: "https://github.com/lavnicki" }
 languages: ["English: B2 · ongoing coaching (speaking & writing)"]
 pt:
   headline: "Senior Data Engineer"
-  subtitle: "Plataformas de dados e infraestrutura"
-  summary: "Senior Data Engineer focado em plataformas de dados e infraestrutura: pipelines batch e streaming confiáveis em Databricks, Snowflake, Spark e AWS, deploys automatizados atrás de gates de qualidade e infraestrutura em nuvem como código. Os workloads de dados e IA que construo, de analytics a pipelines com LLMs, evals e guardrails, rodam em cima dessa plataforma. Esta página é um desses pipelines, reconstruída todo dia a partir de uma planilha privada."
   languages: ["Inglês: B2 · coaching contínuo (fala e escrita)"]
-# Skill chips, in display order: platform and infrastructure first (spec R2).
-platform:
-  - AWS
-  - Databricks
-  - Spark
-  - Terraform
-  - CI/CD (GitHub Actions)
-  - Data quality gates
-  - Spec-driven development
-  - LLMs
-  - Evals & guardrails
 start_year: 2026
 studying_since: 2026-09-01
 chart_min_weeks: 4
 base_url: "https://lavnicki.github.io/roadmap-site/"
 repo_url: "https://github.com/lavnicki/roadmap-site"
+project_metrics:
+  roadmap-site: { tests: site_tests, evals: leak_cases }
+  job-search-agent: { tests: agent_tests, evals: agent_eval_cases }

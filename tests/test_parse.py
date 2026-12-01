@@ -14,8 +14,16 @@ from roadmap.parse import infer_dates, parse_ptbr_number, parse_sheets, parse_st
 FIXTURE = Path(__file__).parent / "fixtures" / "valid.json"
 
 
-def load() -> dict[str, list[list[str]]]:
+def load_full() -> dict[str, list[list[str]]]:
+    """The fixture as stored: 21-column Publico header with every evidence-layer row."""
     return json.loads(FIXTURE.read_text(encoding="utf-8"))
+
+
+def load() -> dict[str, list[list[str]]]:
+    """The pre-layers view of the fixture: the 18-column header and the original 12 rows."""
+    d = load_full()
+    d["publico"] = [row[:18] for row in d["publico"][:13]]
+    return d
 
 
 @pytest.mark.parametrize(
@@ -190,6 +198,20 @@ def test_modules_problems() -> None:
         ("Spark & Databricks", 5, "Q4"),
     ]
     assert [m.number for m in parsed.modules] == [1, 2, 4]
+
+
+def test_full_fixture_enables_layers() -> None:
+    parsed, issues = parse_sheets(RawSheets(**load_full()), 2026)
+    assert issues == []
+    assert parsed.layers_enabled is True
+    tipos = {p.tipo for p in parsed.publico}
+    assert {"perfil", "evidencia", "skill", "infra"} <= tipos
+    assert {p.tipo_competencia for p in parsed.publico if p.tipo == "competencia"} == {
+        "experience",
+        "practice",
+        "learning",
+    }
+    assert [p.demo_url for p in parsed.publico if p.demo_url] == ["https://demo.example.com/agent"]
 
 
 def test_publico_problems() -> None:

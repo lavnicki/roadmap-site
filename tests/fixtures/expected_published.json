@@ -8,6 +8,20 @@
       ],
       "description": "Building batch and event data platforms.",
       "description_pt": null,
+      "evidence": [
+        {
+          "text": "Example evidence one.",
+          "text_pt": "Evidência de exemplo um."
+        },
+        {
+          "text": "Example evidence two.",
+          "text_pt": null
+        },
+        {
+          "text": "Example evidence three.",
+          "text_pt": null
+        }
+      ],
       "hours_done": 23.0,
       "hours_planned": 28.0,
       "id": "data-platforms",
@@ -16,6 +30,7 @@
       "name_pt": null,
       "order": 1,
       "pct": null,
+      "practice_links": [],
       "projects": [
         "public-proj"
       ],
@@ -25,6 +40,7 @@
       "courses": [],
       "description": "Building data pipelines for LLM applications.",
       "description_pt": null,
+      "evidence": [],
       "hours_done": 0.0,
       "hours_planned": 0.0,
       "id": "llm-engineering",
@@ -33,7 +49,31 @@
       "name_pt": null,
       "order": 2,
       "pct": null,
+      "practice_links": [],
       "projects": [
+        "private-proj"
+      ],
+      "status": "In progress"
+    },
+    {
+      "courses": [],
+      "description": "Practicing delivery in personal projects.",
+      "description_pt": null,
+      "evidence": [],
+      "hours_done": 0.0,
+      "hours_planned": 0.0,
+      "id": "practice-comp",
+      "kind": "practice",
+      "name": "Cloud Practice",
+      "name_pt": "Prática em Nuvem",
+      "order": 4,
+      "pct": null,
+      "practice_links": [
+        "public-proj",
+        "private-proj"
+      ],
+      "projects": [
+        "public-proj",
         "private-proj"
       ],
       "status": "In progress"
@@ -121,6 +161,10 @@
   "operations": null,
   "profile": {
     "headline": "Senior Data Engineer",
+    "intro_direction": "Example direction introduction.",
+    "intro_direction_pt": null,
+    "intro_work": "Example work introduction.",
+    "intro_work_pt": "Introdução de trabalho de exemplo.",
     "links": [
       {
         "label": "LinkedIn",
@@ -131,45 +175,103 @@
         "url": "https://github.com/TODO"
       }
     ],
+    "meta": "Example meta description of the portfolio.",
+    "meta_pt": "Descrição de exemplo do portfólio.",
     "name": "Lucas Lavnicki",
-    "subtitle": "Data platforms & infrastructure",
-    "summary": "TODO: 1–2 sentences in English."
+    "skills": [
+      "Example Skill A",
+      "Example Skill B"
+    ]
   },
   "projects": [
     {
       "case_path": null,
       "competencies": [
-        "data-platforms"
+        "data-platforms",
+        "practice-comp"
       ],
+      "demo_url": null,
       "description": "A public demo pipeline.",
       "description_pt": null,
+      "eval_cases": 2,
       "id": "public-proj",
+      "infra": [
+        {
+          "aspect": "where",
+          "evidence_url": "https://github.com/example/public-proj/blob/main/.github/workflows/publish.yml",
+          "id": "pub-where",
+          "text": "Example where claim.",
+          "text_pt": null
+        },
+        {
+          "aspect": "deploy",
+          "evidence_url": "https://github.com/example/public-proj/blob/main/.github/workflows/ci.yml",
+          "id": "pub-deploy-1",
+          "text": "Example deploy claim one.",
+          "text_pt": null
+        },
+        {
+          "aspect": "deploy",
+          "evidence_url": "https://github.com/example/public-proj/blob/main/.github/workflows/publish.yml",
+          "id": "pub-deploy-2",
+          "text": "Example deploy claim two.",
+          "text_pt": null
+        },
+        {
+          "aspect": "permissions",
+          "evidence_url": "https://github.com/example/public-proj/blob/main/infra/wif.tf",
+          "id": "pub-permissions",
+          "text": "Example permissions claim.",
+          "text_pt": "Afirmação de permissões de exemplo."
+        }
+      ],
       "repo_url": "https://github.com/example/public-proj",
       "stack": [
         "Python",
         "Airflow"
       ],
+      "tests": 250,
       "title": "Public Project",
       "title_pt": null
     },
     {
       "case_path": "cases/private-proj.html",
       "competencies": [
-        "llm-engineering"
+        "llm-engineering",
+        "practice-comp"
       ],
+      "demo_url": "https://demo.example.com/agent",
       "description": "A private agent project.",
       "description_pt": null,
+      "eval_cases": 12,
       "id": "private-proj",
+      "infra": [
+        {
+          "aspect": "where",
+          "evidence_url": null,
+          "id": "priv-where",
+          "text": "Example where claim.",
+          "text_pt": null
+        },
+        {
+          "aspect": "failure",
+          "evidence_url": null,
+          "id": "priv-failure",
+          "text": "Example failure claim.",
+          "text_pt": null
+        }
+      ],
       "repo_url": null,
       "stack": [
         "Python",
         "LLM"
       ],
+      "tests": 40,
       "title": "Private Project",
       "title_pt": null
     }
   ],
-  "schema_version": 2,
+  "schema_version": 3,
   "weekly": [
     {
       "hours_done_cum": 5.0,

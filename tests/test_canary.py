@@ -60,6 +60,8 @@ def _build(tmp_path: Path, fixture: Path, *extra: str) -> tuple[int, Path, Path]
             str(FIX / "content"),
             "--today",
             "2027-02-01",
+            "--evidence",
+            str(FIX / "evidence.json"),
             "--out",
             str(out),
             "--snapshot",

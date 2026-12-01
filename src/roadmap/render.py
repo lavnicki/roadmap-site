@@ -108,26 +108,34 @@ def missing_pt_content(data: PublishedData, content_dir: Path) -> list[str]:
 
 
 def _profile(data: PublishedData, config: SiteConfig, lang: str) -> dict[str, object]:
-    """Headline, summary and languages for one language; EN text when PT is not configured."""
-    if lang == "pt" and config.pt is not None:
+    """Headline, intro texts and languages for one language; EN text when PT is missing."""
+    prof = data.profile
+    if lang == "pt":
         return {
-            "headline": config.pt.headline,
-            "subtitle": config.pt.subtitle or data.profile.subtitle,
-            "summary": config.pt.summary,
-            "languages": config.pt.languages,
+            "headline": config.pt.headline if config.pt is not None else prof.headline,
+            "intro_work": prof.intro_work_pt or prof.intro_work,
+            "intro_direction": prof.intro_direction_pt or prof.intro_direction,
+            "languages": config.pt.languages if config.pt is not None else config.languages,
         }
     return {
-        "headline": data.profile.headline,
-        "subtitle": data.profile.subtitle,
-        "summary": data.profile.summary,
+        "headline": prof.headline,
+        "intro_work": prof.intro_work,
+        "intro_direction": prof.intro_direction,
         "languages": config.languages,
     }
 
 
+def _meta(data: PublishedData, lang: str = "en") -> str:
+    """Meta description: the ``meta`` row (PT falls back to EN), else the work introduction."""
+    prof = data.profile
+    if lang == "pt":
+        return prof.meta_pt or prof.meta or prof.intro_work_pt or prof.intro_work
+    return prof.meta or prof.intro_work
+
+
 def _page_title(config: SiteConfig, prof: Mapping[str, object]) -> str:
-    """``Name – Headline · Subtitle`` for <title> and og:title (spec R1)."""
-    head = f"{config.name} – {prof['headline']}"
-    return f"{head} · {prof['subtitle']}" if prof["subtitle"] else head
+    """``Name – Headline`` for <title> and og:title (spec R1)."""
+    return f"{config.name} – {prof['headline']}"
 
 
 def _blocks(strings: dict[str, dict[str, str]], **per_lang: object) -> list[dict[str, object]]:
@@ -198,6 +206,7 @@ def render_site(
         title_en=_page_title(config, _profile(data, config, "en")),
         title_pt=_page_title(config, _profile(data, config, "pt")),
         og_url=config.base_url,
+        meta_en=_meta(data),
         courses={c.id: c for c in data.courses},
         projects={p.id: p for p in data.projects},
         home_diagram=HOME_DIAGRAM if HOME_DIAGRAM in available else None,
