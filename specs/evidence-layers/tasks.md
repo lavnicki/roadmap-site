@@ -9,7 +9,7 @@ forbidden terms. Every new user-facing string exists in EN and PT in `config/str
   - files: `specs/evidence-layers/{spec,design,tasks}.md`
   - done when: approved by the owner (2026-12-01)
 
-- [ ] **T2 Parse the 21-column `Publico` header** — covers [R2, R3, R5, R6, R8] — tier: standard
+- [x] **T2 Parse the 21-column `Publico` header** — covers [R2, R3, R5, R6, R8] — tier: standard
   - files: `src/roadmap/extract.py` (range `Publico!A1:U`), `src/roadmap/parse.py`, `src/roadmap/models.py`
     (`PublicoRow` only), `tests/test_parse.py`, `tests/test_extract.py`, `docs/publico-template.csv`
   - inputs/outputs: `PUBLICO_HEADER` gains `evidencia`, `aspecto`, `demo_url` (S, T, U); the current 18-column
@@ -48,9 +48,9 @@ forbidden terms. Every new user-facing string exists in EN and PT in `config/str
   - done when: one passing and one failing test per rule; rules requiring rows are silent with the 18-column
     header — test: `pytest tests/test_validate.py tests/test_content.py`
 
-- [ ] **T4 Evidence check and `verify-evidence`** — covers [R6] — tier: strong — (depends on T2)
+- [x] **T4 Evidence check and `verify-evidence`** — covers [R6] — tier: strong — (depends on T2)
   - files: `src/roadmap/evidence.py` (new), `src/roadmap/cli.py`, `data/evidence.json` (new, empty structure
-    `{"generated_at": null, "source_commit": null, "projects": {}}`), `tests/test_evidence.py` (new),
+    `{"projects": {}}`), `tests/test_evidence.py` (new),
     `.gitattributes` if needed for LF
   - inputs/outputs:
     - `evidence_hash(row_id: str, path: str) -> str` = sha256 hex of `f"{row_id}\n{path}"` (UTF-8).
@@ -61,8 +61,8 @@ forbidden terms. Every new user-facing string exists in EN and PT in `config/str
       `snapshot["projects"][project][row_id] == evidence_hash(row_id, path)`, else Q5
       `infra '<id>' has no verified evidence; run roadmap verify-evidence`.
     - `verify_private(rows, project_id, repo: Path) -> dict`: checks every public `infra` row of that project
-      exists as a file under `repo` (resolved path stays inside `repo`), returns the snapshot dict with
-      `generated_at` (today) and `source_commit` (`git -C repo rev-parse --short HEAD`). Missing file → error
+      exists as a file under `repo` (resolved path stays inside `repo`), returns the snapshot with
+      `projects[<id>] = {"rows": {...}, "generated_at": today, "source_commit": git -C repo rev-parse --short HEAD}`. Missing file → error
       naming the row id only, exit 1, nothing written.
     - CLI: `roadmap verify-evidence --project <id> --repo <path> [--source sheets|fixture --fixture F]
       [--out data/evidence.json]`; writes sorted JSON, LF, `ensure_ascii=False`, indent 2; other projects'

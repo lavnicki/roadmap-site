@@ -63,6 +63,7 @@ class Bullet(_Model):
     text: str
     text_pt: str | None = None
 
+
 class InfraClaim(_Model):
     id: str
     aspect: Literal["where", "provisioning", "deploy", "permissions", "failure"]
@@ -120,7 +121,8 @@ Loading a v2 snapshot as `previous` must work: a `model_validator(mode="before")
 - **Decision:** (b) + (b2). Public repository (this one): the path must be a tracked file in the checkout; the
   claim links to `repo_url/blob/main/<path>`. Private repository: `roadmap verify-evidence --project <id>
   --repo <path>` (owner's machine) checks each path exists and writes `data/evidence.json` with
-  `{project: {row_id: sha256(row_id + "\n" + path)}, generated_at, source_commit}`; the build recomputes the hash
+  `{"projects": {<project>: {"rows": {<row_id>: sha256(row_id + "\n" + path)}, "generated_at",
+  "source_commit"}}}`; the build recomputes the hash
   from the sheet and requires a match. Missing evidence, unknown aspect, a path with `..` or a leading `/`, or
   future-work wording block the deploy.
 - **Consequences:** no new credential in the public pipeline. The owner re-runs `verify-evidence` after changing
