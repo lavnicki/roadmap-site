@@ -15,7 +15,7 @@
 <p class="headline">{{ prof.headline }}</p>
 {% if prof.intro_work %}<p class="summary">{{ prof.intro_work }}</p>{% endif %}{% if prof.intro_direction %}<p class="summary">{{ prof.intro_direction }}</p>{% endif %}
 <ul class="links">
-{% for link in data.profile.links %}<li><a class="button" href="{{ link.url }}" rel="noopener">{{ link.label }} <span aria-hidden="true">&#8599;</span></a></li>
+{% for link in data.profile.links %}<li><a class="button" href="{{ link.url }}" target="_blank" rel="noopener">{{ link.label }} <span aria-hidden="true">&#8599;</span><span class="sr-only"> {{ t["link.new_tab"] }}</span></a></li>
 {% endfor %}</ul>
 {% if prof.languages %}
 <ul class="languages" aria-label="{{ t['hero.languages_label'] }}">
