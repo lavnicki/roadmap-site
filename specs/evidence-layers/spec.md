@@ -63,7 +63,10 @@ Success metric (checked on the built site, both languages, and on the live site 
   - `experience`: label `Production experience`; no percentage, hours meter or progress bar; 3–4 evidence
     bullets (`evidencia` rows); linked courses listed as "deepening" with the course's own progress.
   - `practice`: label `Practicing in personal projects`; no percentage; links to the `How it runs` section of
-    each linked project.
+    each linked project. *Revision 2026-12-01:* each link is a button-style block (project title plus a mono
+    `How it runs →` hint), not bare underlined text, and a competency card is as tall as its own content
+    (it does not stretch to the height of the tallest card in its row). A project card's `How it runs` link is a
+    button like its other actions.
   - `learning`: label `Ongoing study`; percentage allowed; courses and projects as today.
 - **R4 No aggregated numbers (CR-4)**: Given the built site, then there is no top numbers block. Hours studied
   and "Studying since" appear only in the courses section. Test and eval counts appear only inside the card of
@@ -85,7 +88,8 @@ Success metric (checked on the built site, both languages, and on the live site 
   paragraph, at most four bullets, one sentence saying the code was written with AI coding agents under the
   owner's specification, design and review, the site's `How it runs` claims (R6) and the diagram last. The words
   "Change management" and "Observability" do not appear as headings.
-- **R8 Agent demo link**: Given a project with `demo_url`, then its card and case page show a `Live demo` link.
+- **R8 Agent demo link**: Given a project with `demo_url`, then its card and case page show a `Try the demo`
+  link (PT `Testar a demo`). *Revision 2026-12-01:* was `Live demo`, which read as a video or a live session.
 
 ## Non-functional requirements
 

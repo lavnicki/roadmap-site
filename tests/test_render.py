@@ -504,6 +504,8 @@ def test_practice_links_resolve_in_both_languages(site: tuple[Path, list[Path]])
             page, _, anchor = href.partition("#")
             assert anchor in page_ids[page.split("?")[0]], href
         assert f"#how-it-runs-public-proj{suffix}" in links
+        assert card.count('class="link-block"') == 2  # ADR-37
+        assert ("How it runs" if lang == "en" else "Como roda") in card
         assert any(link.startswith("cases/private-proj.html") for link in links)
     # Every in-page "#..." link on both pages points to an id that exists on that page.
     for html, ids in ((index, page_ids[""]), (case, page_ids["cases/private-proj.html"])):
@@ -530,11 +532,16 @@ def test_project_counts_demo_and_how_it_runs_links(data: PublishedData, tmp_path
         assert "Built with" in card or "Feito com" in card
         if "Private Project" in card:
             assert 'href="https://demo.example.com/agent" rel="noopener"' in card
-            assert "Live demo" in card or "Demo ao vivo" in card
+            assert "Try the demo" in card or "Testar a demo" in card
+            assert "Live demo" not in card and "Demo ao vivo" not in card
             assert "cases/private-proj.html" in card and "#how-it-runs" in card
+            # ADR-37: "How it runs" is a button like the other card actions.
+            case_button = r'<a class="button" href="cases/private-proj.html[^"]*#how-it-runs'
+            assert re.search(case_button, card)
         else:
             assert "demo.example.com" not in card and "counts" not in card
             assert "#how-it-runs-public-proj" in card
+            assert re.search(r'<a class="button" href="#how-it-runs-public-proj', card)  # ADR-37
 
 
 def test_project_counts_partial(data: PublishedData, tmp_path: Path) -> None:

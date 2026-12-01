@@ -9,7 +9,7 @@
   },
   "layout": { "mode": "grid", "cols": 5, "cellW": 150, "gapX": 56, "gapY": 70 },
   "components": [
-    { "id": "llm", "type": "external", "label": "LLM provider", "sublabel": "Claude API or Ollama", "row": 0, "col": 0 },
+    { "id": "llm", "type": "external", "label": "LLM provider", "sublabel": "Claude Code or API", "row": 0, "col": 0 },
     { "id": "scorer", "type": "backend", "label": "LLM scorer", "sublabel": "may only add limits", "row": 0, "col": 1 },
     { "id": "worker", "type": "backend", "label": "PC worker", "sublabel": "polls the app", "row": 0, "col": 2 },
     { "id": "apply", "type": "security", "label": "Apply step", "sublabel": "filter again, live page", "row": 0, "col": 3 },

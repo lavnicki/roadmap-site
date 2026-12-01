@@ -199,7 +199,33 @@ forbidden terms. Every new user-facing string exists in EN and PT in `config/str
   - done when: reserved-domain addresses pass `audit-repo`; other addresses and reserved-domain commit authors
     are still reported — test: `pytest tests/test_audit.py`, `roadmap eval-leaks`, `roadmap audit-repo --strict-authors`
 
+- [x] **T16 Practice links as blocks; competency cards sized to content** — covers [R3] — tier: main session
+  - files: `templates/partials/competency_card.html`, `static/style.css`, `tests/test_render.py`, `tests/test_style.py`
+  - follow: ADR-37
+  - done when: practice links render as `a.link-block` with the title and the `How it runs` hint in EN and PT;
+    `.card.layer` has `align-self: start`; `.card-head` wraps so a long status pill stays inside the card —
+    test: `pytest tests/test_render.py tests/test_style.py`
+
+- [x] **T17 Demo link reads "Try the demo"** — covers [R8] — tier: main session
+  - files: `config/strings.yaml` (`project.demo` EN/PT), `tests/test_render.py`
+  - done when: card and case page show `Try the demo` / `Testar a demo`; no `Live demo` left in templates or
+    strings — test: `pytest tests/test_render.py`
+
+- [x] **T18 Agent case and diagram without Ollama** — covers [R5, NFR Bilingual] — tier: main session
+  - files: `content/cases/job-search-agent.md`, `content/cases/job-search-agent.pt.md`,
+    `diagrams/job-search-agent.architecture.json` (node `llm` sublabel), `static/diagrams/job-search-agent.svg`,
+    `static/diagrams/job-search-agent-light.svg`; sheet row `job-search-agent` (F, L, Q) updated by the main
+    session on 2026-12-01: the agent scores with Claude via Claude Code (subscription) or the API.
+  - follow: ADR-12
+  - done when: no "Ollama" in content, diagrams or the published snapshot after the next publish —
+    test: `pytest`, `roadmap eval-leaks`
+
+- [x] **T19 Project card "How it runs" as a button** — covers [R3, R6] — tier: main session
+  - files: `templates/partials/project_card.html`, `tests/test_render.py`
+  - follow: ADR-37
+  - done when: both project cards render `How it runs` as `a.button` in EN and PT — test: `pytest tests/test_render.py`
+
 ## Count per tier
 
-standard 7 (T2, T3, T5, T6, T7, T8, T10) · strong 1 (T4) · light 1 (T12) · main session 4 (T1, T9, T11, T14) ·
+standard 7 (T2, T3, T5, T6, T7, T8, T10) · strong 1 (T4) · light 1 (T12) · main session 9 (T1, T9, T11, T14, T15, T16, T17, T18, T19) ·
 manual owner 1 (T13).

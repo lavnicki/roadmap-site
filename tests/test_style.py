@@ -107,3 +107,9 @@ def test_text_and_status_colors_meet_aa(theme: str, fg: str, bg: str) -> None:
     palette = DARK if theme == "dark" else LIGHT
     ratio = contrast(palette[fg], palette[bg])
     assert ratio >= 4.5, f"{theme}: {fg} on {bg} is {ratio:.2f}:1"
+
+
+def test_competency_cards_size_to_content() -> None:
+    """ADR-37: a competency card does not stretch to the tallest card in its row."""
+    assert re.search(r"\.card\.layer\s*\{[^}]*align-self:\s*start", CSS)
+    assert re.search(r"\.link-block\s*\{", CSS)

@@ -162,7 +162,7 @@ section { margin-top: 64px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; margin-top: 16px; }
 .card { padding: 20px; transition: border-color 0.2s, transform 0.2s; }
 .card:hover { border-color: var(--line-2); transform: translateY(-2px); }
-.card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+.card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
 .card h3 { font-size: 1.2rem; }
 .card h4 { font-size: 0.75rem; color: var(--violet); margin: 18px 0 6px; font-weight: 500; }
 .card p { color: var(--text-2); }
@@ -201,6 +201,16 @@ section.panel h3, details.panel h3 { font-size: 0.75rem; color: var(--violet); m
 .jobs > li { padding: 6px 0; border-top: 1px dashed var(--line); }
 .jobs > li:first-child { border-top: 0; }
 .job-name { font-weight: 600; }
+/* Practice links (ADR-37): one block per project; competency cards size to their content. */
+.card.layer { align-self: start; }
+.link-blocks { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.link-block {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 10px;
+  border: 1px solid var(--line-2); background: var(--bg-2); color: var(--text); text-decoration: none;
+}
+a.link-block:hover { border-color: var(--cyan); }
+.link-title { font-weight: 600; font-size: 0.95rem; line-height: 1.35; }
+.link-hint { font-size: 0.75rem; color: var(--cyan); }
 details { margin-top: 6px; }
 summary { cursor: pointer; color: var(--muted); font-size: 0.8rem; }
 .tasks { list-style: none; padding: 0; margin: 8px 0 0; counter-reset: task; }

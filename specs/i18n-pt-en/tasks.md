@@ -69,12 +69,13 @@ Conventions: run `pytest`, `ruff check .`, `ruff format --check .` before each c
   - do not touch: other workflow steps, auth.
   - done when: `tests/test_cli.py` covers both outputs with a temp summary file — test: `pytest tests/test_cli.py`.
 
-- [ ] T11 Sheet columns (owner, manual) — covers [R3] — tier: light — (depends on T1 merged)
+- [x] T11 Sheet columns (owner, manual) — covers [R3] — tier: light — (depends on T1 merged)
   - Add headers `nome_pt` (P1) and `descricao_pt` (Q1) in `Publico`; fill the published rows (Claude can draft). Done when the next publish has no PT warnings.
 
 - [x] T12 Docs — covers [R6] — tier: light — (depends on T9)
   - files: `README.md` (sheet layout and the PT columns, the toggle, the script policy), `specs/roadmap-site/spec.md` (a "revision 2026-11-30" note pointing to this spec).
   - done when: README describes columns P/Q and `?lang=pt`.
 
-- [ ] T13 Verify on the live site — covers [R1, R2, R5] — tier: strong — (depends on all)
+- [x] T13 Verify on the live site — covers [R1, R2, R5] — tier: strong — (depends on all)
   - After merge and publish: `?lang=pt`, toggle, no-JS view, devtools shows no CSP violation, `roadmap audit-live` green.
+  - Done 2026-12-01: owner checked EN/PT and the toggle in a real browser; T11 columns P/Q filled with no PT warnings.

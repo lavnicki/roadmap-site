@@ -41,5 +41,6 @@ Conventions: run `pytest`, `ruff check .`, `ruff format --check .` before each c
 - [x] T8 Docs — tier: light — (depends on T6)
   - files: `README.md` ("the only script is `lang.js`, which handles the language and theme toggles"; diagrams need a `-light.svg` export), `specs/i18n-pt-en/spec.md` (revision note pointing here).
 
-- [ ] T9 PR, screenshots, publish, live check — covers [all] — tier: strong — (depends on all)
+- [x] T9 PR, screenshots, publish, live check — covers [all] — tier: strong — (depends on all)
   - Screenshots (or description) of home and case page in light and dark, desktop and mobile; full suite + `roadmap eval-leaks` in the PR. After merge: `git pull --rebase`, `gh workflow run publish.yml -R lavnicki/roadmap-site`, check the live site in both themes and `roadmap audit-live` green.
+  - Done 2026-12-01: PR #16 merged and published; owner checked light and dark on the live site.
