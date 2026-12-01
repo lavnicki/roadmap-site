@@ -84,7 +84,7 @@
       "status": "In progress"
     }
   ],
-  "data_updated_at": "2026-11-30",
+  "data_updated_at": "2026-12-01",
   "delivery": {
     "agent_adrs": 21,
     "agent_eval_cases": 137,
@@ -96,7 +96,7 @@
     "leak_recall": 1.0,
     "projects_published": 2,
     "site_tests": 311,
-    "tasks_since_launch": 42
+    "tasks_since_launch": 45
   },
   "kpis": {
     "courses_done": 1,
@@ -107,8 +107,8 @@
     "study_start": "2026-09-01"
   },
   "operations": {
-    "deploys_succeeded": 16,
-    "fetched_at": "2026-11-30",
+    "deploys_succeeded": 17,
+    "fetched_at": "2026-12-01",
     "first_deploy": "2026-11-27"
   },
   "profile": {
