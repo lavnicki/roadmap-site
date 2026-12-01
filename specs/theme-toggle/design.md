@@ -43,7 +43,7 @@ Three layers, each one working without the next:
 | `--cyan` | `#22d3ee` | `#0e7490` |
 | `--violet` | `#a78bfa` | `#6d28d9` |
 | `--green` | `#34d399` | `#047857` |
-| `--amber` | `#fbbf24` | `#b45309` |
+| `--amber` | `#fbbf24` | `#92400e` |
 | `--link-hover` | `#67e8f9` | `#155e75` |
 | `--diagram-bg` | `#05070d` | `#ffffff` |
 
