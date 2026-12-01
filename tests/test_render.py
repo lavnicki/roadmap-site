@@ -75,7 +75,7 @@ def test_provision_is_the_first_pipeline_step(site: tuple[Path, list[Path]]) -> 
 
 def test_no_forbidden_text_anywhere(site: tuple[Path, list[Path]]) -> None:
     for path in site[1]:
-        assert "Interno X" not in path.read_text(encoding="utf-8")
+        assert b"Interno X" not in path.read_bytes()  # bytes: includes the preview PNG
 
 
 def test_case_page_links(site: tuple[Path, list[Path]]) -> None:

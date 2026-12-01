@@ -73,6 +73,10 @@ _SAFE_DATA_URI = re.compile(r"^data:image/svg\+xml[,;]", re.I)
 
 # The only script a page may load is the language toggle, from the site itself (ADR-19).
 ALLOWED_SCRIPT_FILES = frozenset({"lang.js"})
+# The link preview image (spec link-preview, ADR-38): the only binary file a deploy may hold.
+ALLOWED_BINARY_FILES = frozenset({"og-image.png"})
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+_PNG_METADATA_CHUNKS = frozenset({b"tEXt", b"iTXt", b"zTXt", b"eXIf"})
 _ANY_SCRIPT_TAG = re.compile(r"<\s*script\b", re.I)
 _ALLOWED_SCRIPT_TAG = re.compile(r'<script src="(?:\.\./)*lang\.js" defer></script>')
 _HTML_EVENT_HANDLER = re.compile(r"<[a-z][^>]*\son[a-z]+\s*=", re.I)
@@ -243,6 +247,22 @@ def scan_document(
     return issues
 
 
+def scan_png(location: str, data: bytes) -> list[Issue]:
+    """ADR-38: the allowed image must be a well-formed PNG with no text or EXIF metadata."""
+    if not data.startswith(PNG_SIGNATURE):
+        return [_issue(location, "not a PNG file")]
+    pos = len(PNG_SIGNATURE)
+    while pos + 8 <= len(data):
+        length = int.from_bytes(data[pos : pos + 4], "big")
+        kind = data[pos + 4 : pos + 8]
+        if kind in _PNG_METADATA_CHUNKS:
+            return [_issue(location, f"PNG metadata chunk {kind.decode('ascii')}")]
+        if kind == b"IEND":
+            return []
+        pos += 12 + length
+    return [_issue(location, "truncated PNG file")]
+
+
 def scan_site_dir(
     site_dir: Path, terms: list[str], guardrails: Guardrails, literals: list[str] | None = None
 ) -> list[Issue]:
@@ -250,6 +270,9 @@ def scan_site_dir(
     issues: list[Issue] = []
     for path in sorted(p for p in Path(site_dir).rglob("*") if p.is_file()):
         rel = path.relative_to(site_dir).as_posix()
+        if rel in ALLOWED_BINARY_FILES:
+            issues += scan_png(rel, path.read_bytes())
+            continue
         if path.suffix not in guardrails.allowed_file_suffixes:
             issues.append(_issue(rel, f"unexpected file type '{path.suffix}'"))
             continue

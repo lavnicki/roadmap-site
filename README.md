@@ -2,6 +2,8 @@
 
 roadmap-site is a public portfolio site: competencies by evidence layer (production experience, practice in personal projects, ongoing study), courses, projects and the cases behind them. The site itself is a small gated, fail-closed data pipeline with a daily audit and a labeled eval suite for its own guardrail.
 
+**Live site:** https://lavnicki.github.io/roadmap-site/ (English, with a Portuguese toggle).
+
 The content is generated once a day from a private Google Sheet by a Python pipeline. The pipeline reads only the ranges it is allowed to read, validates them, keeps only the rows explicitly marked for publication, writes a JSON snapshot and renders a static HTML site with Jinja2, in English and Brazilian Portuguese on the same page. The only script is a small toggle for language and theme (`static/lang.js`). The site is published with GitHub Pages.
 
 If any validation or confidentiality check fails, nothing is published: the last valid version stays online and GitHub sends a failure notification.
@@ -28,7 +30,7 @@ flowchart LR
         X[extract<br/>read-only SA, keyless OIDC] --> PA[parse<br/>pt-BR, dates, status]
         PA --> V{validate<br/>RNF-Q 1-7}
         V -- failed --> F[job fails<br/>GitHub email<br/>tab/row/rule]
-        V -- ok --> T[transform<br/>allowlist + aggregates]
+        V -- ok --> T[transform<br/>allowlist + derived numbers]
         T --> K{confidentiality<br/>RNF-Q 8}
         K -- failed --> F
         K -- ok --> J[data/published.json]
@@ -48,10 +50,10 @@ The repository ships only synthetic data. You can build the whole site locally w
 ```bash
 pip install -e ".[dev]"
 pytest -q
-roadmap build --source fixture --fixture tests/fixtures/valid.json --config tests/fixtures/site.yaml --guardrails tests/fixtures/guardrails.yaml --content tests/fixtures/content --out dist --today 2027-02-01
+roadmap build --source fixture --fixture tests/fixtures/valid.json --config tests/fixtures/site.yaml --guardrails tests/fixtures/guardrails.yaml --content tests/fixtures/content --evidence tests/fixtures/evidence.json --out dist --today 2027-02-01
 ```
 
-The generated site is written to `dist/`. Open `dist/index.html` in a browser.
+The generated site is written to `dist/`. Open `dist/index.html` in a browser. The fixture has no Portuguese text for some rows, so the build prints `missing PT translation` warnings; they are expected. `tests/test_readme.py` runs this exact command, so it stays in sync with the CLI.
 
 ## Publishing setup
 
@@ -119,13 +121,13 @@ The site follows the system light/dark theme with CSS alone; a button next to `E
 - Without JavaScript the page follows the system theme and the button is hidden.
 - Each architecture diagram needs a light variant next to it, `static/diagrams/<name>-light.svg`, exported with Archify (`export-svg.mjs <finalize html> <name>-light.svg light`). Pages show it through `<picture>`; without the light file the dark diagram is shown in both themes.
 
+## Link preview
+
+Every page has `og:image` and `twitter:card` tags pointing to `og-image.png`, a 1200×627 card (spec `specs/link-preview`, ADR-38). Its text lives in `static/og/og-image.svg`; after changing it, run `python scripts/og_image.py` (needs Playwright with Chromium installed locally) and commit the new PNG and `static/og/og-image.svg.sha256`, otherwise CI fails. The PNG is the only binary file a deploy may contain, and the leak scan rejects it if it carries text or EXIF metadata.
+
 ## Maintenance
 
 GitHub disables scheduled workflows in public repositories after 60 days without repository activity. A publish commits the snapshot only when the published data changes, so if the sheet has not changed for about 50 days, push a commit to keep the schedule alive (re-enable the workflow in the Actions tab if GitHub already disabled it). If publishing has been failing for weeks, fix the cause and run the publish workflow manually from the **Actions** tab (`workflow_dispatch`).
-
-## Status
-
-Work in progress.
 
 ## Leak protection
 

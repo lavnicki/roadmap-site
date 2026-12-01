@@ -225,7 +225,13 @@ forbidden terms. Every new user-facing string exists in EN and PT in `config/str
   - follow: ADR-37
   - done when: both project cards render `How it runs` as `a.button` in EN and PT — test: `pytest tests/test_render.py`
 
+- [x] **T20 README ready for visitors** — covers [NFR Static HTML, docs] — tier: main session
+  - files: `README.md` (live-site link at the top; the fixture build command gains `--evidence
+    tests/fixtures/evidence.json`, without which it failed validation; the pipeline diagram says "derived numbers",
+    not "aggregates" (ADR-31); the stale "Status: Work in progress" section is removed), `tests/test_readme.py` (new)
+  - done when: the README's fixture command builds the site as written — test: `pytest tests/test_readme.py`
+
 ## Count per tier
 
-standard 7 (T2, T3, T5, T6, T7, T8, T10) · strong 1 (T4) · light 1 (T12) · main session 9 (T1, T9, T11, T14, T15, T16, T17, T18, T19) ·
+standard 7 (T2, T3, T5, T6, T7, T8, T10) · strong 1 (T4) · light 1 (T12) · main session 10 (T1, T9, T11, T14, T15, T16, T17, T18, T19, T20) ·
 manual owner 1 (T13).
