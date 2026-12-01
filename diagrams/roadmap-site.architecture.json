@@ -17,7 +17,7 @@
     { "id": "extract", "type": "backend", "label": "extract", "sublabel": "allowed ranges only" },
     { "id": "validate", "type": "security", "label": "gate 1: validate", "sublabel": "schema, quality, totals", "tag": "blocking" },
     { "id": "transform", "type": "security", "label": "gate 2: allowlist", "sublabel": "only rows marked public", "tag": "blocking" },
-    { "id": "metrics", "type": "backend", "label": "derived numbers", "sublabel": "tests, evals, deploys" },
+    { "id": "metrics", "type": "backend", "label": "derived numbers", "sublabel": "tests, evals" },
     { "id": "snapshot", "type": "database", "label": "published.json", "sublabel": "committed after a clean run" },
     { "id": "render", "type": "backend", "label": "render", "sublabel": "static HTML, EN and PT" },
     { "id": "guard", "type": "security", "label": "gate 3: leak scan", "sublabel": "terms, secrets, PII, links", "tag": "blocking" },
