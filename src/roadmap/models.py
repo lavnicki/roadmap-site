@@ -71,7 +71,9 @@ class PublicoRow(_Model):
     """One row of the Publico tab."""
 
     row: int
-    tipo: Literal["competencia", "curso", "projeto", "modulo"]
+    tipo: Literal[
+        "competencia", "curso", "projeto", "modulo", "perfil", "evidencia", "skill", "infra"
+    ]
     id: str
     publicar: bool
     ordem: int
@@ -89,7 +91,10 @@ class PublicoRow(_Model):
     horas_manual_total: float | None = None  # In progress: 'done/total'
     nome_pt: str | None = None
     descricao_pt: str | None = None
-    tipo_competencia: Literal["experience", "learning"] | None = None  # ADR-22
+    tipo_competencia: Literal["experience", "practice", "learning"] | None = None  # ADR-22, 28
+    evidencia: str | None = None
+    aspecto: Literal["where", "provisioning", "deploy", "permissions", "failure"] | None = None
+    demo_url: str | None = None
 
 
 class ParsedSheets(_Model):
@@ -99,6 +104,7 @@ class ParsedSheets(_Model):
     cronograma: list[CronogramaRow]
     modules: list[ModuleRow]
     publico: list[PublicoRow]
+    layers_enabled: bool = False  # Publico header is the 21-column one
 
 
 class Link(_Model):

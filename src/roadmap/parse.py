@@ -35,17 +35,22 @@ PUBLICO_HEADER = [
     "nome_pt",
     "descricao_pt",
     "tipo_competencia",
+    "evidencia",
+    "aspecto",
+    "demo_url",
 ]
-# Older sheet layouts: before the PT columns (15) and before tipo_competencia (17).
-_PUBLICO_HEADERS_LEGACY = (PUBLICO_HEADER[:15], PUBLICO_HEADER[:17])
-_KINDS = ("experience", "learning")
+# Older sheet layouts: before the PT columns (15), before tipo_competencia (17) and before
+# the evidence-layer columns (18).
+_PUBLICO_HEADERS_LEGACY = (PUBLICO_HEADER[:15], PUBLICO_HEADER[:17], PUBLICO_HEADER[:18])
+_KINDS = ("experience", "practice", "learning")
+_ASPECTOS = ("where", "provisioning", "deploy", "permissions", "failure")
 _TOTALS_LABELS = ["Horas planejadas", "Horas concluídas", "Horas não feitas"]
 _TAB_CRONOGRAMA = "Cronograma"
 _TAB_MODULES = "Spark & Databricks"
 _TAB_PUBLICO = "Publico"
 _NUMBER_RE = re.compile(r"^\d+(,\d+)?$")
 _DDMM_RE = re.compile(r"^\d{2}/\d{2}$")
-_TIPOS = ("competencia", "curso", "projeto", "modulo")
+_TIPOS = ("competencia", "curso", "projeto", "modulo", "perfil", "evidencia", "skill", "infra")
 _MAX_HOURS = 12.0
 
 
@@ -323,6 +328,9 @@ def _parse_publico(raw: list[list[str]], issues: list[Issue]) -> list[PublicoRow
         kind = c["tipo_competencia"].strip()
         if kind not in ("", *_KINDS):
             bad("Q5", f"invalid tipo_competencia {c['tipo_competencia']!r}")
+        aspecto = c["aspecto"].strip()
+        if aspecto not in ("", *_ASPECTOS):
+            bad("Q5", f"invalid aspecto {aspecto!r}")
         issues.extend(problems)
         if not problems:
             out.append(
@@ -347,6 +355,9 @@ def _parse_publico(raw: list[list[str]], issues: list[Issue]) -> list[PublicoRow
                     nome_pt=_opt(c["nome_pt"]),
                     descricao_pt=_opt(c["descricao_pt"]),
                     tipo_competencia=kind or None,  # type: ignore[arg-type]
+                    evidencia=_opt(c["evidencia"]),
+                    aspecto=aspecto or None,  # type: ignore[arg-type]
+                    demo_url=_opt(c["demo_url"]),
                 )
             )
     return out
@@ -359,5 +370,11 @@ def parse_sheets(raw: RawSheets, start_year: int) -> tuple[ParsedSheets, list[Is
     cronograma = _parse_cronograma(raw, start_year, issues)
     modules = _parse_modules(raw.modules, issues)
     publico = _parse_publico(raw.publico, issues)
-    parsed = ParsedSheets(totals=totals, cronograma=cronograma, modules=modules, publico=publico)
+    parsed = ParsedSheets(
+        totals=totals,
+        cronograma=cronograma,
+        modules=modules,
+        publico=publico,
+        layers_enabled=bool(raw.publico) and raw.publico[0] == PUBLICO_HEADER,
+    )
     return parsed, issues

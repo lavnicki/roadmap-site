@@ -276,16 +276,18 @@ def test_publico_wrong_header_still_errors() -> None:
     assert [(i.tab, i.rule, i.message) for i in issues] == [("Publico", "Q1", "unexpected header")]
 
 
-@pytest.mark.parametrize("width", [15, 17])
+@pytest.mark.parametrize("width", [15, 17, 18])
 def test_legacy_publico_headers_still_parse(width: int) -> None:
     d = load()
     d["publico"] = [row[:width] for row in d["publico"]]
     parsed, issues = parse_sheets(RawSheets(**d), 2026)
     assert issues == []
-    assert all(p.tipo_competencia is None for p in parsed.publico)
+    assert parsed.publico
+    if width < 18:
+        assert all(p.tipo_competencia is None for p in parsed.publico)
 
 
-@pytest.mark.parametrize("kind", ["experience", "learning"])
+@pytest.mark.parametrize("kind", ["experience", "practice", "learning"])
 def test_competency_kind_parsed(kind: str) -> None:
     d = load()
     d["publico"][1][17] = kind
@@ -301,4 +303,78 @@ def test_invalid_competency_kind_is_q5(bad: str) -> None:
     parsed, issues = parse_sheets(RawSheets(**d), 2026)
     assert [(i.tab, i.row, i.rule) for i in issues] == [("Publico", 2, "Q5")]
     assert "tipo_competencia" in issues[0].message
+    assert all(p.row != 2 for p in parsed.publico)
+
+
+_NEW_COLS = ["evidencia", "aspecto", "demo_url"]
+
+
+def load21() -> dict[str, list[list[str]]]:
+    d = load()
+    d["publico"] = [[*row, "", "", ""] for row in d["publico"]]
+    d["publico"][0][-3:] = _NEW_COLS
+    return d
+
+
+def test_publico_21_column_header_parses_and_enables_layers() -> None:
+    d = load21()
+    parsed, issues = parse_sheets(RawSheets(**d), 2026)
+    assert issues == []
+    assert parsed.layers_enabled is True
+    assert len(parsed.publico) == 12
+    assert all(
+        p.evidencia is None and p.aspecto is None and p.demo_url is None for p in parsed.publico
+    )
+
+
+@pytest.mark.parametrize("width", [15, 17, 18])
+def test_layers_disabled_for_legacy_headers(width: int) -> None:
+    d = load()
+    d["publico"] = [row[:width] for row in d["publico"]]
+    parsed, _ = parse_sheets(RawSheets(**d), 2026)
+    assert parsed.layers_enabled is False
+
+
+def test_layers_disabled_when_publico_empty() -> None:
+    d = load()
+    d["publico"] = []
+    parsed, _ = parse_sheets(RawSheets(**d), 2026)
+    assert parsed.layers_enabled is False
+
+
+def test_new_fields_and_tipos_round_trip() -> None:
+    d = load21()
+    base = d["publico"][1]
+    infra = list(base)
+    infra[0:5] = ["infra", "example-infra", "sim", "1", "Example claim."]
+    infra[18:21] = ["  .github/workflows/example.yml ", "deploy", ""]
+    proj = list(base)
+    proj[0:5] = ["projeto", "example-proj", "sim", "1", "Example project"]
+    proj[18:21] = ["", "", "https://example.com/demo"]
+    extra = []
+    for tipo, rid in [("perfil", "intro-work"), ("evidencia", "ev1"), ("skill", "example-skill")]:
+        r = list(base)
+        r[0:5] = [tipo, rid, "sim", "1", "Example text."]
+        r[17:21] = ["", "", "", ""]
+        extra.append(r)
+    d["publico"] += [infra, proj, *extra]
+    parsed, issues = parse_sheets(RawSheets(**d), 2026)
+    assert issues == []
+    by_id = {p.id: p for p in parsed.publico}
+    assert by_id["example-infra"].tipo == "infra"
+    assert by_id["example-infra"].evidencia == ".github/workflows/example.yml"
+    assert by_id["example-infra"].aspecto == "deploy"
+    assert by_id["example-proj"].demo_url == "https://example.com/demo"
+    assert by_id["intro-work"].tipo == "perfil"
+    assert by_id["ev1"].tipo == "evidencia"
+    assert by_id["example-skill"].tipo == "skill"
+
+
+@pytest.mark.parametrize("bad", ["Deploy", "elsewhere"])
+def test_invalid_aspecto_is_q5(bad: str) -> None:
+    d = load21()
+    d["publico"][1][19] = bad
+    parsed, issues = parse_sheets(RawSheets(**d), 2026)
+    assert [(i.tab, i.row, i.rule) for i in issues] == [("Publico", 2, "Q5")]
+    assert issues[0].message == f"invalid aspecto {bad!r}"
     assert all(p.row != 2 for p in parsed.publico)
