@@ -5,7 +5,7 @@
 
 ## Problem
 
-Lucas's path from Senior Data Engineer to AI Data Engineer is tracked in a private Google Sheets spreadsheet ("Plano de Estudos"). The spreadsheet mixes the study plan with personal notes (about the job search, courses dropped from the plan, interview preparation) and is in Portuguese, with pt-BR formats. That is why it cannot be shown to recruiters and hiring managers outside Brazil, and today there is no public, trustworthy way to prove this path.
+Lucas's study plan is tracked in a private Google Sheets spreadsheet ("Plano de Estudos"). The spreadsheet mixes the study plan with private notes and is in Portuguese, with pt-BR formats. That is why it cannot be shown as is, and today there is no public, trustworthy way to show this path.
 
 ## Goal and success metric
 
@@ -17,7 +17,7 @@ Lucas's path from Senior Data Engineer to AI Data Engineer is tracked in a priva
 
 The content comes from the spreadsheet, which is the **single source of truth**. The spreadsheet → site pipeline itself works as a data engineering portfolio piece.
 
-**Success metric:** by ~2027-01-26 (2 months), the site link is on the CV and LinkedIn and has been used in applications and conversations with recruiters.
+**Success metric:** by ~2027-01-26 (2 months), the site is live, rebuilt daily from the sheet with no manual step, and no private content has leaked.
 
 **Supporting metrics (verifiable):**
 - The site is at most 24h behind the spreadsheet on ≥ 95% of days.
@@ -25,12 +25,12 @@ The content comes from the spreadsheet, which is the **single source of truth**.
 
 ## Out of scope
 
-- The `Observação` column and any personal or job-search note.
+- The `Observação` column and any private note.
 - The `Entrevistas` tab.
 - Courses dropped from the plan (the HermesAgent and Engenharia Agêntica bootcamps).
 - Login, multi-user, content editing through the site.
 - DevSpeak and English study.
-- Any information about the current client (the project Lucas is allocated to today).
+- Any information about clients or employers.
 - Use of the site as a product by other people (template, SaaS).
 - A Portuguese version of the site.
 
@@ -38,14 +38,14 @@ The content comes from the spreadsheet, which is the **single source of truth**.
 
 | Persona | Role | What they need |
 |---|---|---|
-| **Foreign recruiter** (primary) | Reads the site from the CV/LinkedIn, in 1–2 min, often on a phone | Quickly understand the focus (AI Data Engineering), what is already done and whether there is hands-on proof |
-| **Technical manager / hiring manager** | Assesses technical depth | See projects, architecture, stack and the site's own pipeline |
+| **Visitor** (primary) | Reads the site in 1–2 min, often on a phone | Quickly understand the focus (AI Data Engineering), what is already done and whether there is hands-on proof |
+| **Technical reviewer** | Assesses technical depth | See projects, architecture, stack and the site's own pipeline |
 | **Lucas** (owner/maintainer) | Updates only the spreadsheet | Never edit the site by hand; be sure nothing private leaks; know when an update fails |
 
 ## Functional requirements
 
 ### R1 — Path by competency
-As a **recruiter**, I want to see the competencies of the path (e.g. "LLM Engineering", "Spark & Databricks") with each one's status and % progress, to understand focus and maturity in a few seconds.
+As a **visitor**, I want to see the competencies of the path (e.g. "LLM Engineering", "Spark & Databricks") with each one's status and % progress, to understand focus and maturity in a few seconds.
 - **Given** the `Publico` tab has competencies marked as public
   **When** the site is generated
   **Then** each competency appears with its name and description in English, status (Not started / In progress / Done) and % progress.
@@ -75,7 +75,7 @@ As a **technical manager**, I want to see each competency's hands-on projects, w
   **Then** the project does not appear (or appears only under the public competencies, if it has more than one).
 
 ### R3 — Courses and certifications
-As a **recruiter**, I want to see the list of courses and certifications with status and, when available, a credential link, to validate the training.
+As a **visitor**, I want to see the list of courses and certifications with status and, when available, a credential link, to validate the training.
 - **Given** a course mapped in the `Publico` tab and marked as public
   **When** the site is generated
   **Then** it appears with English name, provider, competency, status and hours (completed/planned).
@@ -90,7 +90,7 @@ As a **recruiter**, I want to see the list of courses and certifications with st
   **Then** it appears with the manual status. If Done, it shows the stated total workload (e.g. 70h). If In progress, it shows the stated done/total (e.g. 105/384h). Without stated hours, it appears without hours. These hours count toward the KPIs and the competency %.
 
 ### R4 — Progress in hours
-As a **recruiter**, I want to see trustworthy progress numbers, to perceive consistency and study volume.
+As a **visitor**, I want to see trustworthy progress numbers, to perceive consistency and study volume.
 - **Given** any amount of history
   **When** the site is generated
   **Then** the block shows KPIs: hours completed, % of the total plan, courses completed / total and study start date.
@@ -127,7 +127,7 @@ As **Lucas**, I want the site to update itself from the spreadsheet, so I never 
   **Then** the published site stays the same (generation is idempotent and deterministic).
 
 ### R7 — Validation and safe failure
-As **Lucas**, I want invalid data to block publication, so a recruiter never sees a broken or wrong site.
+As **Lucas**, I want invalid data to block publication, so a visitor never sees a broken or wrong site.
 - **Given** invalid data (see the quality rules in RNF-Q)
   **When** the update runs
   **Then** publication is **blocked**, the site keeps the last valid version and Lucas gets a notice saying which tab, which row and which rule failed.
@@ -136,14 +136,14 @@ As **Lucas**, I want invalid data to block publication, so a recruiter never see
   **Then** the site goes back to updating normally.
 
 ### R8 — Allowlist publication and confidentiality
-As **Lucas**, I want only content explicitly marked as public to go to the site, to guarantee that no personal note and nothing about the current client leaks.
+As **Lucas**, I want only content explicitly marked as public to go to the site, to guarantee that no personal note and nothing about clients or employers leaks.
 - **Given** a row of the `Publico` tab with a publish flag ≠ "sim"
   **When** the site is generated
   **Then** that row and everything that depends only on it do not appear.
 - **Given** any site content
   **When** the site is generated
   **Then** no text comes from the `Observação` column, the `Entrevistas` tab or free-text columns of the `Cronograma` (`Atividade`). From the `Cronograma`, the site uses only date, course, hours and status.
-- **Given** a list of forbidden terms kept outside the public repository (e.g. the current client's name)
+- **Given** a list of forbidden terms kept outside the public repository (e.g. client or employer names)
   **When** the update runs
   **Then** if any forbidden term appears in the content to publish, publication is blocked (R7).
 - **Given** a written project case study *(revision 2026-11-27)*
@@ -154,11 +154,11 @@ As **Lucas**, I want only content explicitly marked as public to go to the site,
   **Then** they contain only data already filtered by the allowlist.
 
 ### R9 — Quick, accessible reading
-As a **recruiter**, I want to read the site in 1–2 min, including on a phone, to decide quickly whether a conversation is worth it.
+As a **visitor**, I want to read the site in 1–2 min, including on a phone, to decide quickly whether a conversation is worth it.
 - **Given** the home page
   **When** it is opened
   **Then** the top shows name, target title ("Senior Data Engineer → AI Data Engineer"), a 1–2 sentence summary, links (LinkedIn, GitHub; CV out of the MVP) and the main KPIs, without scrolling on desktop.
-- **Given** the primary audience is foreign recruiters *(revision 2026-11-27, ADR-11)*
+- **Given** the primary audience reads English *(revision 2026-11-27, ADR-11)*
   **When** the home page is opened
   **Then** the top shows a language line ("English: B2 · ongoing coaching (speaking & writing)"), from configuration, without hours, without % and without the language school's name, which stays blocked (R8). English study is not part of competencies, courses or KPIs.
 - **Given** a phone (width ≥ 360px)

@@ -33,7 +33,7 @@ def test_there_is_at_least_one_case() -> None:
 @pytest.mark.parametrize("case", CASES, ids=lambda p: p.stem)
 def test_cases_do_not_name_job_platforms(case: Path) -> None:
     # Case studies describe sources generically; job boards, job APIs and hiring systems are
-    # not named (slug included). Spec data-platform-positioning R8.
+    # not named (slug included). Spec derived-numbers R8.
     text = f"{case.stem}\n{case.read_text(encoding='utf-8')}".lower()
     assert [p for p in JOB_PLATFORMS if re.search(rf"\b{p}\b", text)] == []
 

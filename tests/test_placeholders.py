@@ -1,4 +1,4 @@
-"""Placeholders and the hand-written-count rule (spec data-platform-positioning, ADR-25, T3)."""
+"""Placeholders and the hand-written-count rule (spec derived-numbers, ADR-25, T3)."""
 
 from __future__ import annotations
 

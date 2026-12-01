@@ -83,7 +83,7 @@ Zero runtime cost. Effort: about 6–8 hours, plus the owner's time to write and
 ## ADRs
 
 ### ADR-18: One URL with both languages inline, toggled by JavaScript
-- **Context:** the owner wants a toggle that switches the language instantly on the same URL; the CV link must keep showing English by default.
+- **Context:** the owner wants a toggle that switches the language instantly on the same URL; a shared link must keep showing English by default.
 - **Options:** (a) two static pages `/` and `/pt/`; (b) both languages in one HTML, toggled by JS; (c) both.
 - **Decision:** (b). Each page renders its body twice, EN visible and PT `hidden`; `?lang=pt` opens PT directly.
 - **Consequences:** instant switch, one URL, no-JS visitors and crawlers see EN only (PT is not indexed, accepted). HTML size roughly doubles. Ids need a `-pt` suffix in the PT block. First JavaScript on the site.

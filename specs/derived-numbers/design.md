@@ -1,4 +1,4 @@
-# Data Platform positioning — Design
+# Evidence and derived numbers —Design
 
 > Status: Phase 3, 2026-11-30, awaiting owner approval. Implements `spec.md` (R1–R9).
 > ADR numbering continues from `specs/i18n-pt-en/design.md` (ADR-18..21).

@@ -1,27 +1,24 @@
-# Data Platform positioning — Spec
+# Evidence and derived numbers —Spec
 
 > Status: Phase 2, 2026-11-30, awaiting owner approval. Change request CR-1..CR-8.
 > Design: `design.md` (ADR-22..ADR-27). Tasks: `tasks.md`.
 
 ## Problem
 
-The site presents the owner as "Senior Data Engineer → AI Data Engineer". The career direction changed to
-data engineering with an infrastructure focus (Data Engineer → Data Platform Engineer → platform Tech Lead).
-Today the site works against that:
+The site's header, competencies and numbers need to state what each claim is based on. Today:
 
-- The headline, title and metas name a target role the owner no longer pursues.
+- The headline, title and metas name a target role ("Senior Data Engineer → AI Data Engineer").
 - The owner's main area, Data Platform Engineering, shows "In progress · 15.4%", which reads as "masters 15% of
-  his own field". The percentage is the progress of one course, not of the competency.
+  its own field". The percentage is the progress of one course, not of the competency.
 - The top block shows study numbers (35.2% of plan, 187 h, 1 of 3 courses), not delivery evidence.
 - Several numbers on the site are hand-written and already stale (`more than 200 tests` while 246 are
   collected; `Around 490 automated tests`, `70+ labelled cases`, `9 specs and 11 ADRs` in the agent case).
-- "How this site works" is a narrative of pipeline steps, not the operational guarantees a platform team
-  evaluates.
+- "How this site works" is a narrative of pipeline steps, not the operational guarantees it
+  provides.
 
 ## Goal and success metric
 
-Present the owner as **Senior Data Engineer, data platforms & infrastructure**, with the site and the agent as
-evidence of platform engineering, and the study path as context.
+Show production experience, project evidence and study as separate kinds, with every number derived.
 
 Success metric (checked on the live site after deploy, both languages):
 
@@ -39,9 +36,8 @@ Success metric (checked on the live site after deploy, both languages):
 
 ## Personas and stakeholders
 
-- **Hiring manager / platform tech lead** (primary reader): wants evidence of reliable pipelines, gated
-  releases, least privilege and operational discipline.
-- **Technical recruiter**: reads the headline, chips and the top numbers in under a minute.
+- **Technical reader** (primary): wants evidence of reliable pipelines, gated releases, least privilege and
+  operational discipline.
 - **Owner (Lucas)**: maintains the sheet; approves specs, ADRs and sheet changes.
 
 ## Functional requirements
@@ -52,7 +48,7 @@ Success metric (checked on the live site after deploy, both languages):
     about reliable pipelines, gated automated deploys, cloud infrastructure and the data and AI workloads the
     platform serves.
   - Given the built `index.html`, then `<title>`, `meta description`, `og:title`, `og:description`, `og:type`
-    and `og:url` reflect that positioning, and none of them, nor the headline, contains `AI Data Engineer` or
+    and `og:url` reflect that headline, and none of them, nor the headline, contains `AI Data Engineer` or
     `→`.
 - **R2 Skill chips (CR-2)**: Given `config/site.yaml`, when the hero renders, then the chips appear in the
   config order: `AWS · Databricks · Spark · Terraform · CI/CD (GitHub Actions) · Data quality gates ·
