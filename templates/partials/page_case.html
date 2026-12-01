@@ -6,7 +6,7 @@
 <p class="eyebrow mono">// {{ t["case.eyebrow"] }} &middot; {% if project.repo_url %}{{ t["project.repo_public"] }}{% else %}{{ t["project.repo_private"] }}{% endif %}</p>
 <h1>{{ p_title }}</h1>
 <p class="summary">{{ L(project, "description", lang) }}</p>
-{% if project.demo_url %}<p><a class="button" href="{{ project.demo_url }}" rel="noopener">{{ t["project.demo"] }} <span aria-hidden="true">&#8599;</span></a></p>
+{% if project.demo_url %}<p><a class="button" href="{{ project.demo_url }}" target="_blank" rel="noopener">{{ t["project.demo"] }} <span aria-hidden="true">&#8599;</span><span class="sr-only"> {{ t["link.new_tab"] }}</span></a></p>
 {% endif %}
 {% if project.stack %}
 <ul class="tags mono">

@@ -4,7 +4,7 @@
 {% if claims %}
 <h3 class="mono">{{ t["infra.aspect." ~ aspect] }}</h3>
 <ul class="claims">
-{% for claim in claims %}<li>{{ L(claim, "text", lang) }}{% if claim.evidence_url %} <a href="{{ claim.evidence_url }}" rel="noopener">{{ t["infra.evidence"] }}</a>{% endif %}</li>
+{% for claim in claims %}<li>{{ L(claim, "text", lang) }}{% if claim.evidence_url %} <a href="{{ claim.evidence_url }}" target="_blank" rel="noopener">{{ t["infra.evidence"] }}<span class="sr-only"> {{ t["link.new_tab"] }}</span></a>{% endif %}</li>
 {% endfor %}</ul>
 {% endif %}
 {% endfor %}

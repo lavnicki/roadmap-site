@@ -8,7 +8,7 @@
 <div class="course-meta">
 <span class="status status--{{ course.status|slug }}">{{ t[status_key(course.status)] }}</span>
 {% if course.hours_planned %}<span class="mono muted">{{ course.hours_done|hours(lang) }}/{{ course.hours_planned|hours(lang) }} h</span>{% endif %}
-{% if course.credential_url %}<a href="{{ course.credential_url }}" rel="noopener">{{ t["course.view_credential"] }}</a>{% endif %}
+{% if course.credential_url %}<a href="{{ course.credential_url }}" target="_blank" rel="noopener">{{ t["course.view_credential"] }}<span class="sr-only"> {{ t["link.new_tab"] }}</span></a>{% endif %}
 </div>
 </li>
 {% endfor %}

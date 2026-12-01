@@ -5,7 +5,9 @@ from __future__ import annotations
 import datetime
 import re
 import shutil
+from html.parser import HTMLParser
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -531,7 +533,7 @@ def test_project_counts_demo_and_how_it_runs_links(data: PublishedData, tmp_path
     for card in cards:
         assert "Built with" in card or "Feito com" in card
         if "Private Project" in card:
-            assert 'href="https://demo.example.com/agent" rel="noopener"' in card
+            assert 'href="https://demo.example.com/agent" target="_blank" rel="noopener"' in card
             assert "Try the demo" in card or "Testar a demo" in card
             assert "Live demo" not in card and "Demo ao vivo" not in card
             assert "cases/private-proj.html" in card and "#how-it-runs" in card
@@ -573,7 +575,7 @@ def test_home_how_it_runs_details_with_public_evidence(site: tuple[Path, list[Pa
     ):
         details = _by_id(blocks[lang], "details", f"how-it-runs-public-proj{suffix}")
         assert f'<summary class="mono">{title}</summary>' in details
-        links = re.findall(rf'href="([^"]+)" rel="noopener">{evidence}<', details)
+        links = re.findall(rf'href="([^"]+)" target="_blank" rel="noopener">{evidence}<', details)
         assert len(links) == 4 and all("/blob/main/" in link for link in links)
     en = blocks["en"].split('id="how-this-site-works', 1)[1]
     assert en.index('class="panel prose"') < en.index("<details") < en.index('class="run mono"')
@@ -598,3 +600,49 @@ def test_strings_en_pt_key_parity() -> None:
     strings = load_strings(STRINGS_PATH)
     assert set(strings["en"]) == set(strings["pt"])
     assert not [k for k in strings["en"] if k.startswith("hero.kpi") or k == "hero.platform_label"]
+
+
+class _AnchorParser(HTMLParser):
+    """Collect every <a> with its attributes and whether it holds an sr-only span."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.anchors: list[dict[str, Any]] = []
+        self._current: dict[str, Any] | None = None
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        values = {name: value or "" for name, value in attrs}
+        if tag == "a":
+            self._current = {"attrs": dict(attrs), "sr_only": False}
+            self.anchors.append(self._current)
+        elif tag == "span" and self._current is not None:
+            if "sr-only" in values.get("class", "").split():
+                self._current["sr_only"] = True
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "a":
+            self._current = None
+
+
+def test_external_links_open_in_new_tab(site: tuple[Path, list[Path]]) -> None:
+    out, _ = site
+    external = 0
+    for path in sorted(out.rglob("*.html")):
+        parser = _AnchorParser()
+        parser.feed(path.read_text(encoding="utf-8"))
+        parser.close()
+        for anchor in parser.anchors:
+            attrs = anchor["attrs"]
+            href = attrs.get("href") or ""
+            where = f"{path.relative_to(out).as_posix()} href={href!r}"
+            if href.startswith(("http://", "https://")):
+                external += 1
+                assert attrs.get("target") == "_blank", where
+                assert "noopener" in (attrs.get("rel") or "").split(), where
+                assert anchor["sr_only"], where
+            else:
+                assert "target" not in attrs, where
+    assert external > 0
+    blocks = _blocks((out / "index.html").read_text(encoding="utf-8"))
+    assert "abre em nova guia" in blocks["pt"]
+    assert "opens in a new tab" in blocks["en"]
