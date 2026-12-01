@@ -10,6 +10,7 @@ from urllib.parse import urljoin, urlsplit, urlunsplit
 
 from roadmap.leakscan import (
     ALLOWED_EMAILS,
+    REPO_CONTENT_ALLOWED_EMAILS,
     Guardrails,
     html_to_scan_text,
     scan_document,
@@ -111,7 +112,7 @@ def audit_repo(
             guardrails,
             literals,
             check_vocabulary=False,
-            allowed_emails=ALLOWED_EMAILS,
+            allowed_emails=REPO_CONTENT_ALLOWED_EMAILS,
         )
     # Patches only (format= drops author lines and messages; metadata is reported separately).
     history = _git(repo, "log", "--all", "-p", "--no-color", "--format=")
@@ -122,7 +123,7 @@ def audit_repo(
         guardrails,
         literals,
         check_vocabulary=False,
-        allowed_emails=ALLOWED_EMAILS,
+        allowed_emails=REPO_CONTENT_ALLOWED_EMAILS,
     )
     messages = _git(repo, "log", "--all", "--format=%B")
     issues += scan_text(
@@ -132,7 +133,7 @@ def audit_repo(
         guardrails,
         literals,
         check_vocabulary=False,
-        allowed_emails=ALLOWED_EMAILS,
+        allowed_emails=REPO_CONTENT_ALLOWED_EMAILS,
     )
     return issues, len(files)
 

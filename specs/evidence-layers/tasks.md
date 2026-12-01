@@ -182,15 +182,22 @@ forbidden terms. Every new user-facing string exists in EN and PT in `config/str
   - do not touch: anything else
   - done when: — test: `pytest` (README-based tests, if any) and manual read
 
-- [ ] **T13 Sheet and private evidence (owner)** — covers [R2, R3, R5, R6, R8] — tier: manual (owner)
+- [x] **T13 Sheet and private evidence (owner)** — covers [R2, R3, R5, R6, R8] — tier: manual (owner)
   - Add columns S–U and the rows proposed by the main session; re-run `roadmap verify-evidence --project
     job-search-agent --repo <agent checkout>` and commit `data/evidence.json`.
   - done when: a local `roadmap build --source sheets` passes with the 21-column header
 
-- [ ] **T14 Pre-deploy review and deploy** — covers [all] — tier: main session — (depends on T2–T13)
+- [x] **T14 Pre-deploy review and deploy** — covers [all] — tier: main session — (depends on T2–T13)
   - Full suite, `roadmap eval-leaks`, local build against the sheet; show the owner the diff of every public text,
     each sentence tagged Work / Built here / Learning; after approval, publish and check the live site in EN and PT.
   - done when: owner approves the diff; publish and audit green; success metric 1–4 checked on the live site
+
+- [x] **T15 Repository audit accepts reserved example domains** — covers [NFR Confidentiality] — tier: main session
+  - files: `src/roadmap/leakscan.py` (`RESERVED_EXAMPLE_EMAILS`, `REPO_CONTENT_ALLOWED_EMAILS`), `src/roadmap/audit.py`,
+    `tests/test_audit.py`
+  - follow: ADR-33
+  - done when: reserved-domain addresses pass `audit-repo`; other addresses and reserved-domain commit authors
+    are still reported — test: `pytest tests/test_audit.py`, `roadmap eval-leaks`, `roadmap audit-repo --strict-authors`
 
 ## Count per tier
 
