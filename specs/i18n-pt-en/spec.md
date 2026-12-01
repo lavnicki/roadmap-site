@@ -1,6 +1,8 @@
 # i18n-pt-en — Spec
 
 > Status: Phase 2, 2026-11-30. Extends `specs/roadmap-site` (R1–R9, ADR-01..12) and `specs/infra-terraform` (ADR-13..17). ADRs for this feature start at ADR-18 (see `design.md`). Fast mode: phases 1–3 merged.
+>
+> Revision 2026-12-01: `lang.js` also handles the light/dark theme toggle (`specs/theme-toggle`, ADR-34..36); its size budget is 3 KB.
 
 ## Problem
 
