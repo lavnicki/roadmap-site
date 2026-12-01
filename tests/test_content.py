@@ -91,3 +91,16 @@ def test_no_handwritten_counts_in_public_text() -> None:
         for p in LINTED_TEXT
     }
     assert {k: v for k, v in hits.items() if v} == {}
+
+
+def test_about_is_proportional() -> None:
+    # Spec evidence-layers R7 (ADR-32): one paragraph, at most four bullets, no process sections.
+    root = Path(__file__).resolve().parents[1]
+    for name in ("about.md", "about.pt.md"):
+        text = (root / "content" / name).read_text(encoding="utf-8")
+        bullets = [ln for ln in text.splitlines() if re.match(r"\s*([-*]|\d+\.)\s", ln)]
+        assert len(bullets) <= 4, name
+        assert not re.search(r"^#+\s", text, re.M), name
+        assert not re.search(
+            r"change management|observability|gestão de mudanças|observabilidade", text, re.I
+        ), name

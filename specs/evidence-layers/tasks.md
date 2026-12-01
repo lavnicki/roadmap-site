@@ -146,7 +146,7 @@ forbidden terms. Every new user-facing string exists in EN and PT in `config/str
     practice links resolve to existing ids on both pages, counts only inside project cards, demo link, evidence
     links point to `.../blob/main/...` — test: `pytest tests/test_render.py`
 
-- [ ] **T9 Texts in the repository (CR-7)** — covers [R6, R7] — tier: main session — (depends on T8)
+- [x] **T9 Texts in the repository (CR-7)** — covers [R6, R7] — tier: main session — (depends on T8)
   - files: `content/about.md`, `content/about.pt.md`, `content/cases/job-search-agent.md` and `.pt.md` (remove the
     hand-written `## How it runs` / `## Como roda` section; it now comes from the sheet), `tests/test_content.py`
   - inputs/outputs: about = one paragraph + at most 4 bullets (allowlist; leak scanner tested with

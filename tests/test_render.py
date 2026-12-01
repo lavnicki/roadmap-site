@@ -294,40 +294,10 @@ def test_pt_kind_labels(site: tuple[Path, list[Path]]) -> None:
     assert "Experiência em produção · aprofundando" in pt and "Estudo contínuo" in pt
 
 
-GUARANTEES = {
-    "en": [
-        "Least privilege",
-        "Gates before release",
-        "Fail-closed deploy and rollback",
-        "Post-deploy audit",
-        "Testing the guardrail",
-        "Change management",
-        "Observability",
-    ],
-    "pt": [
-        "Menor privilégio",
-        "Gates antes da publicação",
-        "Deploy fail-closed e rollback",
-        "Auditoria depois do deploy",
-        "Testando o guardrail",
-        "Gestão de mudanças",
-        "Observabilidade",
-    ],
-}
-
-
-def test_how_it_works_follows_the_operational_guarantees(
-    data: PublishedData, tmp_path: Path
-) -> None:
-    # Spec derived-numbers R7, over the real about texts.
+def test_how_it_works_is_proportional(data: PublishedData, tmp_path: Path) -> None:
+    # Spec evidence-layers R7 (ADR-32), over the real about texts.
     values = {
-        lang: {
-            "leak_cases": "81",
-            "leak_precision": "100%",
-            "leak_recall": "100%",
-            "site_tests": "310",
-            "tasks_since_launch": "29",
-        }
+        lang: {"leak_cases": "81", "leak_precision": "100%", "leak_recall": "100%"}
         for lang in ("en", "pt")
     }
     content = tmp_path / "content"
@@ -337,13 +307,15 @@ def test_how_it_works_follows_the_operational_guarantees(
     out = tmp_path / "dist"
     render_site(data, CONFIG, content, out, values=values, today=datetime.date(2027, 2, 2))
     blocks = _blocks((out / "index.html").read_text(encoding="utf-8"))
-    for lang, titles in GUARANTEES.items():
-        how = blocks[lang].split('id="how-this-site-works', 1)[1]
-        found = re.findall(r"<h3>(.*?)</h3>", how)
-        assert found == titles, lang
-        assert how.index("</ol>") < how.index("<h3>")  # pipeline line first
+    for lang, agents in (("en", "AI coding agents"), ("pt", "agentes de IA")):
+        how = blocks[lang].split('id="how-this-site-works', 1)[1].split("</section>", 1)[0]
+        prose = how.split('class="panel prose"', 1)[1].split("</div>", 1)[0]
+        assert "<h3>" not in prose
+        assert prose.count("<li>") <= 4
+        assert agents in prose
+        assert not re.search(r"change management|observability|observabilidade", how, re.I)
         if 'class="panel diagram"' in how:
-            assert how.rindex("<h3>") < how.index('class="panel diagram"')  # diagram last
+            assert how.index('class="panel prose"') < how.index('class="panel diagram"')
     footer = (out / "index.html").read_text(encoding="utf-8").split('<footer class="footer">')[1]
     assert "deployed 2027-02-02" in footer and "deploy em 2027-02-02" in footer
     case = (out / "cases/private-proj.html").read_text(encoding="utf-8")
