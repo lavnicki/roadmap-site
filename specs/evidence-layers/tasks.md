@@ -159,7 +159,7 @@ forbidden terms. Every new user-facing string exists in EN and PT in `config/str
   - do not touch: templates
   - done when: — test: `pytest tests/test_content.py`
 
-- [ ] **T10 Acceptance tests on the built fixture** — covers [R1, R4, R7] — tier: standard — (depends on T7, T8, T9)
+- [x] **T10 Acceptance tests on the built fixture** — covers [R1, R4, R7] — tier: standard — (depends on T7, T8, T9)
   - files: `tests/test_acceptance.py` (new)
   - inputs/outputs: build the fixture into a temp dir; for `index.html` and `cases/*.html`: headline, `<title>`,
     `meta[name=description]`, `og:title`, `og:description` contain neither `platform` nor `infrastructure`;
