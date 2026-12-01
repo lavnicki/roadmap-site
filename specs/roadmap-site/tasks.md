@@ -236,3 +236,7 @@ Requested by Lucas after T17. Implemented in the main session (tier: standard/st
 - [x] **T28 Eval count in the diagram** — covers [R5, R8] — tier: light — follow: ADR-12, ADR-09
   - files: `diagrams/roadmap-site.architecture.json`, `static/diagrams/roadmap-site.svg` (re-export), `tests/test_leak_evals.py`
   - done when: the diagram cites the same number of cases as the suite (68) and a test prevents divergence — test: `pytest tests/test_leak_evals.py -k counts`
+- [x] **T29 Agent case and diagram follow the hosted app (2026-12-01)** — covers [R5, R8] — tier: light — follow: ADR-12
+  - files: `diagrams/job-search-agent.architecture.json` (public view: sign-in gate, hosted web app, single SQLite in a bucket, scheduled collector, PC worker for applications and scoring, public demo; no job platform, no counts), `static/diagrams/job-search-agent.svg` (dark export), `content/cases/job-search-agent.md` and `.pt.md` ("Interfaces" and "Where" lines)
+  - do not touch: the job agent's private diagram (its source of truth, updated separately in that repo)
+  - done when: Archify `finalize` passes all gates and the content and leak tests are green — test: `pytest tests/test_content.py tests/test_render.py tests/test_leakscan.py`
