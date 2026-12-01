@@ -50,9 +50,21 @@ SECRET_PATTERNS: dict[str, re.Pattern[str]] = {
     ),
 }
 
-# Emails that are fine to appear in the repository (bot and attribution addresses).
+# Emails that are fine to appear in the repository (bot and attribution addresses). Also the
+# allowlist for commit authors and committers (``audit-repo --strict-authors``).
 ALLOWED_EMAILS = re.compile(
     r"noreply@anthropic\.com|[\w.+\-\[\]]+@users\.noreply\.github\.com", re.I
+)
+
+# Addresses on domains reserved for documentation and testing (RFC 2606): never a person's
+# address. Accepted only in repository content scanned by ``audit-repo`` (ADR-33), never in the
+# published site and never as a commit author.
+RESERVED_EXAMPLE_EMAILS = re.compile(
+    r"[\w.+\-]+@(?:[\w\-]+\.)*(?:example\.(?:com|org|net)|[\w\-]+\.(?:example|test|invalid))",
+    re.I,
+)
+REPO_CONTENT_ALLOWED_EMAILS = re.compile(
+    rf"(?:{ALLOWED_EMAILS.pattern})|(?:{RESERVED_EXAMPLE_EMAILS.pattern})", re.I
 )
 
 # A published SVG must be a picture only (ADR-12): no scripts, embedded HTML or event handlers.

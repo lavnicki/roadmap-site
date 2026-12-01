@@ -145,3 +145,32 @@ def test_personal_committer_email_is_still_detected(repo: Path) -> None:
     personal = "person" + "@" + "example.org"
     _commit_as(repo, "1+bot@users.noreply.github.com", personal)
     assert commit_author_emails(repo) == [personal]
+
+
+@pytest.mark.parametrize(
+    "domain",
+    ["example.com", "sub.example.org", "example.net", "host.example", "ci.test", "x.invalid"],
+)
+def test_reserved_example_email_in_repo_content_is_accepted(repo: Path, domain: str) -> None:
+    # ADR-33: RFC 2606 domains never belong to a person; accepted in repository content only.
+    (repo / "t.py").write_text('EMAIL = "test@' + domain + '"\n', encoding="utf-8")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "test helper")
+    assert audit_repo(repo, TERMS, GUARD)[0] == []
+
+
+def test_other_email_in_repo_content_is_still_reported(repo: Path) -> None:
+    (repo / "t.py").write_text('EMAIL = "jane' + "@" + 'mailhost.io"\n', encoding="utf-8")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "x")
+    messages = {i.message for i in audit_repo(repo, TERMS, GUARD)[0]}
+    assert "secret-like pattern 'email address' found in t.py" in messages
+
+
+def test_reserved_example_email_is_not_an_accepted_author(repo: Path) -> None:
+    author = "dev" + "@" + "example.com"
+    _git(repo, "config", "user.email", author)
+    (repo / "x.md").write_text("x\n", encoding="utf-8")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "x")
+    assert commit_author_emails(repo) == [author]

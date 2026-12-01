@@ -157,6 +157,19 @@ Loading a v2 snapshot as `previous` must work: a `model_validator(mode="before")
   to four and rejects "Change management" and "Observability" headings. Supersedes R7 of `specs/derived-numbers`.
 - **Consequences:** the detail moves to the evidence links and the repository.
 
+### ADR-33: Reserved example domains are not personal data in repository content
+
+- **Context:** tests that create temporary git repositories set a fictitious author address on an RFC 2606
+  domain. The repository audit reported it as an email address, and the address is already in the history,
+  so the daily audit failed on a false positive.
+- **Options:** (a) rewrite the public history; (b) accept addresses on reserved domains (`example.com`,
+  `example.org`, `example.net`, and the `.example`, `.test`, `.invalid` TLDs) in repository content only.
+- **Decision:** (b). `REPO_CONTENT_ALLOWED_EMAILS` = the existing allowlist plus reserved domains, used only by
+  `audit-repo` for tracked files, patches and commit messages. The published-site scan and the commit-author
+  check (`--strict-authors`) keep the previous allowlist unchanged.
+- **Consequences:** no history rewrite. Reserved domains cannot belong to a person, so no real address is
+  accepted; the leak eval suite is unchanged and stays at 100% recall and precision.
+
 ## Risks
 
 | Risk | Mitigation | Owner |
