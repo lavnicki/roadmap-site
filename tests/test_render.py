@@ -229,7 +229,7 @@ def _head_and_hero(html: str) -> str:
 
 
 def test_header_title_and_metas_state_the_current_role(data: PublishedData, tmp_path: Path) -> None:
-    # Spec data-platform-positioning R1 and R5 acceptance, over the real config.
+    # Spec derived-numbers R1 and R5 acceptance, over the real config.
     real = load_config(ROOT / "config/site.yaml")
     out = tmp_path / "dist"
     render_site(data, real, CONTENT, out)
@@ -319,7 +319,7 @@ GUARANTEES = {
 def test_how_it_works_follows_the_operational_guarantees(
     data: PublishedData, tmp_path: Path
 ) -> None:
-    # Spec data-platform-positioning R7, over the real about texts.
+    # Spec derived-numbers R7, over the real about texts.
     values = {
         lang: {
             "leak_cases": "81",

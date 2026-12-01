@@ -187,7 +187,7 @@ def test_pt_warnings_plain_without_actions(
 
 
 def test_delivery_kpis_on_top_and_study_numbers_in_courses(tmp_path: Path) -> None:
-    # Spec data-platform-positioning R4/R5 (ADR-23).
+    # Spec derived-numbers R4/R5 (ADR-23).
     out = tmp_path / "dist"
     assert main(_args(FIX / "valid.json", out)) == 0
     html = (out / "index.html").read_text(encoding="utf-8")

@@ -194,7 +194,7 @@ T1 ─┬─ T2 ─┬─ T4 ─┬─ T5 ──┐
 
 - [x] **T17 First real publication + acceptance** — covers [R1–R9, metrics] — tier: strong — (depends on T16)
   - Run the workflow, open the site on a phone (360px) and on desktop, run Lighthouse mobile (≥ 90 in Performance and Accessibility) and check on the published site that there is no "Observação", "Entrevistas", DevSpeak or bootcamps. Run the workflow again without changing the spreadsheet → no new commit (idempotency). Break an hour value on purpose in a test copy → failure email. Review the English with Lucas.
-  - done when: checklist above ok; link ready for the CV/LinkedIn
+  - done when: checklist above ok; link ready to share
 
 ## Post-launch changes (2026-11-27)
 

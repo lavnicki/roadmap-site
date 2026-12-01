@@ -4,7 +4,7 @@
 
 ## Problem
 
-The site is English-only. Its main audience is foreign recruiters, but Brazilian recruiters and hiring managers also receive the link from the CV and LinkedIn, and some of them read Portuguese more comfortably. Today there is no way to show them the same page in Portuguese.
+The site is English-only. Some of its readers read Portuguese more comfortably. Today there is no way to show them the same page in Portuguese.
 
 ## Goal and success metric
 
@@ -28,8 +28,8 @@ Success metric (all of them):
 
 ## Personas and stakeholders
 
-- **Foreign recruiter** (primary): must see exactly what they see today, in English, by default.
-- **Brazilian recruiter / hiring manager**: switches to PT once; the choice is remembered on later visits.
+- **English reader** (primary): must see exactly what they see today, in English, by default.
+- **Portuguese reader**: switches to PT once; the choice is remembered on later visits.
 - **Owner**: writes the PT text (sheet columns and repo files) and reviews the drafts.
 
 ## Functional requirements
@@ -87,5 +87,5 @@ As a visitor, I want "How this site works" to stay accurate.
 
 ## Open questions
 
-- Should the CV and LinkedIn link to the PT version (`?lang=pt`) for Brazilian applications? Owner: owner, together with the open CV/LinkedIn placement decision.
+- Should shared links point to the PT version (`?lang=pt`) for Portuguese readers? Owner: owner.
 - PT translation of the language line (`English: B2 · ongoing coaching (speaking & writing)`): the school name stays out in both languages. Owner: owner, in the PR review.

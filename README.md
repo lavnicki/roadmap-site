@@ -1,6 +1,6 @@
 # roadmap-site
 
-roadmap-site is the public portfolio of a **Senior Data Engineer focused on data platforms and infrastructure**: delivery numbers, competencies (production experience and ongoing study), courses, projects and the cases behind them. The site is itself evidence of platform engineering: a gated, fail-closed data pipeline with least-privilege access, a daily audit and a labeled eval suite for its own guardrail.
+roadmap-site is a public portfolio site: delivery numbers, competencies (production experience and ongoing study), courses, projects and the cases behind them. The site is itself evidence of platform engineering: a gated, fail-closed data pipeline with least-privilege access, a daily audit and a labeled eval suite for its own guardrail.
 
 The content is generated once a day from a private Google Sheet by a Python pipeline. The pipeline reads only the ranges it is allowed to read, validates them, keeps only the rows explicitly marked for publication, writes a JSON snapshot and renders a static HTML site with Jinja2, in English and Brazilian Portuguese on the same page. The only script is a small language toggle (`static/lang.js`). The site is published with GitHub Pages.
 
@@ -88,7 +88,7 @@ SHEET_ID=<id> FORBIDDEN_TERMS="$(cat terms.txt)" roadmap build --source sheets -
 
 ## Derived numbers
 
-No number on the site is typed by hand (spec `specs/data-platform-positioning`, ADR-23..26).
+No number on the site is typed by hand (spec `specs/derived-numbers`, ADR-23..26).
 
 - Text (sheet cells, `content/*.md`) writes counts as placeholders, such as `{site_tests} tests`. The keys are listed in `src/roadmap/placeholders.py`. An unknown key fails the build, and a typed count (a number followed by tests, cases, tasks, specs or ADRs) fails CI for repository text and validation (Q5) for sheet text.
 - This repository's test count comes from `pytest --collect-only` during the publish run, which installs the dev dependencies.

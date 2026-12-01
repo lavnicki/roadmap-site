@@ -1,4 +1,4 @@
-"""Derived delivery numbers (spec data-platform-positioning, ADR-23/24, T4)."""
+"""Derived delivery numbers (spec derived-numbers, ADR-23/24, T4)."""
 
 from __future__ import annotations
 

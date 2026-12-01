@@ -35,7 +35,7 @@ Effort budget: 6–10 hours. This is not a new study track.
 ## Personas and stakeholders
 
 - **Owner** (only maintainer): reviews plans, approves applies, runs the one-time bootstrap.
-- **Site visitor / recruiter**: sees "How this site works" and the public repository (README, ADRs, workflows).
+- **Site visitor**: sees "How this site works" and the public repository (README, ADRs, workflows).
 - **Attacker** (threat model): can read everything public (code, logs, PR comments) and can open PRs from forks.
 
 ## Functional requirements

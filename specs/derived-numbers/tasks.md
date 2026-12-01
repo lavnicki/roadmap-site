@@ -1,4 +1,4 @@
-# Data Platform positioning — Tasks
+# Evidence and derived numbers —Tasks
 
 > Status: Phase 4, 2026-11-30, awaiting owner approval. Spec: `spec.md` (R1–R9). Design: `design.md`
 > (ADR-22..27). One task per PR-sized step, with tests. Every task: `pytest -q` and `ruff check .` green;
@@ -92,7 +92,7 @@ T13 (diagram, owner, optional) — any time after T9
     `<repo>/.venv/Scripts/python.exe` on Windows, `<repo>/.venv/bin/python` elsewhere); eval cases =
     `sum(len(yaml["cases"]))` over `evals/*_cases.yaml`; specs = dirs in `docs/specs/`; ADRs = `docs/adr/*.md`;
     `source_commit` = `git -C repo rev-parse --short HEAD`; `generated_at` = today.
-  - output: only the six fields. Run it once against `../linkedin-job-agent` (main session, local).
+  - output: only the six fields. Run it once against `../<agent checkout>` (main session, local).
   - do not touch: the agent repo (read-only).
   - done when: a temp fake repo gives exact counts; the real snapshot is written and passes `roadmap
     audit-repo` — test: `pytest tests/test_metrics.py -k agent -q`
@@ -170,7 +170,7 @@ T13 (diagram, owner, optional) — any time after T9
   - done when — test: `pytest tests/test_content.py -q`
 
 - [x] **T11 Docs** — covers [R1–R9] — tier: light — (depends on T10)
-  - files: `README.md` (first line: positioning; new column R; `agent-metrics`; placeholders; publish
+  - files: `README.md` (first line: summary; new column R; `agent-metrics`; placeholders; publish
     installs dev deps; `actions: read`), `docs/publico-template.csv` (18 columns), this file (tick tasks).
   - done when: the README has no hand-written count — test: `pytest tests/test_content.py -q`
 
@@ -216,3 +216,13 @@ project first; footer with deploy and data dates; the seven guarantees in order;
 
 strong 4 (T3, T6, T9, T10) + T12 in the main session · standard 6 (T1, T2, T4, T5, T7, T8) · light 1 (T11)
 · manual owner 3 (T14a, T14b, T13).
+
+## Revision 2026-12-01
+
+- [x] **T15 Neutral wording in specs and repo docs** — covers [R9, NFR Confidentiality] — tier: light
+  - files: `specs/data-platform-positioning/` renamed to `specs/derived-numbers/` (references in `README.md`
+    and `tests/` updated); personas and goals in `specs/*/spec.md` and `design.md` describe readers
+    generically (visitor, technical reader); the problem statements state facts about the site only.
+  - do not touch: code, templates, the published content, the sheet.
+  - done when: no spec path or persona references a removed name and the suite is green — test: `pytest`,
+    `ruff check .`, `ruff format --check .`

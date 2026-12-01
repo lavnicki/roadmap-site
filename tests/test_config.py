@@ -29,7 +29,7 @@ def test_config_without_pt_loads_with_none() -> None:
 
 
 def test_real_headline_states_the_current_role() -> None:
-    # Spec data-platform-positioning R1/R2.
+    # Spec derived-numbers R1/R2.
     cfg = load_config(SITE)
     assert cfg.headline == "Senior Data Engineer" and cfg.pt is not None
     assert cfg.subtitle == "Data platforms & infrastructure"
