@@ -32,6 +32,8 @@ allowed_link_hosts:
   - www.linkedin.com
   - linkedin.com
   - lavnicki.github.io
+  # Public demo of the job agent (synthetic data), linked from its project card (spec evidence-layers R8).
+  - job-agent-demo-eyueewobea-uc.a.run.app
 
 # Only these file types may be published. ".js" is only accepted for lang.js, the language
 # toggle (ADR-19); any other script file blocks the deploy.

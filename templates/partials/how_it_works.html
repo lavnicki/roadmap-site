@@ -1,3 +1,4 @@
+{% from "partials/how_it_runs.html" import how_it_runs %}
 <section id="{{ sid('how-this-site-works', lang) }}" aria-labelledby="{{ sid('how-h', lang) }}">
 <p class="eyebrow mono">{{ t["how.eyebrow"] }}</p>
 <h2 id="{{ sid('how-h', lang) }}">{{ t["how.title"] }}</h2>
@@ -7,6 +8,12 @@
 <div class="panel prose">
 {{ about_html|safe }}
 </div>
+{% if site_project and site_project.infra %}
+<details class="panel" id="{{ sid('how-it-runs-' ~ site_project.id, lang) }}">
+<summary class="mono">{{ t["infra.title"] }}</summary>
+{{ how_it_runs(site_project, lang, t, L) }}
+</details>
+{% endif %}
 {% if home_diagram %}
 <figure class="panel diagram">
 <a href="diagrams/{{ home_diagram }}.svg"><img src="diagrams/{{ home_diagram }}.svg" loading="lazy" decoding="async" width="1157" height="1420" alt="{{ t['how.diagram_alt'] }}"></a>

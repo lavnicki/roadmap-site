@@ -1,0 +1,11 @@
+{% macro how_it_runs(project, lang, t, L) %}
+{% for aspect in ("where", "provisioning", "deploy", "permissions", "failure") %}
+{% set claims = project.infra|selectattr("aspect", "equalto", aspect)|list %}
+{% if claims %}
+<h3 class="mono">{{ t["infra.aspect." ~ aspect] }}</h3>
+<ul class="claims">
+{% for claim in claims %}<li>{{ L(claim, "text", lang) }}{% if claim.evidence_url %} <a href="{{ claim.evidence_url }}" rel="noopener">{{ t["infra.evidence"] }}</a>{% endif %}</li>
+{% endfor %}</ul>
+{% endif %}
+{% endfor %}
+{% endmacro %}

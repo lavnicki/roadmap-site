@@ -106,7 +106,7 @@ forbidden terms. Every new user-facing string exists in EN and PT in `config/str
     `projects_published`, `tests_total`, `eval_cases_total` in `src/`, `templates/`, `config/`, `content/` —
     test: `pytest` and `rg -n "days_in_operation|deploys_succeeded|tasks_since_launch|tests_total|eval_cases_total|projects_published" src templates config content` returns nothing
 
-- [ ] **T7 Hero and page metadata** — covers [R1, R2, R5] — tier: standard — (depends on T5)
+- [x] **T7 Hero and page metadata** — covers [R1, R2, R5] — tier: standard — (depends on T5)
   - files: `templates/partials/hero.html`, `templates/base.html`, `src/roadmap/render.py` (`_profile`,
     `_page_title`), `config/strings.yaml`, `static/*.css` only for the new list, `tests/test_render.py`
   - inputs/outputs: hero = prompt line with `lucas@roadmap` (was `lucas@data-platform`), name, headline, two
@@ -119,7 +119,7 @@ forbidden terms. Every new user-facing string exists in EN and PT in `config/str
   - done when: render tests assert headline, both paragraphs, the `At work` list in order, no `class="kpis"`, and
     title/meta/og without "platform"/"infrastructure" — test: `pytest tests/test_render.py -k hero`
 
-- [ ] **T8 Cards, case page and How it runs** — covers [R3, R4, R6, R8] — tier: standard — (depends on T5)
+- [x] **T8 Cards, case page and How it runs** — covers [R3, R4, R6, R8] — tier: standard — (depends on T5)
   - files: `templates/partials/competency_card.html`, `templates/partials/project_card.html`,
     `templates/partials/page_case.html`, `templates/partials/how_it_works.html`, new
     `templates/partials/how_it_runs.html` (macro taking a project and an anchor id), `config/strings.yaml`,

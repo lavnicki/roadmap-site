@@ -10,7 +10,7 @@
 <circle class="out" cx="290" cy="120" r="9"/>
 </g>
 </svg>
-<p class="prompt mono"><span class="prompt-user">lucas@data-platform</span>:<span class="prompt-path">~/roadmap</span>$ roadmap build --source sheets <span class="ok">{{ t["hero.prompt_ok"] }}</span></p>
+<p class="prompt mono"><span class="prompt-user">lucas@roadmap</span>:<span class="prompt-path">~/roadmap</span>$ roadmap build --source sheets <span class="ok">{{ t["hero.prompt_ok"] }}</span></p>
 <h1>{{ data.profile.name }}</h1>
 <p class="headline">{{ prof.headline }}</p>
 {% if prof.intro_work %}<p class="summary">{{ prof.intro_work }}</p>{% endif %}{% if prof.intro_direction %}<p class="summary">{{ prof.intro_direction }}</p>{% endif %}
@@ -20,6 +20,12 @@
 {% if prof.languages %}
 <ul class="languages" aria-label="{{ t['hero.languages_label'] }}">
 {% for item in prof.languages %}<li>{{ item }}</li>
+{% endfor %}</ul>
+{% endif %}
+{% if data.profile.skills %}
+<h2 class="mono at-work-label">{{ t["hero.at_work"] }}</h2>
+<ul class="skills mono">
+{% for skill in data.profile.skills %}<li>{{ skill }}</li>
 {% endfor %}</ul>
 {% endif %}
 </header>

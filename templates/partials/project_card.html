@@ -5,10 +5,20 @@
 <h3>{{ L(project, "title", lang) }}</h3>
 <p>{{ L(project, "description", lang) }}</p>
 {% if project.stack %}
+<p class="mono muted">{{ t["project.built_with"] }}</p>
 <ul class="tags mono">
 {% for item in project.stack %}<li>{{ item }}</li>
 {% endfor %}</ul>
 {% endif %}
+{% if project.tests is not none and project.eval_cases is not none %}<p class="mono counts">{{ t["project.counts"].format(tests=project.tests, evals=project.eval_cases) }}</p>
+{% elif project.tests is not none %}<p class="mono counts">{{ t["project.counts_tests"].format(tests=project.tests) }}</p>
+{% elif project.eval_cases is not none %}<p class="mono counts">{{ t["project.counts_evals"].format(evals=project.eval_cases) }}</p>
+{% endif %}
+{% if project.demo_url %}<p><a class="button" href="{{ project.demo_url }}" rel="noopener">{{ t["project.demo"] }} <span aria-hidden="true">&#8599;</span></a></p>
+{% endif %}
+{% if project.infra %}{% if project.repo_url and project.repo_url == config.repo_url %}<p><a href="#{{ sid('how-it-runs-' ~ project.id, lang) }}">{{ t["project.how_it_runs"] }}</a></p>
+{% elif project.case_path %}<p><a href="{{ project.case_path }}{{ q }}#{{ sid('how-it-runs', lang) }}">{{ t["project.how_it_runs"] }}</a></p>
+{% endif %}{% endif %}
 {% if project.repo_url %}<p><a class="button" href="{{ project.repo_url }}" rel="noopener">{{ t["project.repository"] }} <span aria-hidden="true">&#8599;</span></a></p>
 {% elif project.case_path %}<p><a class="button" href="{{ project.case_path }}{{ q }}">{{ t["project.read_case"] }} <span aria-hidden="true">&rarr;</span></a></p>
 {% endif %}

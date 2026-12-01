@@ -134,8 +134,16 @@ def _meta(data: PublishedData, lang: str = "en") -> str:
 
 
 def _page_title(config: SiteConfig, prof: Mapping[str, object]) -> str:
-    """``Name – Headline`` for <title> and og:title (spec R1)."""
-    return f"{config.name} – {prof['headline']}"
+    """``Name — Headline`` for <title> and og:title (spec R1)."""
+    return f"{config.name} — {prof['headline']}"
+
+
+def _site_project(data: PublishedData, config: SiteConfig) -> Project | None:
+    """The published project hosted in this repository (its "How it runs" lives on the home)."""
+    for project in data.projects:
+        if project.repo_url and project.repo_url == config.repo_url:
+            return project
+    return None
 
 
 def _blocks(strings: dict[str, dict[str, str]], **per_lang: object) -> list[dict[str, object]]:
@@ -209,6 +217,7 @@ def render_site(
         meta_en=_meta(data),
         courses={c.id: c for c in data.courses},
         projects={p.id: p for p in data.projects},
+        site_project=_site_project(data, config),
         home_diagram=HOME_DIAGRAM if HOME_DIAGRAM in available else None,
         deployed=deployed,
         blocks=_blocks(

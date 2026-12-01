@@ -7,8 +7,15 @@
 <h3>{{ c_name }}</h3>
 <p>{{ L(competency, "description", lang) }}</p>
 {% set experience = competency.kind == "experience" %}
-{% if experience %}
-{# ADR-22: no competency-level percentage, hours or progress bar for experience. #}
+{% set practice = competency.kind == "practice" %}
+{% if experience and competency.evidence %}
+<h4 class="mono">{{ t["competency.evidence_heading"] }}</h4>
+<ul class="evidence">
+{% for bullet in competency.evidence %}<li>{{ L(bullet, "text", lang) }}</li>
+{% endfor %}</ul>
+{% endif %}
+{% if experience or practice %}
+{# ADR-22, 28: no competency-level percentage, hours or progress bar for experience and practice. #}
 {% elif competency.pct is not none %}
 <div class="meter">
 <p class="meter-text mono"><span>{{ competency.hours_done|hours(lang) }} / {{ competency.hours_planned|hours(lang) }} h</span><span>{{ competency.pct|pct(lang) }}</span></p>
@@ -37,7 +44,17 @@
 </li>
 {% endfor %}</ul>
 {% endif %}
-{% if competency.projects %}
+{% if practice %}
+{% if competency.practice_links %}
+<h4 class="mono">{{ t["competency.evidence_projects"] }}</h4>
+<ul class="jobs">
+{% for project_id in competency.practice_links %}{% set linked = projects[project_id] %}
+{% if linked.repo_url and linked.repo_url == config.repo_url %}<li><a href="#{{ sid('how-it-runs-' ~ project_id, lang) }}">{{ L(linked, "title", lang) }}</a></li>
+{% elif linked.case_path %}<li><a href="{{ linked.case_path }}{{ q }}#{{ sid('how-it-runs', lang) }}">{{ L(linked, "title", lang) }}</a></li>
+{% else %}<li>{{ L(linked, "title", lang) }}</li>
+{% endif %}{% endfor %}</ul>
+{% endif %}
+{% elif competency.projects %}
 <h4 class="mono">{{ t["competency.projects_heading"] }}</h4>
 <ul class="jobs">
 {% for project_id in competency.projects %}<li><a href="#{{ sid('project-' ~ project_id, lang) }}">{{ L(projects[project_id], "title", lang) }}</a></li>
