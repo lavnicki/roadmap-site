@@ -1,3 +1,16 @@
 {
-  "projects": {}
+  "projects": {
+    "job-search-agent": {
+      "generated_at": "2026-12-01",
+      "rows": {
+        "agent-deploy": "c2a9855811583adaab0eecd06b86ef7ac3603fc33bcd7602f7697f2132161506",
+        "agent-failure": "c8ef8b57719c3f1c07a8d0f32392ac3d00ff962b806e92da57b2f9e429d72821",
+        "agent-permissions": "c297179d913096bfa254bd8624b7691e77128bd8535ab35b86fad16db2a4a981",
+        "agent-provisioning": "4401439f7daa68bfe46a6d6686c8fff490442a8745797c8d6ff92e0f61ceba3b",
+        "agent-where-app": "67f32f9e1bce5bfc71b790fbefee1b751c0e6686ee61ca112bfa82792da7977e",
+        "agent-where-collector": "3753fc1fc1b240bb97de248a080e09805200e9c1c4e975d3777d73164bcde049"
+      },
+      "source_commit": "dcbb50b"
+    }
+  }
 }
