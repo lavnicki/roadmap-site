@@ -23,7 +23,7 @@ forbidden terms. Every new user-facing string exists in EN and PT in `config/str
   - done when: both headers parse; new fields and tipos round-trip; the template CSV has the 21 columns and one
     fictitious row per new tipo — test: `pytest tests/test_parse.py tests/test_extract.py`
 
-- [ ] **T3 Validation rules for layers** — covers [R1, R2, R3, R6] — tier: standard — (depends on T2)
+- [x] **T3 Validation rules for layers** — covers [R1, R2, R3, R6] — tier: standard — (depends on T2)
   - files: `src/roadmap/validate.py` (`check_publico` gets `layers_enabled: bool` and `project_hosts:
     dict[str, Literal["this", "private"]]`), callers in `src/roadmap/cli.py`, `tests/test_validate.py`
   - rules (all Q5, messages quote the row's tipo and id, never the `evidencia` value):

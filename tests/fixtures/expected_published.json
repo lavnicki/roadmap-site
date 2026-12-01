@@ -6,7 +6,7 @@
         "beta",
         "delta"
       ],
-      "description": "Building batch and streaming data platforms.",
+      "description": "Building batch and event data platforms.",
       "description_pt": null,
       "hours_done": 23.0,
       "hours_planned": 28.0,

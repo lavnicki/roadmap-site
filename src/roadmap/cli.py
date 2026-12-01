@@ -270,7 +270,7 @@ def _build(args: argparse.Namespace) -> int:
     case_ids = {p.stem for p in (content_dir / "cases").glob("*.md")}
     issues = list(issues)
     issues += check_future_dates(parsed.cronograma, today)
-    issues += check_publico(parsed.publico, case_ids)
+    issues += check_publico(parsed.publico, case_ids, parsed.layers_enabled)
     issues += check_modules_mapped(parsed.publico, parsed.modules)
     issues += check_reconciliation(parsed.cronograma, parsed.totals)
     issues += check_vanished_courses(parsed.publico, parsed.cronograma, previous)

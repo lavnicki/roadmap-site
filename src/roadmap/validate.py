@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import datetime
 import re
+from collections.abc import Callable
 from typing import Literal
 
+from roadmap.content_rules import find_job_platforms
+from roadmap.evidence import is_safe_relpath
 from roadmap.models import (
     CronogramaRow,
     CronogramaTotals,
@@ -18,6 +21,12 @@ from roadmap.placeholders import KEYS, find_handwritten_counts, placeholders_in
 
 _SLUG = re.compile(r"^[a-z0-9-]+$")
 _PUBLICO = "Publico"
+_PROFILE_IDS = ("intro-work", "intro-direction", "meta")
+_FUTURE_WORDS = re.compile(
+    r"\b(planned|coming soon|soon|will|upcoming|em breve|planejad\w*|futur\w*)\b", re.IGNORECASE
+)
+_PLATFORM_WORDS = re.compile(r"platform|plataforma|infrastructure|infraestrutura", re.IGNORECASE)
+_STREAMING = re.compile(r"streaming", re.IGNORECASE)
 
 Rule = Literal["Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7", "Q8"]
 
@@ -37,8 +46,13 @@ def check_future_dates(rows: list[CronogramaRow], today: datetime.date) -> list[
     ]
 
 
-def check_publico(rows: list[PublicoRow], case_ids: set[str]) -> list[Issue]:
-    """Q5/Q6: uniqueness and referential integrity of the Publico tab."""
+def check_publico(
+    rows: list[PublicoRow], case_ids: set[str], layers_enabled: bool = False
+) -> list[Issue]:
+    """Q5/Q6: uniqueness and referential integrity of the Publico tab.
+
+    ``layers_enabled`` turns on the completeness checks of the evidence layers.
+    """
     issues: list[Issue] = []
 
     def add(row: PublicoRow, rule: Rule, msg: str) -> None:
@@ -46,6 +60,14 @@ def check_publico(rows: list[PublicoRow], case_ids: set[str]) -> list[Issue]:
 
     competencia_ids = {r.id for r in rows if r.tipo == "competencia"}
     curso_ids = {r.id for r in rows if r.tipo == "curso"}
+    public_projects = {r.id for r in rows if r.publicar and r.tipo == "projeto"}
+    experience_ids = {
+        r.id
+        for r in rows
+        if r.publicar and r.tipo == "competencia" and r.tipo_competencia == "experience"
+    }
+    # Projects without a public repository: their text must not name job platforms.
+    private_projects = {r.id for r in rows if r.publicar and r.tipo == "projeto" and not r.url}
 
     seen: set[tuple[str, str]] = set()
     seen_keys: dict[str, str] = {}
@@ -73,12 +95,18 @@ def check_publico(rows: list[PublicoRow], case_ids: set[str]) -> list[Issue]:
         label = f"{r.tipo} '{r.id}'"
         # ADR-22: experience or learning is sheet data, required on every public competency.
         if r.tipo == "competencia" and r.tipo_competencia is None:
-            add(r, "Q5", f"{label} needs tipo_competencia (experience or learning)")
+            add(r, "Q5", f"{label} needs tipo_competencia (experience, practice or learning)")
         if r.tipo != "competencia" and r.tipo_competencia is not None:
             add(r, "Q5", f"{label} must leave tipo_competencia empty")
+        if r.tipo != "infra":
+            for col, val in (("evidencia", r.evidencia), ("aspecto", r.aspecto)):
+                if val is not None:
+                    add(r, "Q5", f"{label} must leave {col} empty")
+        if r.tipo != "projeto" and r.demo_url is not None:
+            add(r, "Q5", f"{label} must leave demo_url empty")
         if not r.nome_en.strip():
             add(r, "Q5", f"{label} has empty nome_en")
-        if r.tipo in ("competencia", "projeto") and not (r.descricao_en or "").strip():
+        if r.tipo in ("competencia", "projeto", "perfil") and not (r.descricao_en or "").strip():
             add(r, "Q5", f"{label} has empty descricao_en")
         if r.tipo in ("curso", "projeto"):
             if not r.competencias:
@@ -88,7 +116,11 @@ def check_publico(rows: list[PublicoRow], case_ids: set[str]) -> list[Issue]:
                     add(r, "Q5", f"{label} references unknown competencia '{c}'")
         if r.tipo == "projeto" and not r.url and r.id not in case_ids:
             add(r, "Q5", f"projeto '{r.id}' has no url and no case file")
-        for col, val in (("url", r.url), ("credencial_url", r.credencial_url)):
+        for col, val in (
+            ("url", r.url),
+            ("credencial_url", r.credencial_url),
+            ("demo_url", r.demo_url if r.tipo == "projeto" else None),
+        ):
             if val and not val.startswith("https://"):
                 add(r, "Q5", f"{label} {col} must start with https://")
         if r.horas_manual_total is not None and (
@@ -110,12 +142,86 @@ def check_publico(rows: list[PublicoRow], case_ids: set[str]) -> list[Issue]:
                 add(r, "Q5", f"{label} {col} has unknown placeholder {{{key}}}")
             for hit in find_handwritten_counts(text):
                 add(r, "Q5", f"{label} {col} has a hand-written count '{hit}' (use a placeholder)")
+        _check_layer_row(r, label, add, public_projects, experience_ids, private_projects)
         if r.tipo == "modulo":
             if r.pai is None or r.pai not in curso_ids:
                 add(r, "Q5", f"modulo '{r.id}' has unknown pai '{r.pai or ''}'")
             elif not re.fullmatch(rf"{re.escape(r.pai)}-m\d+", r.id):
                 add(r, "Q5", f"modulo id '{r.id}' must match '{r.pai}-m<N>'")
+    if layers_enabled:
+        _check_layers_complete(rows, issues)
     return issues
+
+
+def _texts(r: PublicoRow, cols: tuple[str, ...]) -> list[tuple[str, str]]:
+    return [(c, v) for c in cols if (v := getattr(r, c))]
+
+
+def _check_layer_row(
+    r: PublicoRow,
+    label: str,
+    add: Callable[[PublicoRow, Rule, str], None],
+    public_projects: set[str],
+    experience_ids: set[str],
+    private_projects: set[str],
+) -> None:
+    """Q5 rules for the perfil, evidencia, skill and infra rows (evidence layers)."""
+    names = ("nome_en", "nome_pt")
+    descs = ("descricao_en", "descricao_pt")
+    if r.tipo == "evidencia" and (r.pai is None or r.pai not in experience_ids):
+        add(r, "Q5", f"{label} pai must be a public experience competencia")
+    if r.tipo == "infra":
+        if r.pai is None or r.pai not in public_projects:
+            add(r, "Q5", f"{label} pai must be a public projeto")
+        if r.aspecto is None:
+            add(r, "Q5", f"{label} needs aspecto")
+        if not r.evidencia:
+            add(r, "Q5", f"{label} needs evidencia")
+        elif not is_safe_relpath(r.evidencia):
+            add(r, "Q5", f"{label} evidencia must be a safe relative path")
+        for col, text in _texts(r, names):
+            if _FUTURE_WORDS.search(text):
+                add(r, "Q5", f"{label} {col} describes something planned, not built")
+    if r.tipo == "perfil":
+        if r.id not in _PROFILE_IDS:
+            add(r, "Q5", f"{label} id must be one of {', '.join(_PROFILE_IDS)}")
+        if r.id == "meta":
+            for col, text in _texts(r, descs):
+                if _PLATFORM_WORDS.search(text):
+                    add(r, "Q5", f"{label} {col} must not mention platform or infrastructure")
+    work_cols: tuple[str, ...] = ()
+    if r.tipo in ("perfil", "evidencia", "skill"):
+        work_cols = names + descs
+    elif r.tipo == "competencia" and r.tipo_competencia == "experience":
+        work_cols = descs
+    for col, text in _texts(r, work_cols):
+        if _STREAMING.search(text):
+            add(r, "Q5", f"{label} {col} must not mention streaming")
+    on_private_project = (r.tipo == "projeto" and r.id in private_projects) or (
+        r.tipo == "infra" and r.pai in private_projects
+    )
+    if on_private_project and any(find_job_platforms(t) for _, t in _texts(r, names + descs)):
+        add(r, "Q5", f"{label} names a job platform")
+
+
+def _check_layers_complete(rows: list[PublicoRow], issues: list[Issue]) -> None:
+    """Q5: the 21-column sheet must carry the three profile rows, evidence and skills."""
+    public = [r for r in rows if r.publicar]
+
+    def missing(row: PublicoRow | None, msg: str) -> None:
+        issues.append(Issue(tab=_PUBLICO, row=row.row if row else None, rule="Q5", message=msg))
+
+    present = {r.id for r in public if r.tipo == "perfil"}
+    for pid in _PROFILE_IDS:
+        if pid not in present:
+            missing(None, f"perfil '{pid}' is missing or not public")
+    for c in public:
+        if c.tipo == "competencia" and c.tipo_competencia == "experience":
+            n = sum(1 for e in public if e.tipo == "evidencia" and e.pai == c.id)
+            if not 1 <= n <= 4:
+                missing(c, f"competencia '{c.id}' needs 1 to 4 evidencia rows, has {n}")
+    if not any(r.tipo == "skill" for r in public):
+        missing(None, "no public skill row")
 
 
 def check_modules_mapped(publico: list[PublicoRow], modules: list[ModuleRow]) -> list[Issue]:

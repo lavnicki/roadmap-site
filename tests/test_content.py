@@ -8,22 +8,11 @@ from pathlib import Path
 
 import pytest
 
+from roadmap.content_rules import JOB_PLATFORMS
+
 ROOT = Path(__file__).resolve().parents[1]
 CASES = sorted((ROOT / "content/cases").glob("*.md"))  # includes the *.pt.md translations
 BASE_CASES = [p for p in CASES if not p.name.endswith(".pt.md")]
-JOB_PLATFORMS = (
-    "linkedin",
-    "himalayas",
-    "jobicy",
-    "greenhouse",
-    "lever",
-    "ashby",
-    "indeed",
-    "glassdoor",
-    "gupy",
-    "workable",
-    "remotive",
-)
 
 
 def test_there_is_at_least_one_case() -> None:
