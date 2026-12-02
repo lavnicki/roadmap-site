@@ -126,7 +126,7 @@
       "status": "In progress"
     }
   ],
-  "data_updated_at": "2026-12-01",
+  "data_updated_at": "2026-12-02",
   "delivery": {
     "agent_adrs": 26,
     "agent_eval_cases": 137,
@@ -136,7 +136,7 @@
     "leak_cases": 81,
     "leak_precision": 1.0,
     "leak_recall": 1.0,
-    "site_tests": 508
+    "site_tests": 513
   },
   "kpis": {
     "courses_done": 1,
@@ -242,7 +242,7 @@
         "Terraform",
         "Google Cloud"
       ],
-      "tests": 508,
+      "tests": 513,
       "title": "Portfolio Site — gated, fail-closed data pipeline",
       "title_pt": "Site de portfólio — pipeline de dados com gates e fail-closed"
     },
