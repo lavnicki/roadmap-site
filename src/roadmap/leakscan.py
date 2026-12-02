@@ -122,7 +122,8 @@ class _Collector(HTMLParser):
             if value is None:
                 continue
             self.attrs.append(value)
-            if name in ("href", "src", "action", "srcset", "poster", "data"):
+            # data-count: the visit counter endpoint read by lang.js (ADR-40).
+            if name in ("href", "src", "action", "srcset", "poster", "data", "data-count"):
                 self.links.append(value.strip())
 
     def handle_endtag(self, tag: str) -> None:

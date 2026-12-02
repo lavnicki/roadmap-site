@@ -269,7 +269,9 @@ def test_lang_js_is_written_small_and_safe(site: tuple[Path, list[Path]]) -> Non
     js_path = out / "lang.js"
     assert js_path in paths
     js = js_path.read_text(encoding="utf-8")
-    assert len(js.encode("utf-8")) < 3072  # language + theme toggles (ADR-35)
+    assert (
+        len(js.encode("utf-8")) < 4096
+    )  # language + theme toggles, visit counter (ADR-35, ADR-40)
     for forbidden in ("eval(", "innerHTML", "document.write", "http"):
         assert forbidden not in js
     # Theme choice only through the saved value and <html data-theme> (ADR-34, ADR-35).
@@ -646,3 +648,41 @@ def test_external_links_open_in_new_tab(site: tuple[Path, list[Path]]) -> None:
     blocks = _blocks((out / "index.html").read_text(encoding="utf-8"))
     assert "abre em nova guia" in blocks["pt"]
     assert "opens in a new tab" in blocks["en"]
+
+
+CSP_ADR19 = (
+    "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
+    "base-uri 'none'; form-action 'none'; object-src 'none'"
+)
+
+
+def test_visit_counter_off_without_code(site: tuple[Path, list[Path]]) -> None:
+    # Spec visit-counter R3: the fixture config has no goatcounter_code.
+    out, _ = site
+    for page in ("index.html", "cases/private-proj.html"):
+        html = (out / page).read_text(encoding="utf-8")
+        assert "data-count" not in html and "goatcounter" not in html
+        assert f'content="{CSP_ADR19}"' in html
+
+
+def test_visit_counter_on_with_code(data: PublishedData, tmp_path: Path) -> None:
+    # Spec visit-counter R1, R2 over the real config.
+    real = load_config(ROOT / "config/site.yaml")
+    assert real.goatcounter_code == "lavnicki"
+    out = tmp_path / "dist"
+    render_site(data, real, CONTENT, out)
+    csp = CSP_ADR19.replace("data:;", "data: https://lavnicki.goatcounter.com;")
+    for page in ("index.html", "cases/private-proj.html"):
+        html = (out / page).read_text(encoding="utf-8")
+        assert 'data-count="https://lavnicki.goatcounter.com/count"' in html
+        assert f'content="{csp}"' in html
+        assert len(re.findall(r"<script\b", html)) == 1  # still only lang.js
+
+
+def test_lang_js_sends_the_count_only_from_the_page(site: tuple[Path, list[Path]]) -> None:
+    # Spec visit-counter R1, R4: URL from data-count, opt-out, no count from automated browsers.
+    out, _ = site
+    js = (out / "lang.js").read_text(encoding="utf-8")
+    assert "root.dataset.count" in js and "new Image()" in js
+    assert '"#toggle-count"' in js and '"skipcount"' in js and "navigator.webdriver" in js
+    assert "location.search" not in js.split("Visit counter", 1)[1]  # only the path is sent

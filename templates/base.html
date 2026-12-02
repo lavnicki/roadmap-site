@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en" data-title-en="{{ self.title() }}" data-title-pt="{{ title_pt }}">
+<html lang="en" data-title-en="{{ self.title() }}" data-title-pt="{{ title_pt }}"{% if config.count_url %} data-count="{{ config.count_url }}"{% endif %}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#070b14" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:{% if config.count_origin %} {{ config.count_origin }}{% endif %}; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>{% block title %}{{ config.name }}{% endblock %}</title>
 <meta name="description" content="{% block description %}{% endblock %}">
 <meta property="og:type" content="website">
