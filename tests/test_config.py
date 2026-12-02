@@ -102,3 +102,17 @@ def test_headline_pointing_to_another_role_is_rejected() -> None:
     data["pt"]["subtitle"] = "A -> B"
     with pytest.raises(ValidationError):
         SiteConfig.model_validate(data)
+
+
+def test_goatcounter_code_shape_and_urls() -> None:
+    # Spec visit-counter R1, R3.
+    data = yaml.safe_load(SITE.read_text(encoding="utf-8"))
+    cfg = SiteConfig.model_validate(data)
+    assert cfg.count_url == "https://lavnicki.goatcounter.com/count"
+    data["goatcounter_code"] = ""
+    off = SiteConfig.model_validate(data)
+    assert off.count_url == "" and off.count_origin == ""
+    for bad in ("Lavnicki", "x.evil.net/a", "a b", "-x"):
+        data["goatcounter_code"] = bad
+        with pytest.raises(ValidationError):
+            SiteConfig.model_validate(data)

@@ -78,6 +78,21 @@
       } catch (e) {}
     });
   });
+  /* Visit counter (ADR-40): one image request, no cookie; #toggle-count opts this browser out. */
+  const count = root.dataset.count;
+  let skip = null;
+  try {
+    skip = localStorage.getItem("skipcount");
+    if (location.hash === "#toggle-count") {
+      if (skip) localStorage.removeItem("skipcount");
+      else localStorage.setItem("skipcount", "1");
+      skip = "1";
+    }
+  } catch (e) {}
+  if (count && !skip && !navigator.webdriver) {
+    const q = (v) => encodeURIComponent(v || "");
+    new Image().src = `${count}?p=${q(location.pathname)}&r=${q(doc.referrer)}&t=${q(root.dataset.titleEn)}&rnd=${Math.random()}`;
+  }
   if (lang === "pt" && location.hash.length > 1) {
     const el = doc.getElementById(location.hash.slice(1) + "-pt");
     if (el) el.scrollIntoView();

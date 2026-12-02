@@ -34,6 +34,8 @@ allowed_link_hosts:
   - lavnicki.github.io
   # Public demo of the job agent (synthetic data), linked from its project card (spec evidence-layers R8).
   - job-agent-demo-eyueewobea-uc.a.run.app
+  # Visit counter endpoint, sent by lang.js as an image request (spec visit-counter, ADR-40).
+  - lavnicki.goatcounter.com
 
 # Only these file types may be published. ".js" is only accepted for lang.js, the language
 # toggle (ADR-19); any other script file blocks the deploy.

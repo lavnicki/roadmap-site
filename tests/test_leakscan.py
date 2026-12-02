@@ -143,3 +143,13 @@ def test_only_lang_js_may_be_published(tmp_path: Path) -> None:
     (tmp_path / "app.js").write_text("(() => {})();\n", encoding="utf-8")
     issues = scan_site_dir(tmp_path, [], guardrails)
     assert [i.message for i in issues] == ["unexpected script file found in app.js"]
+
+
+def test_counter_url_is_link_checked() -> None:
+    # Spec visit-counter R5: data-count is checked like href/src.
+    ok = '<html data-count="https://lavnicki.goatcounter.com/count"><p>x</p></html>'
+    bad = '<html data-count="https://evil.goatcounter.com/count"><p>x</p></html>'
+    assert scan_document("index.html", ok, ".html", TERMS, GUARD) == []
+    assert any(
+        "non-allowed" in i.message for i in scan_document("index.html", bad, ".html", TERMS, GUARD)
+    )

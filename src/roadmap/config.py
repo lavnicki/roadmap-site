@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime
+import re
 from pathlib import Path
 from typing import Literal
 
@@ -12,6 +13,7 @@ from pydantic import BaseModel, ConfigDict, field_validator
 from roadmap.models import Link
 from roadmap.placeholders import KEYS
 
+_GOATCOUNTER_CODE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 _FORBIDDEN_HEADLINE = ("platform", "plataforma", "infrastructure", "infraestrutura")
 
 
@@ -60,6 +62,23 @@ class SiteConfig(BaseModel):
     pt: SiteConfigPt | None = None
     # Per-project counts shown in the project card: project id -> {tests|evals: placeholder key}.
     project_metrics: dict[str, dict[Literal["tests", "evals"], str]] = {}
+    # GoatCounter account code; empty means no visit counter (spec visit-counter, ADR-40).
+    goatcounter_code: str = ""
+
+    @property
+    def count_origin(self) -> str:
+        return f"https://{self.goatcounter_code}.goatcounter.com" if self.goatcounter_code else ""
+
+    @property
+    def count_url(self) -> str:
+        return f"{self.count_origin}/count" if self.goatcounter_code else ""
+
+    @field_validator("goatcounter_code")
+    @classmethod
+    def _code_shape(cls, value: str) -> str:
+        if value and not _GOATCOUNTER_CODE.match(value):
+            raise ValueError("goatcounter_code: lowercase letters, digits and '-' only")
+        return value
 
     @field_validator("headline")
     @classmethod

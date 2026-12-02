@@ -4,7 +4,7 @@ roadmap-site is a public portfolio site: competencies by evidence layer (product
 
 **Live site:** https://lavnicki.github.io/roadmap-site/ (English, with a Portuguese toggle).
 
-The content is generated once a day from a private Google Sheet by a Python pipeline. The pipeline reads only the ranges it is allowed to read, validates them, keeps only the rows explicitly marked for publication, writes a JSON snapshot and renders a static HTML site with Jinja2, in English and Brazilian Portuguese on the same page. The only script is a small toggle for language and theme (`static/lang.js`). The site is published with GitHub Pages.
+The content is generated once a day from a private Google Sheet by a Python pipeline. The pipeline reads only the ranges it is allowed to read, validates them, keeps only the rows explicitly marked for publication, writes a JSON snapshot and renders a static HTML site with Jinja2, in English and Brazilian Portuguese on the same page. The only script is a small toggle for language and theme (`static/lang.js`), which also sends one cookieless page-view count to GoatCounter (spec `visit-counter`). The site is published with GitHub Pages.
 
 If any validation or confidentiality check fails, nothing is published: the last valid version stays online and GitHub sends a failure notification.
 

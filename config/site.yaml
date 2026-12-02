@@ -12,6 +12,8 @@ studying_since: 2026-09-01
 chart_min_weeks: 4
 base_url: "https://lavnicki.github.io/roadmap-site/"
 repo_url: "https://github.com/lavnicki/roadmap-site"
+# Visit counter (spec visit-counter, ADR-40): dashboard at https://lavnicki.goatcounter.com
+goatcounter_code: "lavnicki"
 project_metrics:
   roadmap-site: { tests: site_tests, evals: leak_cases }
   job-search-agent: { tests: agent_tests, evals: agent_eval_cases }
