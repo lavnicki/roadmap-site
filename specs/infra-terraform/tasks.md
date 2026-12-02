@@ -40,9 +40,10 @@
   - do not touch: other templates, `src/`
   - done when: render test passes and the live audit is clean — test: `pytest tests/test_render.py -k provision && roadmap audit-live`
 
-- [ ] **T7 Cutover: delete the key and the old secret** — covers [R3, success metric 2] — tier: strong (manual, owner) — depends on 3 green days after T5
+- [x] **T7 Cutover: delete the key and the old secret** — covers [R3, success metric 2] — tier: strong (manual, owner) — depends on 3 green days after T5
   - steps: `gcloud iam service-accounts keys list --iam-account=<reader> --managed-by=user` → delete each key; delete the `GOOGLE_SA_JSON` repository secret; update `docs/infra-bootstrap.md` if the steps differed
   - done when: `keys list --managed-by=user` returns nothing; the next scheduled publish and audit are green
+  - result (2026-12-02): keyless publish green on 4 days (2026-11-29 to 12-02); the reader SA's only user-managed key (created 2026-11-27) and the `GOOGLE_SA_JSON` secret deleted; `keys list --managed-by=user` is empty for all three service accounts; a publish and its audit right after the deletion were green. Steps matched `docs/infra-bootstrap.md` (no change). The next scheduled run is checked in T8.
 
 - [ ] **T8 Final check against the success metric** — covers [all] — tier: strong (main session) — depends on T7
   - steps: confirm metrics 1–5 in `spec.md`; run `terraform -chdir=infra plan -detailed-exitcode` (0); `roadmap audit-repo --strict-authors`; tick the tasks; record any role change in ADR-16
