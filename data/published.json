@@ -24,7 +24,7 @@
           "text_pt": "Qualidade de dados com Glue Data Quality e PyDeequ; right-sizing de Lambda pelo uso real reduziu o custo em até 30%."
         }
       ],
-      "hours_done": 12.0,
+      "hours_done": 15.0,
       "hours_planned": 78.0,
       "id": "data-engineering",
       "kind": "experience",
@@ -88,7 +88,7 @@
         "data-engineering"
       ],
       "credential_url": null,
-      "hours_done": 12.0,
+      "hours_done": 15.0,
       "hours_planned": 78.0,
       "id": "spark-databricks",
       "modules": [],
@@ -126,7 +126,7 @@
       "status": "In progress"
     }
   ],
-  "data_updated_at": "2026-12-02",
+  "data_updated_at": "2026-12-07",
   "delivery": {
     "agent_adrs": 26,
     "agent_eval_cases": 137,
@@ -141,9 +141,9 @@
   "kpis": {
     "courses_done": 1,
     "courses_total": 3,
-    "hours_done": 187.0,
+    "hours_done": 190.0,
     "hours_planned_total": 532.0,
-    "pct_plan": 35.2,
+    "pct_plan": 35.7,
     "study_start": "2026-09-01"
   },
   "profile": {
