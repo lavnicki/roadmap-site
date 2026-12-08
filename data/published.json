@@ -51,11 +51,11 @@
       "pct": null,
       "practice_links": [
         "roadmap-site",
-        "job-search-agent"
+        "job-triage-agent"
       ],
       "projects": [
         "roadmap-site",
-        "job-search-agent"
+        "job-triage-agent"
       ],
       "status": "In progress"
     },
@@ -77,7 +77,7 @@
       "pct": 38.5,
       "practice_links": [],
       "projects": [
-        "job-search-agent"
+        "job-triage-agent"
       ],
       "status": "In progress"
     }
@@ -126,7 +126,7 @@
       "status": "In progress"
     }
   ],
-  "data_updated_at": "2026-12-07",
+  "data_updated_at": "2026-12-08",
   "delivery": {
     "agent_adrs": 26,
     "agent_eval_cases": 137,
@@ -136,7 +136,7 @@
     "leak_cases": 81,
     "leak_precision": 1.0,
     "leak_recall": 1.0,
-    "site_tests": 513
+    "site_tests": 529
   },
   "kpis": {
     "courses_done": 1,
@@ -148,8 +148,8 @@
   },
   "profile": {
     "headline": "Senior Data Engineer",
-    "intro_direction": "I'm growing toward data platform work. This site and my job-search agent are personal projects where I practice it end to end — infrastructure, deploys, guardrails and evals.",
-    "intro_direction_pt": "Estou crescendo em direção a trabalho de plataforma de dados. Este site e o meu agente de busca de vagas são projetos pessoais em que pratico isso de ponta a ponta: infraestrutura, deploys, guardrails e evals.",
+    "intro_direction": "I'm growing toward data platform work. This site and my job triage agent are personal projects where I practice it end to end — infrastructure, deploys, guardrails and evals.",
+    "intro_direction_pt": "Estou crescendo em direção a trabalho de plataforma de dados. Este site e o meu agente de triagem de vagas são projetos pessoais em que pratico isso de ponta a ponta: infraestrutura, deploys, guardrails e evals.",
     "intro_work": "Senior Data Engineer with 6+ years building data pipelines on AWS and Databricks, starting from a background in cloud infrastructure. I led a team of about 10 engineers on a cross-cloud migration (GCP to AWS, BigQuery to Snowflake, ~130 Airflow DAGs on MWAA and EKS), provisioned data resources with Terraform and CloudFormation, and handle production issues across orchestration and infrastructure.",
     "intro_work_pt": "Senior Data Engineer com mais de 6 anos construindo pipelines de dados em AWS e Databricks, vindo de uma base em infraestrutura de nuvem. Liderei um time de cerca de 10 engenheiros numa migração entre nuvens (GCP para AWS, BigQuery para Snowflake, ~130 DAGs do Airflow em MWAA e EKS), provisionei recursos de dados com Terraform e CloudFormation e resolvo problemas de produção em orquestração e infraestrutura.",
     "links": [
@@ -242,21 +242,21 @@
         "Terraform",
         "Google Cloud"
       ],
-      "tests": 513,
+      "tests": 529,
       "title": "Portfolio Site — gated, fail-closed data pipeline",
       "title_pt": "Site de portfólio — pipeline de dados com gates e fail-closed"
     },
     {
-      "case_path": "cases/job-search-agent.html",
+      "case_path": "cases/job-triage-agent.html",
       "competencies": [
         "ai-data-engineering",
         "data-platform"
       ],
       "demo_url": "https://job-agent-demo-eyueewobea-uc.a.run.app",
-      "description": "Personal AI agent, built spec-first (SDD), that collects job postings, applies a deterministic fail-closed company filter, scores postings with Claude (via Claude Code or the API) and applies only after explicit human confirmation.",
-      "description_pt": "Agente pessoal de IA, construído com spec-driven development (SDD), que coleta vagas, aplica um filtro de empresas determinístico e fail-closed, dá notas às vagas com o Claude (via Claude Code ou a API) e só se candidata depois da minha confirmação explícita.",
+      "description": "Personal AI agent, built spec-first, that reads job postings, filters them with deterministic rules and scores how well they fit a profile using Claude. A human reviews every result. Includes prompt-injection detection and an eval suite.",
+      "description_pt": "Agente pessoal de IA, construído a partir de specs, que lê vagas, filtra com regras determinísticas e pontua a aderência a um perfil usando o Claude. Uma pessoa revisa cada resultado. Inclui detecção de prompt injection e uma suíte de evals.",
       "eval_cases": 137,
-      "id": "job-search-agent",
+      "id": "job-triage-agent",
       "infra": [
         {
           "aspect": "where",
@@ -306,14 +306,13 @@
         "Python",
         "Claude API",
         "Claude Code",
-        "Playwright",
         "FastAPI",
         "SQLite",
         "pytest"
       ],
       "tests": 998,
-      "title": "Job Search Agent",
-      "title_pt": "Agente de Busca de Vagas"
+      "title": "Job Triage Agent",
+      "title_pt": "Agente de Triagem de Vagas"
     }
   ],
   "schema_version": 3,
