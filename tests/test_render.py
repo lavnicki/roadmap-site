@@ -686,3 +686,65 @@ def test_lang_js_sends_the_count_only_from_the_page(site: tuple[Path, list[Path]
     assert "root.dataset.count" in js and "new Image()" in js
     assert '"#toggle-count"' in js and '"skipcount"' in js and "navigator.webdriver" in js
     assert "location.search" not in js.split("Visit counter", 1)[1]  # only the path is sent
+
+
+# --- Old URLs (spec job-triage-agent, R6, ADR-41) ---------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def moved(data: PublishedData, tmp_path_factory: pytest.TempPathFactory) -> Path:
+    config = CONFIG.model_copy(
+        update={
+            "base_url": "https://lavnicki.github.io/roadmap-site/",  # an allowed link host
+            "redirects": {
+                "cases/old-proj.html": "cases/private-proj.html",
+                "cases/private-proj.html": "index.html",  # a real page is never overwritten
+            },
+        }
+    )
+    out = tmp_path_factory.mktemp("moved") / "dist"
+    render_site(data, config, CONTENT, out)
+    return out
+
+
+def test_redirect_page_points_to_the_new_page(moved: Path) -> None:
+    html = (moved / "cases/old-proj.html").read_text(encoding="utf-8")
+    assert '<html lang="en" data-redirect="private-proj.html">' in html
+    refresh = '<meta http-equiv="refresh" content="0; url=private-proj.html">'
+    assert f"<noscript>{refresh}</noscript>" in html
+    assert '<a href="private-proj.html">' in html
+    assert '<meta name="robots" content="noindex">' in html
+    canonical = "https://lavnicki.github.io/roadmap-site/cases/private-proj.html"
+    assert f'<link rel="canonical" href="{canonical}">' in html
+    assert html.count("<script") == 1
+    assert '<script src="../lang.js" defer></script>' in html
+    assert "data-count" not in html  # a redirect is not a visit
+
+
+def test_redirect_never_overwrites_a_generated_page(moved: Path) -> None:
+    html = (moved / "cases/private-proj.html").read_text(encoding="utf-8")
+    assert "data-redirect" not in html
+    assert '<article class="case">' in html
+
+
+def test_redirect_page_passes_the_leak_scan(moved: Path) -> None:
+    from roadmap.leakscan import load_guardrails, scan_site_dir
+
+    guardrails = load_guardrails(ROOT / "config/guardrails.yaml")
+    issues = scan_site_dir(moved, ["acme-corp", "QZX"], guardrails)
+    assert [i.message for i in issues if "old-proj.html" in i.message] == []
+
+
+def test_lang_js_redirect_keeps_query_and_hash() -> None:
+    js = (ROOT / "static/lang.js").read_text(encoding="utf-8")
+    head = js.split("const ok", 1)[0]  # before anything else runs
+    assert "location.replace(root.dataset.redirect + location.search + location.hash)" in head
+
+
+def test_real_redirects_target_generated_case_pages() -> None:
+    real = load_config(ROOT / "config/site.yaml")
+    assert real.redirects == {"cases/job-search-agent.html": "cases/job-triage-agent.html"}
+    for new in real.redirects.values():
+        stem = Path(new).stem
+        assert (ROOT / "content/cases" / f"{stem}.md").is_file()
+        assert (ROOT / "content/cases" / f"{stem}.pt.md").is_file()

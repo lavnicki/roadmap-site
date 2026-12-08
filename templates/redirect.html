@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en" data-redirect="{{ target }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="robots" content="noindex">
+<title>{{ config.name }}</title>
+<link rel="canonical" href="{{ canonical }}">
+<link rel="stylesheet" href="{{ root }}style.css">
+<noscript><meta http-equiv="refresh" content="0; url={{ target }}"></noscript>
+<script src="{{ root }}lang.js" defer></script>
+</head>
+<body>
+<main id="main">
+<p class="mono"><a href="{{ target }}">This page has moved.</a> <a href="{{ target }}?lang=pt" lang="pt-BR">Esta página mudou de endereço.</a></p>
+</main>
+</body>
+</html>

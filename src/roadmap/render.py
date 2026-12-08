@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime
+import posixpath
 import shutil
 from collections.abc import Mapping
 from pathlib import Path
@@ -274,6 +275,24 @@ def render_site(
         written.append(path)
         if project.id in available:
             used.add(project.id)
+
+    # Old URLs (ADR-41): a page that sends the visitor on, unless that path is a real page.
+    redirect_template = env.get_template("redirect.html")
+    for old_path, new_path in sorted(config.redirects.items()):
+        path = out_dir / old_path
+        if path in written:
+            continue
+        depth = old_path.count("/")
+        _write(
+            path,
+            redirect_template.render(
+                root="../" * depth,
+                config=config,
+                target=posixpath.relpath(new_path, posixpath.dirname(old_path) or "."),
+                canonical=f"{config.base_url}{new_path}",
+            ),
+        )
+        written.append(path)
 
     for name in sorted(used):
         path = out_dir / "diagrams" / f"{name}.svg"

@@ -1,6 +1,6 @@
 {
   "projects": {
-    "job-search-agent": {
+    "job-triage-agent": {
       "generated_at": "2026-12-01",
       "rows": {
         "agent-deploy": "c2a9855811583adaab0eecd06b86ef7ac3603fc33bcd7602f7697f2132161506",
