@@ -2,9 +2,9 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "title": "Job Search Agent: hosted app, PC worker, scheduled collector",
+    "title": "Job Triage Agent: hosted app, PC worker, scheduled collector",
     "locale": "en",
-    "output": ".archify/architecture-job-search-agent-20261201-1300/job-search-agent.html",
+    "output": ".archify/architecture-job-triage-agent-20261208-1200/job-triage-agent.html",
     "quality_profile": "showcase"
   },
   "layout": { "mode": "grid", "cols": 5, "cellW": 150, "gapX": 56, "gapY": 70 },
@@ -12,20 +12,18 @@
     { "id": "llm", "type": "external", "label": "LLM provider", "sublabel": "Claude Code or API", "row": 0, "col": 0 },
     { "id": "scorer", "type": "backend", "label": "LLM scorer", "sublabel": "may only add limits", "row": 0, "col": 1 },
     { "id": "worker", "type": "backend", "label": "PC worker", "sublabel": "polls the app", "row": 0, "col": 2 },
-    { "id": "apply", "type": "security", "label": "Apply step", "sublabel": "filter again, live page", "row": 0, "col": 3 },
-    { "id": "career", "type": "external", "label": "Company career page", "sublabel": "application form", "row": 0, "col": 4 },
     { "id": "you", "type": "external", "label": "You", "sublabel": "phone or desktop", "icon": "person", "row": 1, "col": 3 },
     { "id": "demo", "type": "frontend", "label": "Public demo", "sublabel": "synthetic, read-only", "row": 2, "col": 1 },
     { "id": "signin", "type": "security", "label": "Sign-in gate", "sublabel": "Google account, allowlist", "row": 2, "col": 3 },
     { "id": "collector", "type": "backend", "label": "Scheduled collector", "sublabel": "Cloud Run job", "tag": "no AI", "row": 3, "col": 0 },
-    { "id": "filter", "type": "security", "label": "Company filter", "sublabel": "deterministic, fail-closed", "tag": "never approves", "row": 3, "col": 1 },
+    { "id": "filter", "type": "security", "label": "Rule filter", "sublabel": "deterministic, fail-closed", "tag": "never approves", "row": 3, "col": 1 },
     { "id": "exports", "type": "database", "label": "Export files", "sublabel": "append-only, in a bucket", "row": 3, "col": 2 },
     { "id": "app", "type": "frontend", "label": "Hosted web app", "sublabel": "Cloud Run, FastAPI", "row": 3, "col": 3 },
     { "id": "db", "type": "database", "label": "SQLite", "sublabel": "one DB, in a bucket", "row": 4, "col": 3 },
     { "id": "sources", "type": "external", "label": "Open job sources", "sublabel": "job APIs, career pages", "row": 5, "col": 0 }
   ],
   "boundaries": [
-    { "kind": "region", "label": "My PC", "wraps": ["scorer", "worker", "apply"] },
+    { "kind": "region", "label": "My PC", "wraps": ["scorer", "worker"] },
     { "kind": "region", "label": "Google Cloud, private project", "wraps": ["demo", "signin", "collector", "filter", "exports", "app", "db"] }
   ],
   "connections": [
@@ -38,9 +36,7 @@
     { "id": "collector-filter", "from": "collector", "to": "filter", "label": "new postings" },
     { "id": "filter-exports", "from": "filter", "to": "exports", "label": "passed only", "variant": "dashed" },
     { "id": "worker-scorer", "from": "worker", "to": "scorer", "label": "when idle" },
-    { "id": "scorer-llm", "from": "scorer", "to": "llm", "label": "structured output" },
-    { "id": "worker-apply", "from": "worker", "to": "apply", "label": "task you queued" },
-    { "id": "apply-career", "from": "apply", "to": "career", "label": "after you confirm", "variant": "security" }
+    { "id": "scorer-llm", "from": "scorer", "to": "llm", "label": "structured output" }
   ],
   "cards": [
     {
@@ -48,8 +44,8 @@
       "title": "Who decides",
       "items": [
         "Triage can only block or rank",
-        "Only you approve a posting, in the app",
-        "Submission needs your explicit confirmation"
+        "Every score comes with its reasons",
+        "A person reviews every result and decides"
       ]
     },
     {
@@ -58,7 +54,7 @@
       "items": [
         "Scoring runs only on my PC; the resume never leaves it",
         "The model may only add restrictions",
-        "Every score is checked by the company filter again"
+        "Every score is checked by the rule filter again"
       ]
     },
     {

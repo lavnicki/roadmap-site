@@ -104,3 +104,33 @@ def test_about_is_proportional() -> None:
         assert not re.search(
             r"change management|observability|gestão de mudanças|observabilidade", text, re.I
         ), name
+
+
+AGENT_FILES = (
+    sorted((ROOT / "content/cases").glob("job-triage-agent*.md"))
+    + sorted((ROOT / "static/diagrams").glob("job-triage-agent*.svg"))
+    + [ROOT / "diagrams/job-triage-agent.architecture.json"]
+)
+AGENT_FORBIDDEN = [
+    "job search agent",
+    "agente de busca de vagas",
+    "playwright",
+    "company filter",
+    "filtro de empresas",
+    "blocklist",
+    "application",
+    "candidatura",
+    "formulário",
+    "submission",
+    "dry-run",
+    "apply step",
+]
+
+
+@pytest.mark.parametrize("path", AGENT_FILES, ids=lambda p: p.name)
+def test_agent_copy_describes_triage_only(path: Path) -> None:
+    # Spec job-triage-agent R3-R5.
+    text = path.read_text(encoding="utf-8").lower()
+    if path.suffix == ".svg":
+        text = text.split("</metadata>", 1)[-1]  # skip the embedded font and software licenses
+    assert [w for w in AGENT_FORBIDDEN if w in text] == []

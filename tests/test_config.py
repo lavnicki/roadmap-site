@@ -42,7 +42,7 @@ def test_real_project_metrics() -> None:
     cfg = load_config(SITE)
     assert cfg.project_metrics == {
         "roadmap-site": {"tests": "site_tests", "evals": "leak_cases"},
-        "job-search-agent": {"tests": "agent_tests", "evals": "agent_eval_cases"},
+        "job-triage-agent": {"tests": "agent_tests", "evals": "agent_eval_cases"},
     }
 
 
@@ -116,3 +116,21 @@ def test_goatcounter_code_shape_and_urls() -> None:
         data["goatcounter_code"] = bad
         with pytest.raises(ValidationError):
             SiteConfig.model_validate(data)
+
+
+@pytest.mark.parametrize(
+    "redirects",
+    [
+        {"cases/a.html": "https://example.com/x.html"},
+        {"cases/a.html": "../x.html"},
+        {"cases/a.html": "cases/b.html?lang=pt"},
+        {"cases/a": "cases/b.html"},
+        {"cases/a.html": "cases/a.html"},
+    ],
+)
+def test_redirects_must_be_site_pages(redirects: dict[str, str]) -> None:
+    # Spec job-triage-agent R6, ADR-41: a typo cannot send visitors off-site.
+    data = yaml.safe_load(SITE.read_text(encoding="utf-8"))
+    data["redirects"] = redirects
+    with pytest.raises(ValidationError):
+        SiteConfig.model_validate(data)

@@ -2,6 +2,11 @@
   "use strict";
   const doc = document;
   const root = doc.documentElement;
+  /* Old URL (ADR-41): go to the new page, keeping ?lang= and the #anchor. */
+  if (root.dataset.redirect) {
+    location.replace(root.dataset.redirect + location.search + location.hash);
+    return;
+  }
   const ok = (v) => v === "en" || v === "pt";
   const $$ = (s) => doc.querySelectorAll(s);
   const apply = (lang) => {

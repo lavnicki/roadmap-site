@@ -14,6 +14,8 @@ from roadmap.models import Link
 from roadmap.placeholders import KEYS
 
 _GOATCOUNTER_CODE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+# A site-relative page path, e.g. ``cases/old-name.html``: no scheme, no "..", no query (ADR-41).
+_SITE_PAGE = re.compile(r"^[a-z0-9][a-z0-9-]*(?:/[a-z0-9][a-z0-9-]*)*\.html$")
 _FORBIDDEN_HEADLINE = ("platform", "plataforma", "infrastructure", "infraestrutura")
 
 
@@ -64,6 +66,8 @@ class SiteConfig(BaseModel):
     project_metrics: dict[str, dict[Literal["tests", "evals"], str]] = {}
     # GoatCounter account code; empty means no visit counter (spec visit-counter, ADR-40).
     goatcounter_code: str = ""
+    # Old page path -> new page path, both site-relative (spec job-triage-agent, ADR-41).
+    redirects: dict[str, str] = {}
 
     @property
     def count_origin(self) -> str:
@@ -84,6 +88,17 @@ class SiteConfig(BaseModel):
     @classmethod
     def _no_arrow(cls, value: str) -> str:
         return _no_target_role(value)
+
+    @field_validator("redirects")
+    @classmethod
+    def _site_pages(cls, value: dict[str, str]) -> dict[str, str]:
+        for old, new in value.items():
+            for path in (old, new):
+                if not _SITE_PAGE.match(path):
+                    raise ValueError(f"redirects: '{path}' is not a site-relative .html path")
+            if old == new:
+                raise ValueError(f"redirects: '{old}' points to itself")
+        return value
 
     @field_validator("project_metrics")
     @classmethod

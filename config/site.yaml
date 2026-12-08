@@ -16,4 +16,7 @@ repo_url: "https://github.com/lavnicki/roadmap-site"
 goatcounter_code: "lavnicki"
 project_metrics:
   roadmap-site: { tests: site_tests, evals: leak_cases }
-  job-search-agent: { tests: agent_tests, evals: agent_eval_cases }
+  job-triage-agent: { tests: agent_tests, evals: agent_eval_cases }
+# Old page paths that now redirect (spec job-triage-agent, ADR-41).
+redirects:
+  cases/job-search-agent.html: cases/job-triage-agent.html
