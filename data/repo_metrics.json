@@ -1,0 +1,20 @@
+{
+  "projects": {
+    "agent-factory": {
+      "adrs": 8,
+      "blockers": 146,
+      "findings": 671,
+      "generated_at": "2026-12-24",
+      "merged_prs": 15,
+      "source_commit": "d5df29c",
+      "tests": 268
+    },
+    "finance-app": {
+      "adrs": 12,
+      "generated_at": "2026-12-24",
+      "merged_prs": 134,
+      "source_commit": "d307b6b",
+      "tests": 1136
+    }
+  }
+}

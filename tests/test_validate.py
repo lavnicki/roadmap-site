@@ -459,3 +459,21 @@ def test_job_platform_whole_word_only() -> None:
 
     assert find_job_platforms("Uses LEVER and Indeed.") == ["lever", "indeed"]
     assert find_job_platforms("Leverage the data.") == []
+
+
+def test_claims_of_a_project_hosted_elsewhere_need_a_case_page() -> None:
+    # ADR-43: without a case page nothing on the site would show these claims.
+    rows, here = base_layer_rows(), "https://example.com/r"
+
+    def found(case_ids: set[str], repo_url: str) -> list[str]:
+        return [
+            i.message
+            for i in check_publico(rows, case_ids, repo_url=repo_url)
+            if "no case file" in i.message
+        ]
+
+    assert found(set(), "https://example.com/site") == [
+        "infra 'example-infra': projeto 'example-proj' is hosted elsewhere, has no case file"
+    ]
+    assert found({"example-proj"}, "https://example.com/site") == []
+    assert found(set(), here) == []

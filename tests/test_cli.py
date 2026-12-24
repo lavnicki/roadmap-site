@@ -25,6 +25,8 @@ BASE = [
     # Fixed delivery sources, so the golden does not move with the real repo (ADR-23/24).
     "--agent-metrics",
     str(FIX / "agent_metrics.json"),
+    "--repo-metrics",
+    str(FIX / "repo_metrics.json"),
     "--leak-cases",
     str(FIX / "leak_cases.yaml"),
     "--site-tests",

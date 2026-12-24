@@ -18,21 +18,25 @@ from roadmap.config import SiteConfig, load_config
 from roadmap.evals import run_leak_evals
 from roadmap.evidence import (
     EvidenceError,
-    check_private,
     check_public,
+    check_snapshot,
     dump_snapshot,
     load_snapshot,
-    verify_private,
+    verify_external,
 )
 from roadmap.extract import fetch_raw, load_fixture
 from roadmap.leakscan import load_guardrails, scan_document, scan_site_dir
 from roadmap.metrics import (
+    REPO_KEYS,
     MetricsError,
     build_delivery,
     collect_agent_metrics,
+    collect_repo_metrics,
     count_collected_tests,
     dump_agent_metrics,
+    dump_repo_metrics,
     load_agent_metrics,
+    load_repo_metrics,
     placeholder_values,
 )
 from roadmap.models import Issue, ParsedSheets, PublishedData, RawSheets
@@ -64,6 +68,7 @@ def _parser() -> argparse.ArgumentParser:
     b.add_argument("--guardrails", type=Path, default=Path("config/guardrails.yaml"))
     # Derived delivery numbers (ADR-23/24). The defaults are the repo's own sources.
     b.add_argument("--agent-metrics", type=Path, default=REPO_ROOT / "data/agent_metrics.json")
+    b.add_argument("--repo-metrics", type=Path, default=REPO_ROOT / "data/repo_metrics.json")
     b.add_argument("--leak-cases", type=Path, default=REPO_ROOT / "evals/leak_cases.yaml")
     b.add_argument("--evidence", type=Path, default=REPO_ROOT / "data/evidence.json")
     b.add_argument("--repo-root", type=Path, default=REPO_ROOT)
@@ -100,9 +105,18 @@ def _parser() -> argparse.ArgumentParser:
     am.add_argument("--out", type=Path, default=Path("data/agent_metrics.json"))
     am.add_argument("--today", type=datetime.date.fromisoformat)
 
+    rm = sub.add_parser(
+        "repo-metrics", help="count tests, ADRs, PRs and findings of another public repository"
+    )
+    rm.add_argument("--project", required=True, choices=sorted(REPO_KEYS))
+    rm.add_argument("--repo", type=Path, required=True)
+    rm.add_argument("--python", type=Path, help="defaults to <repo>/.venv's interpreter")
+    rm.add_argument("--out", type=Path, default=REPO_ROOT / "data/repo_metrics.json")
+    rm.add_argument("--today", type=datetime.date.fromisoformat)
+
     ve = sub.add_parser(
         "verify-evidence",
-        help="check a private project's infra evidence in a local checkout; store hashes only",
+        help="check another repository's infra evidence in a local checkout; store hashes only",
     )
     ve.add_argument("--project", required=True)
     ve.add_argument("--repo", type=Path, required=True)
@@ -266,14 +280,14 @@ def _build(args: argparse.Namespace) -> int:
     case_ids = {p.stem for p in (content_dir / "cases").glob("*.md")}
     issues = list(issues)
     issues += check_future_dates(parsed.cronograma, today)
-    issues += check_publico(parsed.publico, case_ids, parsed.layers_enabled)
+    issues += check_publico(parsed.publico, case_ids, parsed.layers_enabled, config.repo_url)
     issues += check_modules_mapped(parsed.publico, parsed.modules)
     issues += check_reconciliation(parsed.cronograma, parsed.totals)
     issues += check_vanished_courses(parsed.publico, parsed.cronograma, previous)
     # ADR-29: every public infra claim is backed by a file (messages name row ids only).
     issues += check_public(parsed.publico, args.repo_root, config.repo_url)
     try:
-        issues += check_private(parsed.publico, load_snapshot(args.evidence))
+        issues += check_snapshot(parsed.publico, load_snapshot(args.evidence), config.repo_url)
     except (OSError, ValueError) as exc:
         _err(f"error: evidence snapshot: {type(exc).__name__}")
         return 1
@@ -286,6 +300,7 @@ def _build(args: argparse.Namespace) -> int:
 
     warnings: list[str] = []
     try:
+        repos = load_repo_metrics(args.repo_metrics)
         delivery = build_delivery(
             site_tests=(
                 args.site_tests
@@ -295,6 +310,7 @@ def _build(args: argparse.Namespace) -> int:
             cases_path=args.leak_cases,
             guardrails_path=args.guardrails,
             agent=load_agent_metrics(args.agent_metrics),
+            repos=repos,
         )
     except (MetricsError, OSError, ValueError) as exc:  # ADR-23: never guess a number
         _err(f"error: delivery metrics: {type(exc).__name__}: {exc}")
@@ -314,6 +330,13 @@ def _build(args: argparse.Namespace) -> int:
         warnings.append(
             f"agent metrics snapshot is {stale} days old; run roadmap agent-metrics (ADR-24)"
         )
+
+    for project, repo_metrics in repos.projects.items():
+        age = (today - repo_metrics.generated_at).days
+        if age > AGENT_SNAPSHOT_MAX_AGE_DAYS:
+            warnings.append(
+                f"{project} metrics snapshot is {age} days old; run roadmap repo-metrics (ADR-44)"
+            )
 
     q8 = find_forbidden(_collect_texts(data, config, content_dir), terms)
     if q8:
@@ -416,6 +439,19 @@ def _agent_metrics(args: argparse.Namespace) -> int:
     return 0
 
 
+def _repo_metrics(args: argparse.Namespace) -> int:
+    try:
+        metrics = collect_repo_metrics(
+            args.repo, args.today or datetime.date.today(), python=args.python
+        )
+    except MetricsError as exc:
+        _err(f"error: {exc}")
+        return 1
+    dump_repo_metrics(args.project, metrics, args.out)
+    print(json.dumps(metrics.model_dump(mode="json", exclude_none=True), sort_keys=True))
+    return 0
+
+
 def _verify_evidence(args: argparse.Namespace) -> int:
     config = load_config(args.config)
     if args.source == "fixture":
@@ -431,12 +467,13 @@ def _verify_evidence(args: argparse.Namespace) -> int:
             return 2
     parsed, _ = parse_sheets(raw, config.start_year)
     try:
-        snapshot = verify_private(
+        snapshot = verify_external(
             parsed.publico,
             args.project,
             args.repo,
             load_snapshot(args.out),
             args.today or datetime.date.today(),
+            config.repo_url,
         )
     except (EvidenceError, ValueError) as exc:
         _err(f"error: {exc}")
@@ -455,6 +492,7 @@ def main(argv: list[str] | None = None) -> int:
         "audit-repo": _audit_repo,
         "eval-leaks": _eval_leaks,
         "agent-metrics": _agent_metrics,
+        "repo-metrics": _repo_metrics,
         "verify-evidence": _verify_evidence,
     }
     return commands[args.command](args)

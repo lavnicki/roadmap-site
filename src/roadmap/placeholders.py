@@ -20,6 +20,13 @@ KEYS: frozenset[str] = frozenset(
         "leak_recall",
         "agent_specs",
         "agent_adrs",
+        "finance_tests",
+        "finance_adrs",
+        "finance_prs",
+        "factory_tests",
+        "factory_adrs",
+        "factory_findings",
+        "factory_blockers",
     }
 )
 

@@ -131,7 +131,7 @@ def test_infra_claims_ordered_by_aspect_then_ordem(parsed: ParsedSheets) -> None
     assert projects["public-proj"].infra[3].text_pt == "Afirmação de permissões de exemplo."
 
 
-def test_evidence_url_only_for_this_repository(parsed: ParsedSheets) -> None:
+def test_evidence_url_only_for_public_repositories(parsed: ParsedSheets) -> None:
     projects = {p.id: p for p in _build(parsed).projects}
     urls = [c.evidence_url for c in projects["public-proj"].infra]
     base = "https://github.com/example/public-proj/blob/main/"
@@ -147,9 +147,9 @@ def test_evidence_url_only_for_this_repository(parsed: ParsedSheets) -> None:
     ]
     data = _build(parsed.model_copy(update={"publico": rows}), config=slashed)
     assert data.projects[0].infra[0].evidence_url == urls[0]
-    # A project that is not this repository gets no link, even with an evidence path.
+    # A public project in another repository links to its own files (ADR-42).
     other = cfg.model_copy(update={"repo_url": "https://github.com/example/other"})
-    assert all(c.evidence_url is None for c in _build(parsed, config=other).projects[0].infra)
+    assert [c.evidence_url for c in _build(parsed, config=other).projects[0].infra] == urls
 
 
 def _delivery() -> Delivery:

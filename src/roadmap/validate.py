@@ -8,7 +8,7 @@ from collections.abc import Callable
 from typing import Literal
 
 from roadmap.content_rules import find_job_platforms
-from roadmap.evidence import is_safe_relpath
+from roadmap.evidence import hosted_here, is_safe_relpath
 from roadmap.models import (
     CronogramaRow,
     CronogramaTotals,
@@ -47,11 +47,15 @@ def check_future_dates(rows: list[CronogramaRow], today: datetime.date) -> list[
 
 
 def check_publico(
-    rows: list[PublicoRow], case_ids: set[str], layers_enabled: bool = False
+    rows: list[PublicoRow],
+    case_ids: set[str],
+    layers_enabled: bool = False,
+    repo_url: str | None = None,
 ) -> list[Issue]:
     """Q5/Q6: uniqueness and referential integrity of the Publico tab.
 
-    ``layers_enabled`` turns on the completeness checks of the evidence layers.
+    ``layers_enabled`` turns on the completeness checks of the evidence layers. ``repo_url`` is this
+    repository: infra rows of a project hosted elsewhere need a case page to appear on (ADR-43).
     """
     issues: list[Issue] = []
 
@@ -68,6 +72,13 @@ def check_publico(
     }
     # Projects without a public repository: their text must not name job platforms.
     private_projects = {r.id for r in rows if r.publicar and r.tipo == "projeto" and not r.url}
+
+    pageless = {
+        r.id
+        for r in rows
+        if repo_url and r.publicar and r.tipo == "projeto" and r.url and r.id not in case_ids
+        if not hosted_here(r.url, repo_url)
+    }
 
     seen: set[tuple[str, str]] = set()
     seen_keys: dict[str, str] = {}
@@ -114,6 +125,8 @@ def check_publico(
             for c in r.competencias:
                 if c not in competencia_ids:
                     add(r, "Q5", f"{label} references unknown competencia '{c}'")
+        if r.tipo == "infra" and r.pai in pageless:
+            add(r, "Q5", f"{label}: projeto '{r.pai}' is hosted elsewhere, has no case file")
         if r.tipo == "projeto" and not r.url and r.id not in case_ids:
             add(r, "Q5", f"projeto '{r.id}' has no url and no case file")
         for col, val in (
