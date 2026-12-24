@@ -8,6 +8,7 @@
 |---|---|
 | Sheet `Publico` | Two `projeto` rows (`finance-app`, `agent-factory`), their `infra` rows and the `intro-direction` text. |
 | `content/cases/finance-app*.md`, `content/cases/agent-factory*.md` | Case texts, EN and PT. |
+| `diagrams/{finance-app,agent-factory}.architecture.json`, `static/diagrams/{finance-app,agent-factory}*.svg` | Case diagrams (R7, ADR-12, ADR-36). A case without a diagram file still shows none. |
 | `src/roadmap/evidence.py` | The verified snapshot covers every project not hosted here, private or public. |
 | `src/roadmap/transform.py` | `case_path` for any project with a case file; evidence links for public GitHub repositories. |
 | `src/roadmap/validate.py` | R3. |

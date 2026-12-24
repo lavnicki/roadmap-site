@@ -25,11 +25,11 @@ Success metric (all of them):
 - **R4 Derived counts**: Given the committed counts snapshot of a project, then its card and texts use those counts through placeholders; a placeholder without a value fails the build. The publish run warns when the snapshot is older than 30 days.
 - **R5 Finance app content**: the copy says what the app does and how it is built and run. It never shows amounts, banks, accounts or any other financial data of the owner, and it says which parts are not built.
 - **R6 Factory content**: the copy describes roles, gates and autonomy levels, and says what the review did not catch.
+- **R7 Diagrams** (added 2026-12-24, owner request): each of the two cases closes with an architecture diagram, dark and light, drawn with Archify from a source in `diagrams/`. It shows only what the case text says, under the same rules as R5: no banks, amounts, accounts or private identifiers.
 
 ## Out of scope
 
 - Reading the other repositories during the publish run (no network dependency on them).
-- Architecture diagrams for the two cases. A case without a diagram file shows none.
 - A demo of the finance app: production holds real data and stays behind the sign-in gate.
 
 ## Assumptions
