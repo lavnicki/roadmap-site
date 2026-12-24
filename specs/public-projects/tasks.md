@@ -16,3 +16,6 @@
   - done when: `pytest tests/test_content.py`
 - [x] **T5 Sheet rows and publish** — covers [all] — tier: main session — (depends on T2–T4)
   - done when: PR merged, rows added, publish and audit green, both case pages live in EN and PT and every evidence link answers 200
+- [x] **T6 Case diagrams** — covers [R7] — tier: main session
+  - files: `diagrams/`, `static/diagrams/`, `specs/public-projects/`
+  - done when: Archify `finalize` passes for both sources and `pytest tests/test_content.py tests/test_render.py`

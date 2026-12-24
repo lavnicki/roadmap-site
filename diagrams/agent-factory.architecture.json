@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Agent Software Factory: from spec to merge",
+    "locale": "en",
+    "output": ".archify/architecture-agent-factory-20261224-1/agent-factory.html",
+    "quality_profile": "showcase",
+    "legend": { "entries": { "backend": { "label": "Agent" }, "database": { "label": "Versioned file" }, "security": { "label": "Automatic gate" }, "cloud": { "label": "Delivery" }, "external": { "label": "Person" } } }
+  },
+  "layout": { "mode": "grid", "cols": 4, "cellW": 160, "gapX": 90, "gapY": 76 },
+  "components": [
+    { "id": "owner", "type": "external", "label": "Owner", "sublabel": "specs, secrets, level", "icon": "person", "row": 0, "col": 0 },
+    { "id": "task", "type": "database", "label": "Task", "sublabel": "from the approved spec", "row": 0, "col": 1 },
+    { "id": "builder", "type": "backend", "label": "Builder agent", "sublabel": "own git worktree", "row": 0, "col": 2 },
+    { "id": "checklist", "type": "database", "label": "Review checklist", "sublabel": "versioned in the repo", "row": 1, "col": 1 },
+    { "id": "reviewer", "type": "backend", "label": "Reviewer agent", "sublabel": "new session, other model", "tag": "never edits code", "row": 1, "col": 2 },
+    { "id": "learnings", "type": "database", "label": "Findings log", "sublabel": "every review finding", "row": 2, "col": 1 },
+    { "id": "gates", "type": "security", "label": "Merge gates", "sublabel": "tests, data, review, size", "tag": "all must pass", "row": 2, "col": 2 },
+    { "id": "merge", "type": "cloud", "label": "Merge to main", "sublabel": "who merges: by level", "row": 3, "col": 2 },
+    { "id": "deploy", "type": "cloud", "label": "Production", "sublabel": "smoke test, then traffic", "row": 3, "col": 1 }
+  ],
+  "connections": [
+    { "id": "owner-task", "from": "owner", "to": "task", "label": "approves", "variant": "emphasis" },
+    { "id": "task-builder", "from": "task", "to": "builder", "label": "one task", "variant": "emphasis" },
+    { "id": "builder-reviewer", "from": "builder", "to": "reviewer", "label": "pull request", "labelDx": -46, "labelDy": 30, "variant": "emphasis" },
+    { "id": "reviewer-builder", "from": "reviewer", "to": "builder", "label": "changes, up to a cap", "labelDx": 64, "variant": "dashed" },
+    { "id": "checklist-reviewer", "from": "checklist", "to": "reviewer", "label": "guides" },
+    { "id": "reviewer-learnings", "from": "reviewer", "to": "learnings", "label": "findings" },
+    { "id": "learnings-checklist", "from": "learnings", "to": "checklist", "label": "recurring ones" },
+    { "id": "reviewer-gates", "from": "reviewer", "to": "gates", "label": "approved commit", "variant": "emphasis" },
+    { "id": "gates-merge", "from": "gates", "to": "merge", "label": "all green", "variant": "security" },
+    { "id": "merge-deploy", "from": "merge", "to": "deploy", "label": "deploys" }
+  ],
+  "cards": [
+    { "dot": "rose", "title": "What decides a merge", "items": ["Evidence from the gates, not the agent's word", "The review must match the exact commit", "Past the cycle cap, the task is specified again"] },
+    { "dot": "cyan", "title": "Autonomy levels", "items": ["Level 0: I review and merge", "Level 1: an agent reviews, I merge", "Level 2: a green pull request can merge on its own"] },
+    { "dot": "amber", "title": "Learning loop", "items": ["Every finding is logged", "Recurring types become a checklist item or a check", "Platform behavior still needs a real deploy"] }
+  ]
+}

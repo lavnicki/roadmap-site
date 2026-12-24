@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Personal Finance App: read-only sync, rules, private web app",
+    "locale": "en",
+    "output": ".archify/architecture-finance-app-20261224-1/finance-app.html",
+    "quality_profile": "showcase"
+  },
+  "layout": { "mode": "grid", "cols": 4, "cellW": 160, "gapX": 84, "gapY": 72 },
+  "components": [
+    { "id": "you", "type": "external", "label": "You", "sublabel": "phone or desktop", "icon": "person", "row": 0, "col": 0 },
+    { "id": "provider", "type": "external", "label": "Open Finance", "sublabel": "through Pluggy", "tag": "read-only", "row": 0, "col": 2 },
+    { "id": "banks", "type": "external", "label": "Banks", "sublabel": "accounts, cards, loans", "row": 0, "col": 3 },
+    { "id": "signin", "type": "security", "label": "Sign-in gate", "sublabel": "Google account, IAP", "row": 1, "col": 0 },
+    { "id": "web", "type": "frontend", "label": "Web app", "sublabel": "FastAPI, Jinja2, HTMX", "row": 1, "col": 1 },
+    { "id": "sync", "type": "backend", "label": "Sync job", "sublabel": "scheduled, idempotent", "row": 1, "col": 2 },
+    { "id": "rules", "type": "backend", "label": "Rules", "sublabel": "pure functions, no I/O", "row": 1, "col": 3 },
+    { "id": "db", "type": "database", "label": "Postgres", "sublabel": "row-level security forced", "row": 2, "col": 1 },
+    { "id": "backup", "type": "backend", "label": "Backup job", "sublabel": "weekly dump", "row": 2, "col": 2 },
+    { "id": "bucket", "type": "database", "label": "Backup bucket", "sublabel": "private", "row": 2, "col": 3 }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Private side: Google Cloud and Supabase", "wraps": ["signin", "web", "sync", "rules", "db", "backup", "bucket"] }
+  ],
+  "connections": [
+    { "id": "you-signin", "from": "you", "to": "signin", "label": "HTTPS", "variant": "emphasis" },
+    { "id": "signin-web", "from": "signin", "to": "web", "label": "signed JWT", "variant": "security" },
+    { "id": "web-db", "from": "web", "to": "db", "label": "one user per session", "variant": "emphasis" },
+    { "id": "web-provider", "from": "web", "to": "provider", "label": "connect a bank" },
+    { "id": "provider-banks", "from": "provider", "to": "banks", "label": "consent" },
+    { "id": "sync-provider", "from": "sync", "to": "provider", "label": "HTTPS, reads" },
+    { "id": "sync-rules", "from": "sync", "to": "rules", "label": "applies" },
+    { "id": "sync-db", "from": "sync", "to": "db", "label": "raw first" },
+    { "id": "backup-db", "from": "backup", "to": "db", "label": "pg_dump" },
+    { "id": "backup-bucket", "from": "backup", "to": "bucket", "label": "uploads" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Sync", "items": ["Raw payloads are stored first, then normalized", "Running it twice changes nothing", "A correction made by hand is never undone"] },
+    { "dot": "rose", "title": "Isolation", "items": ["Every page sits behind the sign-in gate", "The database, not each query, separates users", "The app never moves money"] },
+    { "dot": "amber", "title": "Delivery", "items": ["GitHub Actions deploys with short-lived credentials", "I approve every production deploy", "Smoke test before the new version gets traffic"] }
+  ]
+}
