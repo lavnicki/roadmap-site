@@ -748,3 +748,19 @@ def test_real_redirects_target_generated_case_pages() -> None:
         stem = Path(new).stem
         assert (ROOT / "content/cases" / f"{stem}.md").is_file()
         assert (ROOT / "content/cases" / f"{stem}.pt.md").is_file()
+
+
+def test_public_project_with_case_links_to_case_and_repository(
+    data: PublishedData, tmp_path: Path
+) -> None:
+    # ADR-43: a public repository may also have a case page; both buttons show, on both pages.
+    url = "https://github.com/example/private-proj"
+    projects = [
+        p.model_copy(update={"repo_url": url}) if p.id == "private-proj" else p
+        for p in data.projects
+    ]
+    out = tmp_path / "d"
+    render_site(data.model_copy(update={"projects": projects}), CONFIG, CONTENT, out)
+    index = (out / "index.html").read_text(encoding="utf-8")
+    assert f'href="{url}"' in index and 'href="cases/private-proj.html"' in index
+    assert f'href="{url}"' in (out / "cases/private-proj.html").read_text(encoding="utf-8")

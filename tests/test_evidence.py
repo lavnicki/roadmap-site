@@ -10,14 +10,14 @@ import pytest
 
 from roadmap.evidence import (
     EvidenceError,
-    check_private,
     check_public,
+    check_snapshot,
     dump_snapshot,
     empty_snapshot,
     evidence_hash,
     is_safe_relpath,
     load_snapshot,
-    verify_private,
+    verify_external,
 )
 from roadmap.models import PublicoRow
 
@@ -129,11 +129,59 @@ def test_public_dotdot_path_fails(tmp_path: Path) -> None:
     assert "relative path" in messages(issues)
 
 
-def test_public_external_repository_not_supported(tmp_path: Path) -> None:
+OTHER_URL = "https://github.com/example-user/other"
+
+
+def external_rows(path: str, url: str = OTHER_URL) -> list[PublicoRow]:
+    return [
+        row("projeto", "example-other", 2, url=url),
+        row("infra", "other-where", 3, pai="example-other", aspecto="where", evidencia=path),
+    ]
+
+
+def test_external_public_repository_is_left_to_the_snapshot(tmp_path: Path) -> None:
     repo = git_repo(tmp_path, {"README.md": "x\n"})
-    rows = site_rows("README.md")
-    rows[0] = row("projeto", "example-site", 2, url="https://github.com/example-user/other")
-    assert "external repositories" in messages(check_public(rows, repo, REPO_URL))
+    rows = external_rows("missing.tf")
+    assert check_public(rows, repo, REPO_URL) == []
+    issues = check_snapshot(rows, empty_snapshot(), REPO_URL)
+    assert [(i.rule, i.row) for i in issues] == [("Q5", 3)]
+    assert "verify-evidence --project example-other" in messages(issues)
+
+
+def test_external_public_repository_verified_then_changed(tmp_path: Path) -> None:
+    repo = git_repo(tmp_path, {"infra/example.tf": "x\n"})
+    rows = external_rows("infra/example.tf")
+    snap = verify_external(rows, "example-other", repo, empty_snapshot(), TODAY, REPO_URL)
+    assert check_snapshot(rows, snap, REPO_URL) == []
+    assert len(check_snapshot(external_rows("infra/new.tf"), snap, REPO_URL)) == 1
+
+
+def test_external_public_evidence_must_be_tracked(tmp_path: Path) -> None:
+    # The site links to the file, so a local-only file would be a broken link.
+    repo = git_repo(tmp_path, {"infra/example.tf": "x\n"}, tracked=False)
+    with pytest.raises(EvidenceError, match="other-where"):
+        verify_external(
+            external_rows("infra/example.tf"),
+            "example-other",
+            repo,
+            empty_snapshot(),
+            TODAY,
+            REPO_URL,
+        )
+
+
+def test_external_evidence_needs_a_github_repository(tmp_path: Path) -> None:
+    rows = external_rows("a.tf", url="https://example.com/other")
+    good = {
+        "projects": {
+            "example-other": {"rows": {"other-where": evidence_hash("other-where", "a.tf")}}
+        }
+    }
+    assert "GitHub" in messages(check_snapshot(rows, good, REPO_URL))
+
+
+def test_snapshot_ignores_projects_hosted_here() -> None:
+    assert check_snapshot(site_rows("missing.tf"), empty_snapshot(), REPO_URL) == []
 
 
 def test_public_ignores_unpublished_and_private_rows(tmp_path: Path) -> None:
@@ -154,25 +202,25 @@ def test_private_hash_match_mismatch_missing() -> None:
         }
 
     good = snap(SECRET_PATH)
-    assert check_private(rows, good) == []
+    assert check_snapshot(rows, good, REPO_URL) == []
 
     stale = snap("x.tf")
-    issues = check_private(rows, stale)
+    issues = check_snapshot(rows, stale, REPO_URL)
     assert [(i.rule, i.row) for i in issues] == [("Q5", 3)]
     assert "verify-evidence" in messages(issues)
     assert SECRET_PATH not in messages(issues)
 
-    assert len(check_private(rows, empty_snapshot())) == 1
+    assert len(check_snapshot(rows, empty_snapshot(), REPO_URL)) == 1
 
 
 def test_hash_binds_row_id() -> None:
     assert evidence_hash("a", "infra/x.tf") != evidence_hash("b", "infra/x.tf")
 
 
-def test_verify_private_writes_hashes_only(tmp_path: Path) -> None:
+def test_verify_external_writes_hashes_only(tmp_path: Path) -> None:
     repo = git_repo(tmp_path, {SECRET_PATH: "resource {}\n"})
     other = {"projects": {"other": {"rows": {"r": "h"}}}}
-    snap = verify_private(private_rows(SECRET_PATH), "example-agent", repo, other, TODAY)
+    snap = verify_external(private_rows(SECRET_PATH), "example-agent", repo, other, TODAY, REPO_URL)
     entry = snap["projects"]["example-agent"]
     assert entry["rows"] == {"agent-where": evidence_hash("agent-where", SECRET_PATH)}
     assert entry["generated_at"] == "2026-12-01"
@@ -185,23 +233,27 @@ def test_verify_private_writes_hashes_only(tmp_path: Path) -> None:
     assert SECRET_PATH not in text and "very-private-dir" not in text
     assert "\r\n" not in text
     assert load_snapshot(out) == snap
-    assert check_private(private_rows(SECRET_PATH), load_snapshot(out)) == []
+    assert check_snapshot(private_rows(SECRET_PATH), load_snapshot(out), REPO_URL) == []
 
 
 @pytest.mark.parametrize("path", ["missing/example.tf", "../escape.tf", "ops"])
-def test_verify_private_error_names_row_only(tmp_path: Path, path: str) -> None:
+def test_verify_external_error_names_row_only(tmp_path: Path, path: str) -> None:
     repo = git_repo(tmp_path, {"ops/real.tf": "x\n"})
     (tmp_path / "escape.tf").write_text("x\n", encoding="utf-8")
     with pytest.raises(EvidenceError) as exc:
-        verify_private(private_rows(path), "example-agent", repo, empty_snapshot(), TODAY)
+        verify_external(
+            private_rows(path), "example-agent", repo, empty_snapshot(), TODAY, REPO_URL
+        )
     assert "agent-where" in str(exc.value)
     assert path not in str(exc.value)
 
 
-def test_verify_private_rejects_public_project(tmp_path: Path) -> None:
+def test_verify_external_rejects_project_hosted_here(tmp_path: Path) -> None:
     repo = git_repo(tmp_path, {"README.md": "x\n"})
     with pytest.raises(EvidenceError):
-        verify_private(site_rows("README.md"), "example-site", repo, empty_snapshot(), TODAY)
+        verify_external(
+            site_rows("README.md"), "example-site", repo, empty_snapshot(), TODAY, REPO_URL
+        )
 
 
 def test_load_snapshot_missing_file_is_empty(tmp_path: Path) -> None:

@@ -1,5 +1,29 @@
 {
   "projects": {
+    "agent-factory": {
+      "generated_at": "2026-12-24",
+      "rows": {
+        "factory-deploy": "7a75c9bbbd90c461201bc980ae368c787d3336f2212687724f57de315254627c",
+        "factory-failure-cycles": "33b5d41b40fa293a6b9e3051f97071a2cff491b2703dde92fc2611f3c184202b",
+        "factory-failure-gate": "151612fb1c8540a9c0e79162e002acfc637e0eb73dee1450203bc5605b9c5a97",
+        "factory-permissions": "f0a16ad4916482bf8691caf228d70879a2c5503fec71e08f5f49183409801af5",
+        "factory-where": "0be05339ef5b26eaadb8f8c916fcae29f4fd2316fbfcd14da2096e5e6730b475"
+      },
+      "source_commit": "d5df29c"
+    },
+    "finance-app": {
+      "generated_at": "2026-12-24",
+      "rows": {
+        "finance-deploy": "403e574c17f6565b8fd4ba92c3d3f0841ab1e107b235747eaa43d9782233ca70",
+        "finance-failure": "915a9e0ca918fdf0251b789f645dcdec9794910054ce31b025583d81f5413bbf",
+        "finance-permissions-rls": "9e2d104bbf94a11d19a681c76048edfd47da3cb2a02aaecab72e3e95b1f63695",
+        "finance-permissions-secrets": "5d6d8493a46580abc6170e95eb09a187417fd6dbd65211f8475be083c6f5706b",
+        "finance-provisioning": "47365c81692146e7b15710dd86448952dfc567aebf1edc576385c89f87a4d8ed",
+        "finance-where-sync": "72832ab02e83b7149e213f366b4e3d9bca176839859e5ed85161845d3fb20da9",
+        "finance-where-web": "e5d5118f70807dd84ea8b8438caabb6817455c447016b3ebe0a2174af15e9d18"
+      },
+      "source_commit": "04bd27a"
+    },
     "job-triage-agent": {
       "generated_at": "2026-12-01",
       "rows": {

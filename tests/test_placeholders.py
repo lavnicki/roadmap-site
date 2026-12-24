@@ -45,6 +45,13 @@ def test_keys_are_the_design_list() -> None:
         "leak_recall",
         "agent_specs",
         "agent_adrs",
+        "finance_tests",
+        "finance_adrs",
+        "finance_prs",
+        "factory_tests",
+        "factory_adrs",
+        "factory_findings",
+        "factory_blockers",
     }
 
 

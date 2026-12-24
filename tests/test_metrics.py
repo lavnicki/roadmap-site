@@ -11,13 +11,18 @@ import pytest
 from pydantic import ValidationError
 
 from roadmap.metrics import (
+    REPO_KEYS,
     MetricsError,
     build_delivery,
+    collect_repo_metrics,
     count_collected_tests,
+    dump_repo_metrics,
     load_agent_metrics,
+    load_repo_metrics,
     parse_collected,
+    repo_counts,
 )
-from roadmap.models import AgentMetrics
+from roadmap.models import AgentMetrics, RepoMetrics, RepoMetricsSnapshot
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -152,8 +157,89 @@ def test_placeholder_values_formats_per_language() -> None:
         agent_specs=11,
         agent_adrs=21,
         agent_snapshot_date=datetime.date(2026, 11, 30),
+        repo_counts={k: 1200 for fields in REPO_KEYS.values() for k in fields},
     )
     v = placeholder_values(d)
+    assert v["en"]["finance_tests"] == "1,200" and v["pt"]["factory_findings"] == "1.200"
     assert v["en"]["site_tests"] == "1,246" and v["pt"]["site_tests"] == "1.246"
     assert v["en"]["leak_precision"] == "100%" and v["pt"]["leak_recall"] == "97,5%"
     assert set(v["en"]) == KEYS == set(v["pt"])
+
+
+# --- other public repositories (ADR-44): fictitious checkouts only ---
+
+FINDINGS = """# Findings
+
+| Data | Projeto | Achado | Severidade |
+|---|---|---|---|
+| 2026-12-13 | example | text | blocker |
+| 2026-12-14 | example | text about a blocker | minor |
+"""
+
+
+def _checkout(tmp_path: Path, learnings: bool = True) -> Path:
+    repo = tmp_path / "repo"
+    (repo / "specs/example").mkdir(parents=True)
+    (repo / "specs/example/design.md").write_text(
+        "## ADRs\n\n### ADR-01: a\n\n### F-ADR-02: b\n\nSee ADR-01.\n", encoding="utf-8"
+    )
+    if learnings:
+        (repo / "learnings").mkdir()
+        (repo / "learnings/2026-12.md").write_text(FINDINGS, encoding="utf-8")
+    return repo
+
+
+def _runner(log: str, collected: str = "7 tests collected in 0.1s") -> object:
+    def run(cmd: list[str], **_k: object) -> SimpleNamespace:
+        if "pytest" in cmd:
+            return SimpleNamespace(returncode=0, stdout=collected)
+        return SimpleNamespace(returncode=0, stdout="abc1234\n" if "rev-parse" in cmd else log)
+
+    return run
+
+
+def test_collect_repo_metrics_counts(tmp_path: Path) -> None:
+    log = "Merge pull request #12 from a/b\nfeat: x (#13)\nfix: mentions #14 only\n"
+    m = collect_repo_metrics(_checkout(tmp_path), datetime.date(2026, 12, 24), run=_runner(log))
+    assert (m.tests, m.adrs, m.merged_prs, m.findings, m.blockers) == (7, 2, 2, 2, 1)
+    assert m.source_commit == "abc1234"
+
+
+def test_collect_repo_metrics_without_learnings(tmp_path: Path) -> None:
+    repo = _checkout(tmp_path, learnings=False)
+    m = collect_repo_metrics(repo, datetime.date(2026, 12, 24), run=_runner("x\n"))
+    assert m.findings is None and m.blockers is None and m.merged_prs == 0
+
+
+def test_collect_repo_metrics_needs_specs_and_git(tmp_path: Path) -> None:
+    with pytest.raises(MetricsError, match="design.md"):
+        collect_repo_metrics(tmp_path, datetime.date(2026, 12, 24), run=_runner("x\n"))
+
+    def broken(*_a: object, **_k: object) -> SimpleNamespace:
+        return SimpleNamespace(returncode=128, stdout="")
+
+    with pytest.raises(MetricsError, match="git"):
+        collect_repo_metrics(_checkout(tmp_path), datetime.date(2026, 12, 24), run=broken)
+
+
+def test_repo_metrics_round_trip_keeps_other_projects(tmp_path: Path) -> None:
+    path = tmp_path / "data/repo_metrics.json"
+    assert load_repo_metrics(path) == RepoMetricsSnapshot()
+    day = datetime.date(2026, 12, 24)
+    app = RepoMetrics(source_commit="abc1234", generated_at=day, tests=9, adrs=2, merged_prs=3)
+    dump_repo_metrics("finance-app", app, path)
+    dump_repo_metrics("agent-factory", app.model_copy(update={"findings": 5, "blockers": 1}), path)
+    snapshot = load_repo_metrics(path)
+    assert snapshot.projects["finance-app"] == app
+    counts = repo_counts(snapshot)
+    assert counts["finance_prs"] == 3 and counts["factory_blockers"] == 1
+    # A count the snapshot does not have is left out, so its placeholder fails the build.
+    assert "factory_findings" not in repo_counts(
+        RepoMetricsSnapshot(projects={"agent-factory": app})
+    )
+
+
+def test_committed_repo_snapshot_is_valid() -> None:
+    counts = repo_counts(load_repo_metrics(ROOT / "data/repo_metrics.json"))
+    assert set(counts) == {k for fields in REPO_KEYS.values() for k in fields}
+    assert all(v > 0 for v in counts.values())

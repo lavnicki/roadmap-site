@@ -43,6 +43,8 @@ def test_real_project_metrics() -> None:
     assert cfg.project_metrics == {
         "roadmap-site": {"tests": "site_tests", "evals": "leak_cases"},
         "job-triage-agent": {"tests": "agent_tests", "evals": "agent_eval_cases"},
+        "finance-app": {"tests": "finance_tests"},
+        "agent-factory": {"tests": "factory_tests"},
     }
 
 

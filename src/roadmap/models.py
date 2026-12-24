@@ -230,6 +230,24 @@ class AgentMetrics(_Model):
     adrs: int
 
 
+class RepoMetrics(_Model):
+    """Counts of a project in another public repository (ADR-44)."""
+
+    source_commit: str
+    generated_at: datetime.date
+    tests: int
+    adrs: int
+    merged_prs: int
+    findings: int | None = None  # only for a repository with a learnings/ registry
+    blockers: int | None = None
+
+
+class RepoMetricsSnapshot(_Model):
+    """``data/repo_metrics.json``: project id -> counts."""
+
+    projects: dict[str, RepoMetrics] = {}
+
+
 class Delivery(_Model):
     """Delivery evidence shown on top; every number is derived at build time (ADR-23)."""
 
@@ -242,6 +260,7 @@ class Delivery(_Model):
     agent_specs: int
     agent_adrs: int
     agent_snapshot_date: datetime.date
+    repo_counts: dict[str, int] = {}  # placeholder key -> count (ADR-44)
 
 
 class WeeklyPoint(_Model):

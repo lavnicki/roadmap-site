@@ -81,25 +81,22 @@ def _project_count(
     key = config.project_metrics.get(project_id, {}).get(which)  # type: ignore[call-overload]
     if delivery is None or key is None:
         return None
-    value = getattr(delivery, key, None)
+    value = getattr(delivery, key, delivery.repo_counts.get(key))
     return int(value) if value is not None else None
 
 
-def _infra_claims(
-    rows: list[PublicoRow], project: PublicoRow, config: SiteConfig
-) -> list[InfraClaim]:
-    """Public infra rows of one project, by aspect then ``ordem``; link only for this repository."""
+def _infra_claims(rows: list[PublicoRow], project: PublicoRow) -> list[InfraClaim]:
+    """Public infra rows of one project, by aspect then ``ordem``; link only if it is public."""
     own = [r for r in rows if r.pai == project.id and r.aspecto is not None]
     own.sort(key=lambda r: (_ASPECT_ORDER[r.aspecto or "where"], r.ordem, r.id))
-    repo = config.repo_url.rstrip("/")
-    here = project.url is not None and project.url.rstrip("/") == repo
+    repo = project.url.rstrip("/") if project.url else None  # private: no link (ADR-29, 42)
     return [
         InfraClaim(
             id=r.id,
             aspect=r.aspecto,  # type: ignore[arg-type]
             text=r.nome_en,
             text_pt=r.nome_pt,
-            evidence_url=f"{repo}/blob/main/{r.evidencia}" if here and r.evidencia else None,
+            evidence_url=f"{repo}/blob/main/{r.evidencia}" if repo and r.evidencia else None,
         )
         for r in own
     ]
@@ -225,9 +222,9 @@ def build_published(
             stack=p.stack,
             competencies=public_comps(p),
             repo_url=p.url,
-            case_path=f"cases/{p.id}.html" if p.url is None and p.id in case_ids else None,
+            case_path=f"cases/{p.id}.html" if p.id in case_ids else None,
             demo_url=p.demo_url,
-            infra=_infra_claims(infra_rows, p, config),
+            infra=_infra_claims(infra_rows, p),
             tests=_project_count(config, delivery, p.id, "tests"),
             eval_cases=_project_count(config, delivery, p.id, "evals"),
         )

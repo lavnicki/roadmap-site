@@ -94,6 +94,7 @@ No number on the site is typed by hand (specs `specs/derived-numbers` and `specs
 
 - Text (sheet cells, `content/*.md`) writes counts as placeholders, such as `{site_tests} tests`. The keys are listed in `src/roadmap/placeholders.py`. An unknown key fails the build, and a typed count (a number followed by tests, cases, tasks, specs or ADRs) fails CI for repository text and validation (Q5) for sheet text.
 - This repository's test count comes from `pytest --collect-only` during the publish run, which installs the dev dependencies.
+- The finance app and the agent factory live in other public repositories (spec `specs/public-projects`). Their counts come from `data/repo_metrics.json`, written by `roadmap repo-metrics --project <id> --repo <path to a local checkout>`; the same 30-day warning applies.
 - The job agent lives in a private repository. Its counts come from `data/agent_metrics.json`, a counts-only snapshot written by `roadmap agent-metrics --repo <path to a local checkout>`. Rerun it after changes there and commit the file; the publish job warns when it is older than 30 days.
 - Counts are shown only inside the card of the project they belong to (`project_metrics` in `config/site.yaml`); nothing is summed across projects (ADR-31).
 
@@ -103,7 +104,7 @@ Every claim belongs to one layer (spec `specs/evidence-layers`, ADR-28..32):
 
 - **Competency kind** (column R, `tipo_competencia`): `experience` (evidence bullets, no percentage), `practice` (links to the projects' `How it runs`, no percentage) or `learning` (percentage allowed). A public competency without a valid kind blocks the deploy.
 - **Profile and skills** come from `perfil` rows (`intro-work`, `intro-direction`, `meta`), `evidencia` rows (bullets of an `experience` competency) and `skill` rows. No profile text lives in the repository.
-- **Infrastructure claims** are `infra` rows with `aspecto` (column T: where, provisioning, deploy, permissions, failure) and `evidencia` (column S, a path in the project's repository). For this repository the file must be tracked and the claim links to it. For a private repository, run `roadmap verify-evidence --project <id> --repo <local checkout>` after changing its rows and commit `data/evidence.json`, which holds only hashes; the build fails on a missing or stale hash. A claim without evidence, or worded as future work, blocks the deploy.
+- **Infrastructure claims** are `infra` rows with `aspecto` (column T: where, provisioning, deploy, permissions, failure) and `evidencia` (column S, a path in the project's repository). For this repository the file must be tracked and the claim links to it. For any other repository, private or public, run `roadmap verify-evidence --project <id> --repo <local checkout>` after changing its rows and commit `data/evidence.json`, which holds only hashes; the build fails on a missing or stale hash. When that repository is public, the claim links to the file on its `main`, so the file must be tracked there. A claim without evidence, or worded as future work, blocks the deploy.
 - **Demo links**: column U (`demo_url`) of a `projeto` row.
 
 ## Languages (EN / PT)

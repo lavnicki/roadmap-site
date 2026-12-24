@@ -146,6 +146,7 @@
     "leak_cases": 2,
     "leak_precision": 1.0,
     "leak_recall": 1.0,
+    "repo_counts": {},
     "site_tests": 250
   },
   "kpis": {

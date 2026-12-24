@@ -4,9 +4,11 @@ Every public ``infra`` row of the ``Publico`` tab names a file (``evidencia``) t
 
 - Project hosted in this repository: the file must be tracked by git in the checkout; the site
   links to it.
-- Project with a private repository: the owner runs ``roadmap verify-evidence`` against a local
-  checkout, which checks the files and stores only ``sha256(row_id + "\n" + path)`` per row in
-  ``data/evidence.json``. The build recomputes the hash from the sheet and requires a match.
+- Project in any other repository, private or public (ADR-42): the owner runs
+  ``roadmap verify-evidence`` against a local checkout, which checks the files and stores only
+  ``sha256(row_id + "\n" + path)`` per row in ``data/evidence.json``. The build recomputes the
+  hash from the sheet and requires a match. The claim links to the file only when the repository
+  is public.
 
 Messages name the row id only, never the path: private paths stay out of the repo and the logs.
 """
@@ -67,6 +69,11 @@ def _norm_url(url: str | None) -> str:
     return (url or "").rstrip("/")
 
 
+def hosted_here(url: str | None, repo_url: str) -> bool:
+    """True when the project's repository is this one."""
+    return bool(url) and _norm_url(url) == _norm_url(repo_url)
+
+
 def check_public(
     rows: list[PublicoRow],
     repo_root: Path,
@@ -78,14 +85,10 @@ def check_public(
     issues: list[Issue] = []
     for row in _public(rows, "infra"):
         project = projects.get(row.pai or "")
-        if project is None or not project.url or not row.evidencia:
-            continue  # missing parent or evidence: reported by validation (Q5)
+        if project is None or not hosted_here(project.url, repo_url) or not row.evidencia:
+            continue  # other repositories: check_snapshot; missing fields: validation (Q5)
         label = f"infra '{row.id}'"
-        if _norm_url(project.url) != _norm_url(repo_url):
-            issues.append(
-                _issue(row, f"{label}: evidence for external repositories is not supported")
-            )
-        elif not is_safe_relpath(row.evidencia):
+        if not is_safe_relpath(row.evidencia):
             issues.append(
                 _issue(row, f"{label}: evidence must be a relative path inside the repository")
             )
@@ -110,13 +113,16 @@ def load_snapshot(path: Path) -> dict[str, Any]:
     return data
 
 
-def check_private(rows: list[PublicoRow], snapshot: dict[str, Any]) -> list[Issue]:
-    """Infra rows of projects without a public URL have a matching verified hash."""
+def check_snapshot(rows: list[PublicoRow], snapshot: dict[str, Any], repo_url: str) -> list[Issue]:
+    """Infra rows of projects hosted in another repository have a matching verified hash."""
     projects = {p.id: p for p in _public(rows, "projeto")}
     issues: list[Issue] = []
     for row in _public(rows, "infra"):
         project = projects.get(row.pai or "")
-        if project is None or project.url or not row.evidencia:
+        if project is None or hosted_here(project.url, repo_url) or not row.evidencia:
+            continue
+        if project.url and not project.url.startswith("https://github.com/"):
+            issues.append(_issue(row, f"infra '{row.id}': evidence links need a GitHub repository"))
             continue
         verified = snapshot["projects"].get(project.id, {}).get("rows", {})
         if verified.get(row.id) != evidence_hash(row.id, row.evidencia):
@@ -142,12 +148,14 @@ def _commit(repo: Path) -> str:
     return result.stdout.strip()
 
 
-def verify_private(
+def verify_external(
     rows: list[PublicoRow],
     project_id: str,
     repo: Path,
     snapshot: dict[str, Any],
     today: datetime.date,
+    repo_url: str,
+    tracked: Callable[[Path, str], bool] = _git_tracked,
 ) -> dict[str, Any]:
     """Check every public infra row of ``project_id`` against ``repo``; return the updated snapshot.
 
@@ -158,9 +166,9 @@ def verify_private(
     project = projects.get(project_id)
     if project is None:
         raise EvidenceError(f"no public project '{project_id}'")
-    if project.url:
+    if hosted_here(project.url, repo_url):
         raise EvidenceError(
-            f"project '{project_id}' has a public URL; its evidence is checked at build"
+            f"project '{project_id}' is hosted here; its evidence is checked at build"
         )
     root = repo.resolve()
     entries: dict[str, str] = {}
@@ -171,6 +179,9 @@ def verify_private(
         path = row.evidencia or ""
         target = (root / PurePosixPath(path)).resolve() if is_safe_relpath(path) else None
         if target is None or not target.is_relative_to(root) or not target.is_file():
+            bad.append(row.id)
+            continue
+        if project.url and not tracked(root, path):  # the site links to it (ADR-42)
             bad.append(row.id)
             continue
         entries[row.id] = evidence_hash(row.id, path)

@@ -20,6 +20,7 @@
 {% elif project.case_path %}<p><a class="button" href="{{ project.case_path }}{{ q }}#{{ sid('how-it-runs', lang) }}">{{ t["project.how_it_runs"] }} <span aria-hidden="true">&rarr;</span></a></p>
 {% endif %}{% endif %}
 {% if project.repo_url %}<p><a class="button" href="{{ project.repo_url }}" target="_blank" rel="noopener">{{ t["project.repository"] }} <span aria-hidden="true">&#8599;</span><span class="sr-only"> {{ t["link.new_tab"] }}</span></a></p>
-{% elif project.case_path %}<p><a class="button" href="{{ project.case_path }}{{ q }}">{{ t["project.read_case"] }} <span aria-hidden="true">&rarr;</span></a></p>
+{% endif %}
+{% if project.case_path %}<p><a class="button" href="{{ project.case_path }}{{ q }}">{{ t["project.read_case"] }} <span aria-hidden="true">&rarr;</span></a></p>
 {% endif %}
 </article>
