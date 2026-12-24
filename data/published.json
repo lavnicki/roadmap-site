@@ -51,11 +51,15 @@
       "pct": null,
       "practice_links": [
         "roadmap-site",
-        "job-triage-agent"
+        "job-triage-agent",
+        "finance-app",
+        "agent-factory"
       ],
       "projects": [
         "roadmap-site",
-        "job-triage-agent"
+        "job-triage-agent",
+        "finance-app",
+        "agent-factory"
       ],
       "status": "In progress"
     },
@@ -77,7 +81,8 @@
       "pct": 38.5,
       "practice_links": [],
       "projects": [
-        "job-triage-agent"
+        "job-triage-agent",
+        "agent-factory"
       ],
       "status": "In progress"
     }
@@ -126,7 +131,7 @@
       "status": "In progress"
     }
   ],
-  "data_updated_at": "2026-12-08",
+  "data_updated_at": "2026-12-24",
   "delivery": {
     "agent_adrs": 26,
     "agent_eval_cases": 137,
@@ -136,7 +141,16 @@
     "leak_cases": 81,
     "leak_precision": 1.0,
     "leak_recall": 1.0,
-    "site_tests": 529
+    "repo_counts": {
+      "factory_adrs": 8,
+      "factory_blockers": 146,
+      "factory_findings": 671,
+      "factory_tests": 268,
+      "finance_adrs": 12,
+      "finance_prs": 134,
+      "finance_tests": 1136
+    },
+    "site_tests": 544
   },
   "kpis": {
     "courses_done": 1,
@@ -148,8 +162,8 @@
   },
   "profile": {
     "headline": "Senior Data Engineer",
-    "intro_direction": "I'm growing toward data platform work. This site and my job triage agent are personal projects where I practice it end to end — infrastructure, deploys, guardrails and evals.",
-    "intro_direction_pt": "Estou crescendo em direção a trabalho de plataforma de dados. Este site e o meu agente de triagem de vagas são projetos pessoais em que pratico isso de ponta a ponta: infraestrutura, deploys, guardrails e evals.",
+    "intro_direction": "I'm growing toward data platform work. This site, my job triage agent, my finance app and the agent factory that builds it are personal projects where I practice it end to end — infrastructure, deploys, guardrails and evals.",
+    "intro_direction_pt": "Estou crescendo em direção a trabalho de plataforma de dados. Este site, o meu agente de triagem de vagas, o meu app de finanças e a fábrica de agentes que o constrói são projetos pessoais em que pratico isso de ponta a ponta: infraestrutura, deploys, guardrails e evals.",
     "intro_work": "Senior Data Engineer with 6+ years building data pipelines on AWS and Databricks, starting from a background in cloud infrastructure. I led a team of about 10 engineers on a cross-cloud migration (GCP to AWS, BigQuery to Snowflake, ~130 Airflow DAGs on MWAA and EKS), provisioned data resources with Terraform and CloudFormation, and handle production issues across orchestration and infrastructure.",
     "intro_work_pt": "Senior Data Engineer com mais de 6 anos construindo pipelines de dados em AWS e Databricks, vindo de uma base em infraestrutura de nuvem. Liderei um time de cerca de 10 engenheiros numa migração entre nuvens (GCP para AWS, BigQuery para Snowflake, ~130 DAGs do Airflow em MWAA e EKS), provisionei recursos de dados com Terraform e CloudFormation e resolvo problemas de produção em orquestração e infraestrutura.",
     "links": [
@@ -242,7 +256,7 @@
         "Terraform",
         "Google Cloud"
       ],
-      "tests": 529,
+      "tests": 544,
       "title": "Portfolio Site — gated, fail-closed data pipeline",
       "title_pt": "Site de portfólio — pipeline de dados com gates e fail-closed"
     },
@@ -313,6 +327,143 @@
       "tests": 998,
       "title": "Job Triage Agent",
       "title_pt": "Agente de Triagem de Vagas"
+    },
+    {
+      "case_path": "cases/finance-app.html",
+      "competencies": [
+        "data-platform"
+      ],
+      "demo_url": null,
+      "description": "Read-only web app that syncs accounts, cards and loans through Open Finance, categorizes spending and shows how much is left after the next card bill. Built by AI agents from specs and running in production for one user.",
+      "description_pt": "App web somente leitura que sincroniza contas, cartões e financiamentos pelo Open Finance, categoriza os gastos e mostra quanto sobra depois da próxima fatura. Construído por agentes de IA a partir de specs e em produção para um usuário.",
+      "eval_cases": null,
+      "id": "finance-app",
+      "infra": [
+        {
+          "aspect": "where",
+          "evidence_url": "https://github.com/lavnicki/app-financas/blob/main/infra/run.tf",
+          "id": "finance-where-web",
+          "text": "The web app runs on Cloud Run behind a Google sign-in gate (IAP), scaled to zero.",
+          "text_pt": "O app web roda no Cloud Run atrás de um login do Google (IAP), com escala até zero."
+        },
+        {
+          "aspect": "where",
+          "evidence_url": "https://github.com/lavnicki/app-financas/blob/main/infra/scheduler.tf",
+          "id": "finance-where-sync",
+          "text": "The bank sync is a Cloud Run job that Cloud Scheduler starts four times a day.",
+          "text_pt": "A sincronização com os bancos é um job do Cloud Run que o Cloud Scheduler inicia quatro vezes por dia."
+        },
+        {
+          "aspect": "provisioning",
+          "evidence_url": "https://github.com/lavnicki/app-financas/blob/main/infra/versions.tf",
+          "id": "finance-provisioning",
+          "text": "The cloud resources are Terraform, with remote state.",
+          "text_pt": "Os recursos de nuvem são Terraform, com estado remoto."
+        },
+        {
+          "aspect": "deploy",
+          "evidence_url": "https://github.com/lavnicki/app-financas/blob/main/.github/workflows/deploy.yml",
+          "id": "finance-deploy",
+          "text": "Each deploy runs the migrations, starts a canary with no traffic and moves traffic only after a smoke test.",
+          "text_pt": "Cada deploy roda as migrações, sobe um canário sem tráfego e só move o tráfego depois de um smoke test."
+        },
+        {
+          "aspect": "permissions",
+          "evidence_url": "https://github.com/lavnicki/app-financas/blob/main/infra/iam.tf",
+          "id": "finance-permissions-secrets",
+          "text": "Each runtime identity reads only its own secrets.",
+          "text_pt": "Cada identidade de execução lê só os próprios segredos."
+        },
+        {
+          "aspect": "permissions",
+          "evidence_url": "https://github.com/lavnicki/app-financas/blob/main/tests/db/test_isolation.py",
+          "id": "finance-permissions-rls",
+          "text": "Row-level security is forced in the database, and CI tests the isolation of each user table.",
+          "text_pt": "A row-level security é forçada no banco, e o CI testa o isolamento de cada tabela de usuário."
+        },
+        {
+          "aspect": "failure",
+          "evidence_url": "https://github.com/lavnicki/app-financas/blob/main/infra/monitoring.tf",
+          "id": "finance-failure",
+          "text": "I get an e-mail if a sync fails or if none succeeds within 26 hours.",
+          "text_pt": "Recebo um e-mail se uma sincronização falha ou se nenhuma dá certo em 26 horas."
+        }
+      ],
+      "repo_url": "https://github.com/lavnicki/app-financas",
+      "stack": [
+        "Python",
+        "FastAPI",
+        "HTMX",
+        "Postgres",
+        "Google Cloud",
+        "Terraform",
+        "GitHub Actions",
+        "pytest"
+      ],
+      "tests": 1136,
+      "title": "Personal Finance App",
+      "title_pt": "App de Finanças Pessoais"
+    },
+    {
+      "case_path": "cases/agent-factory.html",
+      "competencies": [
+        "ai-data-engineering",
+        "data-platform"
+      ],
+      "demo_url": null,
+      "description": "Process and tooling for AI agents to build software from specs: one model builds, a different one reviews, and automatic gates decide whether a pull request can be merged. The Personal Finance App is its first product.",
+      "description_pt": "Processo e ferramentas para agentes de IA construírem software a partir de specs: um modelo constrói, outro diferente revisa, e gates automáticos decidem se um pull request pode entrar. O App de Finanças Pessoais é o primeiro produto.",
+      "eval_cases": null,
+      "id": "agent-factory",
+      "infra": [
+        {
+          "aspect": "where",
+          "evidence_url": "https://github.com/lavnicki/fabrica/blob/main/actions/review-gate/action.yml",
+          "id": "factory-where",
+          "text": "The gates run as GitHub Actions; the agents run on my computer, each task in its own worktree.",
+          "text_pt": "Os gates rodam no GitHub Actions; os agentes rodam no meu computador, cada tarefa no próprio worktree."
+        },
+        {
+          "aspect": "deploy",
+          "evidence_url": "https://github.com/lavnicki/fabrica/blob/main/templates/pr-gates.yml",
+          "id": "factory-deploy",
+          "text": "Each product pins the gates to a version tag, so a change here reaches it only when it upgrades.",
+          "text_pt": "Cada produto fixa os gates em uma tag de versão, então uma mudança aqui só chega a ele quando ele atualiza."
+        },
+        {
+          "aspect": "permissions",
+          "evidence_url": "https://github.com/lavnicki/fabrica/blob/main/templates/claude-settings.json",
+          "id": "factory-permissions",
+          "text": "The agent settings deny reading .env files, cloud secrets and database dumps.",
+          "text_pt": "As configurações dos agentes negam a leitura de arquivos .env, segredos da nuvem e dumps de banco."
+        },
+        {
+          "aspect": "failure",
+          "evidence_url": "https://github.com/lavnicki/fabrica/blob/main/src/fabrica_tools/merge_check.py",
+          "id": "factory-failure-gate",
+          "text": "The merge check rechecks every gate on the exact commit; an answer it cannot read blocks the merge.",
+          "text_pt": "O merge-check confere de novo cada gate no commit exato; uma resposta que ele não consegue ler impede o merge."
+        },
+        {
+          "aspect": "failure",
+          "evidence_url": "https://github.com/lavnicki/fabrica/blob/main/runbook-orca.md",
+          "id": "factory-failure-cycles",
+          "text": "If the third review cycle is not approved, the task stops and waits for a decision.",
+          "text_pt": "Se o terceiro ciclo de revisão não aprova, a tarefa para e espera uma decisão."
+        }
+      ],
+      "repo_url": "https://github.com/lavnicki/fabrica",
+      "stack": [
+        "Python",
+        "GitHub Actions",
+        "Claude Code",
+        "Codex",
+        "Orca",
+        "pytest"
+      ],
+      "tests": 268,
+      "title": "Agent Software Factory",
+      "title_pt": "Fábrica de Software com Agentes"
     }
   ],
   "schema_version": 3,
