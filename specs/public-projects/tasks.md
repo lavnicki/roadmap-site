@@ -14,5 +14,5 @@
 - [x] **T4 Case texts** — covers [R5, R6] — tier: main session
   - files: `content/cases/finance-app*.md`, `content/cases/agent-factory*.md`, `README.md`
   - done when: `pytest tests/test_content.py`
-- [ ] **T5 Sheet rows and publish** — covers [all] — tier: main session — (depends on T2–T4)
+- [x] **T5 Sheet rows and publish** — covers [all] — tier: main session — (depends on T2–T4)
   - done when: PR merged, rows added, publish and audit green, both case pages live in EN and PT and every evidence link answers 200
