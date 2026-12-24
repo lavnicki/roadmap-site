@@ -150,7 +150,7 @@
       "finance_prs": 134,
       "finance_tests": 1136
     },
-    "site_tests": 544
+    "site_tests": 550
   },
   "kpis": {
     "courses_done": 1,
@@ -256,7 +256,7 @@
         "Terraform",
         "Google Cloud"
       ],
-      "tests": 544,
+      "tests": 550,
       "title": "Portfolio Site — gated, fail-closed data pipeline",
       "title_pt": "Site de portfólio — pipeline de dados com gates e fail-closed"
     },
