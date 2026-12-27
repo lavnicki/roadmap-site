@@ -131,7 +131,7 @@
       "status": "In progress"
     }
   ],
-  "data_updated_at": "2026-12-24",
+  "data_updated_at": "2026-12-27",
   "delivery": {
     "agent_adrs": 26,
     "agent_eval_cases": 137,
@@ -147,8 +147,8 @@
       "factory_findings": 671,
       "factory_tests": 268,
       "finance_adrs": 12,
-      "finance_prs": 134,
-      "finance_tests": 1136
+      "finance_prs": 136,
+      "finance_tests": 1162
     },
     "site_tests": 550
   },
@@ -400,7 +400,7 @@
         "GitHub Actions",
         "pytest"
       ],
-      "tests": 1136,
+      "tests": 1162,
       "title": "Personal Finance App",
       "title_pt": "App de Finanças Pessoais"
     },
