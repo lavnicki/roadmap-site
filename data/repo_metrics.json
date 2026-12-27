@@ -4,17 +4,17 @@
       "adrs": 8,
       "blockers": 146,
       "findings": 671,
-      "generated_at": "2026-12-24",
-      "merged_prs": 15,
-      "source_commit": "d5df29c",
+      "generated_at": "2026-12-27",
+      "merged_prs": 16,
+      "source_commit": "738bbf7",
       "tests": 268
     },
     "finance-app": {
       "adrs": 12,
-      "generated_at": "2026-12-24",
-      "merged_prs": 134,
-      "source_commit": "d307b6b",
-      "tests": 1136
+      "generated_at": "2026-12-27",
+      "merged_prs": 136,
+      "source_commit": "aac4048",
+      "tests": 1162
     }
   }
 }
